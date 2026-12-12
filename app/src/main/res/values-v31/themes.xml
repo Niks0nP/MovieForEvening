@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.MovieForEvening" parent="Base.MovieForEvening">
+        <item name="android:windowSplashScreenBackground">@color/window_background</item>
+    </style>
+</resources>
