@@ -37,10 +37,10 @@ internal class WifiRoom(context: Context) {
     private fun wifi(): Pair<Network, Inet4Address> {
         val wifi = connectivity.allNetworks.firstOrNull {
             connectivity.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
-        } ?: throw RoomError("Подключите оба телефона к одной сети Wi-Fi.")
+        } ?: throw RoomError(R.string.error_same_wifi)
         val address = connectivity.getLinkProperties(wifi)?.linkAddresses?.map { it.address }
             ?.filterIsInstance<Inet4Address>()?.firstOrNull { it.isSiteLocalAddress }
-            ?: throw RoomError("Для комнаты нужна Wi-Fi сеть с локальным адресом IPv4.")
+            ?: throw RoomError(R.string.error_need_ipv4)
         return wifi to address
     }
 
@@ -91,10 +91,10 @@ internal class WifiRoom(context: Context) {
     suspend fun connect(session: Session, code: String, ip: String): Pair<Wire, Packet> {
         val (network, _) = wifi()
         val target = if (ip.isNotEmpty()) {
-            privateAddress(ip) ?: throw RoomError("Проверьте локальный IP-адрес создателя комнаты.")
+            privateAddress(ip) ?: throw RoomError(R.string.error_check_address)
         } else {
             withTimeoutOrNull(7500) { discover(code) }
-                ?: throw RoomError("Комната не найдена. Проверьте код или добавьте IP с первого телефона.")
+                ?: throw RoomError(R.string.error_room_not_found)
         }
         val socket = session.track(Socket())
         network.bindSocket(socket)

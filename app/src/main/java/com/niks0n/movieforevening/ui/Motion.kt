@@ -97,9 +97,9 @@ private fun AnimatedContentTransitionScope<Page>.navigationMotion(): ContentTran
     val change = when {
         targetState == Page.MATCH ->
             fadeIn(tween(155)) togetherWith (scaleOut(tween(190), .90f) + fadeOut(tween(160)))
-        targetState == Page.CATALOG ->
+        targetState == Page.CATALOG || targetState == Page.EXTRA_FILTERS ->
             (slideInVertically(push) { it / 5 } + fadeIn(tween(220))) togetherWith recede
-        initialState == Page.CATALOG ->
+        initialState == Page.CATALOG || initialState == Page.EXTRA_FILTERS ->
             (restore togetherWith (slideOutVertically(pop) { it / 4 } + dismiss)).apply { targetContentZIndex = -1f }
         targetState == Page.HOME || targetState == Page.FILTERS && initialState != Page.HOME ||
             targetState == Page.JOIN && initialState != Page.HOME -> {

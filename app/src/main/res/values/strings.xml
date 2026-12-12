@@ -1,3 +1,303 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Глянем</string>
+    <!-- Home and navigation -->
+    <string name="app_name">Glyanem</string>
+    <string name="back">Back</string>
+    <string name="return_to_previous">Go back</string>
+    <string name="home_title">What’s on\ntonight?</string>
+    <string name="home_hint">Swipe together. Like the same movie\nand it’s a match!</string>
+    <string name="create_room">Create a room</string>
+    <string name="join_by_code">Join with a code</string>
+    <string name="choose_solo">Pick for myself</string>
+    <string name="leave_room_title">Leave the room?</string>
+    <string name="leave_room_hint">This ends the session for both of you.</string>
+    <string name="leave">Leave</string>
+    <string name="stay">Stay</string>
+    <string name="something_wrong">Something went wrong</string>
+    <string name="finished_picking">You’re all set</string>
+    <string name="please_wait">One moment…</string>
+    <string name="waiting_for_partner">Waiting for the other person to finish picking.</string>
+    <string name="preparing_deck">Getting your picks ready and checking the connection.</string>
+
+    <!-- Catalog -->
+    <string name="catalog">Catalog</string>
+    <string name="catalog_settings">Catalog settings</string>
+    <string name="demo">Demo</string>
+    <string name="catalog_provider">PoiskKino</string>
+    <string name="catalog_online_status">PoiskKino · 1,000+ ratings</string>
+    <string name="demo_empty">No matches in the demo</string>
+    <string name="demo_preview">Demo · %1$d of %2$d titles</string>
+    <string name="demo_catalog">Demo catalog</string>
+    <string name="key_saved_hint">Your key is saved on this phone. We’ll check it when we load the catalog.</string>
+    <string name="demo_catalog_hint">Browse %1$d titles offline. Demo ratings and box office figures are approximate. Connect PoiskKino for the full catalog.</string>
+    <string name="replace_key">Replace API key</string>
+    <string name="connect_catalog">Connect PoiskKino</string>
+    <string name="api_key">API key</string>
+    <string name="save_key_error">Couldn’t save the key.</string>
+    <string name="save_key">Save key</string>
+    <string name="telegram_bot">Find @poiskkinodev_bot on Telegram.</string>
+    <string name="get_key">Get a key on Telegram</string>
+    <string name="remove_key">Remove key and use demo</string>
+    <string name="key_privacy">Only the host needs an API key. It’s encrypted on this device and sent only to PoiskKino.</string>
+
+    <!-- Wi-Fi rooms -->
+    <string name="join_room">Join a room</string>
+    <string name="your_room">Your room</string>
+    <string name="invite_hint">On the other phone, tap “Join with a code” and enter the six digits.</string>
+    <string name="room_code">Room code</string>
+    <string name="room_address">IP\u00a0 %1$s</string>
+    <string name="waiting_for_connection">Waiting for a connection…</string>
+    <string name="trusted_wifi_hint">Keep this screen open and use a trusted Wi-Fi network.</string>
+    <string name="enter_code">Enter the code</string>
+    <string name="room_code_hint">The code appears on the host’s phone. Connect both phones to the same Wi-Fi network.</string>
+    <string name="six_digits">6 digits</string>
+    <string name="discover_automatically">Find automatically</string>
+    <string name="manual_ip">Enter IP manually</string>
+    <string name="host_ip">Host’s IP address</string>
+    <string name="manual_ip_hint">If the room isn’t found automatically, enter the address shown below the room code.</string>
+    <string name="connect">Connect</string>
+
+    <!-- Selection -->
+    <string name="solo">Solo</string>
+    <string name="new_room">New room</string>
+    <string name="start_picking">Start picking</string>
+    <string name="get_code">Get a code</string>
+    <string name="likes_saved">Every title you like is saved</string>
+    <string name="same_wifi">Use the same Wi-Fi on both phones</string>
+    <string name="genre_question">What are you in the mood for?</string>
+    <string name="genre_hint">Pick one or more genres</string>
+    <string name="genre_match_any">Any of the selected genres will do</string>
+    <string name="genre_any">Any</string>
+    <string name="time_question">How much time do you have?</string>
+    <string name="series_time_hint">For series, the time limit is per episode</string>
+    <string name="time_limit">Up to %1$s</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours">%1$d hr</string>
+    <string name="duration_hours_minutes">%1$d hr %2$d min</string>
+    <string name="per_episode">%1$s per episode</string>
+
+    <!-- Additional filters -->
+    <string name="more_filters">More filters</string>
+    <string name="filters">Filters</string>
+    <string name="reset">Reset</string>
+    <string name="apply">Apply</string>
+    <string name="content_type">Content type</string>
+    <string name="type_any">Any type</string>
+    <string name="type_movie">Movie</string>
+    <string name="type_series">TV series</string>
+    <string name="type_cartoon">Animated film</string>
+    <string name="type_animated_series">Animated series</string>
+    <string name="type_anime">Anime</string>
+    <string name="minimum_rating">Minimum rating</string>
+    <string name="kinopoisk">Kinopoisk</string>
+    <string name="imdb">IMDb</string>
+    <string name="minimum_rating_accessibility">Minimum %1$s rating</string>
+    <string name="rating_min">%1$s+</string>
+    <string name="rating_any">Any</string>
+    <string name="release_year">Release year</string>
+    <string name="year_from">From</string>
+    <string name="year_to">To</string>
+    <string name="year_single_hint">For a single year, enter it in both fields.</string>
+    <string name="year_out_of_range">Enter a year from 1880 to %1$d.</string>
+    <string name="year_reversed">The start year can’t be later than the end year.</string>
+    <string name="check_year">Check the release year</string>
+    <string name="age_limit">Age rating</string>
+    <string name="age_limit_hint">Include this rating and lower</string>
+    <string name="age_any">Any age</string>
+    <string name="age_value">%1$d+</string>
+    <string name="box_office">Box office</string>
+    <string name="box_office_hint">Minimum worldwide gross in US dollars</string>
+    <string name="box_office_any">Any</string>
+    <string name="gross_millions">$%1$dM</string>
+    <string name="gross_billion">$1B</string>
+    <string name="missing_gross_hint">Titles with no box office figures in US dollars are excluded.</string>
+    <string name="demo_no_results">No titles found in the demo</string>
+    <string name="demo_results">%1$d of %2$d demo titles match</string>
+    <string name="summary_kp">KP %1$s+</string>
+    <string name="summary_imdb">IMDb %1$s+</string>
+    <string name="summary_years">%1$d–%2$d</string>
+    <string name="summary_from_year">From\u00a0%1$d</string>
+    <string name="summary_to_year">Through\u00a0%1$d</string>
+    <string name="summary_age">Up to\u00a0%1$d+</string>
+    <string name="summary_gross">%1$s+</string>
+
+    <!-- Cards, matches and saved titles -->
+    <string name="together">Together</string>
+    <string name="card_source">%1$s · %2$s</string>
+    <string name="meta_separator">\u0020·\u0020</string>
+    <string name="deck_position">%1$d / %2$d</string>
+    <string name="skip">Skip</string>
+    <string name="details">Details</string>
+    <string name="like">Like</string>
+    <string name="score_kp">KP %1$s</string>
+    <string name="score_imdb">IMDb %1$s</string>
+    <string name="worldwide_gross">Worldwide gross · $%1$s</string>
+    <string name="missing_description">No description available.</string>
+    <string name="estimated_figures">Demo ratings and box office figures are approximate.</string>
+    <string name="got_it">Got it</string>
+    <string name="your_pick">Your pick</string>
+    <string name="saved_status">Saved</string>
+    <string name="view_results">See results</string>
+    <string name="continue_picking">Keep picking</string>
+    <string name="finish_picking">Finish picking</string>
+    <string name="saved_titles">Saved</string>
+    <string name="nothing_saved">Nothing saved yet</string>
+    <string name="saved_hint">Your matches and solo picks will appear here.</string>
+    <string name="unsave">Remove from saved</string>
+    <string name="match_title">MATCH</string>
+
+    <!-- Recap -->
+    <string name="evening_recap">Tonight’s picks</string>
+    <string name="session_finished">Session finished</string>
+    <string name="deck_finished">You’ve seen the whole deck</string>
+    <string name="reviewed_count">Cards seen tonight · %1$d</string>
+    <string name="no_picks">No picks yet</string>
+    <string name="no_matches">No matches</string>
+    <string name="your_picks">Your picks</string>
+    <string name="matches">Matches</string>
+    <string name="demo_exhausted">You’ve seen every demo title that fits your filters.</string>
+    <string name="filters_exhausted">No more titles fit these filters.</string>
+    <string name="partner_ready">The other person is ready to keep going.</string>
+    <string name="load_both_hint">Tap “Load more titles” on both phones to keep going.</string>
+    <string name="load_more">Load more titles</string>
+    <string name="retry">Try again</string>
+    <string name="waiting_for_other">Waiting for the other person…</string>
+    <string name="loading_movies">Loading titles…</string>
+    <string name="go_home">Back to home</string>
+
+    <!-- Catalog and network messages -->
+    <string name="error_local_permission">Rooms need local network access. Allow it in Android settings.</string>
+    <string name="error_allow_network">Allow local network access in Android settings.</string>
+    <string name="error_connect">Couldn’t reach the other phone. Check Wi-Fi and try again.</string>
+    <string name="error_empty">No titles fit your filters. Try removing a filter.</string>
+    <string name="error_reenter_key">Enter your API key again in catalog settings.</string>
+    <string name="error_offline">Can’t reach PoiskKino. Check your internet connection.</string>
+    <string name="error_invalid_key">PoiskKino rejected the key. Check it in catalog settings.</string>
+    <string name="error_quota">PoiskKino limited access. Check your key and request quota.</string>
+    <string name="error_http">PoiskKino returned HTTP error %1$d. Try again later.</string>
+    <string name="error_catalog_response">Couldn’t read the response from PoiskKino.</string>
+    <string name="error_load">Couldn’t load titles.</string>
+    <string name="error_deck">Couldn’t get the deck. Update the app on both phones.</string>
+    <string name="error_message_format">Invalid message format.</string>
+    <string name="error_room_data">Couldn’t read the room data.</string>
+    <string name="error_rejected">Check the code and make sure both phones have the same version of the app.</string>
+    <string name="error_upgrade">Update the app on both phones.</string>
+    <string name="error_unknown_movie">The title isn’t in this deck.</string>
+    <string name="error_host_response">Unexpected response from the host.</string>
+    <string name="error_guest_command">Unexpected message from the other person.</string>
+    <string name="error_lost_connection">Connection lost. The other person may have left.</string>
+    <string name="error_same_wifi">Connect both phones to the same Wi-Fi network.</string>
+    <string name="error_need_ipv4">Rooms need a Wi-Fi network with a local IPv4 address.</string>
+    <string name="error_check_address">Check the host’s local IP address.</string>
+    <string name="error_room_not_found">Room not found. Check the code or enter the host’s IP address.</string>
+
+    <!-- Genres -->
+    <string name="genre_comedy">Comedy</string>
+    <string name="genre_scifi">Sci-Fi</string>
+    <string name="genre_drama">Drama</string>
+    <string name="genre_romance">Romance</string>
+    <string name="genre_mystery">Mystery</string>
+    <string name="genre_adventure">Adventure</string>
+    <string name="genre_thriller">Thriller</string>
+    <string name="genre_musical">Musical</string>
+    <string name="genre_fantasy">Fantasy</string>
+    <string name="genre_action">Action</string>
+    <string name="genre_horror">Horror</string>
+    <string name="genre_crime">Crime</string>
+    <string name="genre_biography">Biography</string>
+    <string name="genre_cartoon">Animation</string>
+    <string name="genre_anime">Anime</string>
+    <string name="genre_western">Western</string>
+    <string name="genre_war">War</string>
+    <string name="genre_sports">Sports</string>
+    <string name="genre_history">History</string>
+    <string name="genre_family">Family</string>
+    <string name="genre_documentary">Documentary</string>
+    <string name="genre_children">Kids</string>
+    <string name="genre_short">Short</string>
+    <string name="genre_music">Music</string>
+    <string name="genre_film_noir">Film noir</string>
+    <string name="genre_news">News</string>
+    <string name="genre_concert">Concert</string>
+    <string name="genre_game">Game show</string>
+    <string name="genre_talk">Talk show</string>
+    <string name="genre_reality">Reality TV</string>
+    <string name="genre_ceremony">Ceremony</string>
+    <string name="genre_adult">Adult</string>
+
+    <!-- Demo titles and descriptions -->
+    <string name="sample_space_title">Interstellar</string>
+    <string name="sample_space_description">A former pilot travels through a wormhole in search of a new home for humanity. His daughter waits on Earth, where time passes very differently.</string>
+    <string name="sample_hotel_title">The Grand Budapest Hotel</string>
+    <string name="sample_hotel_description">A hotel concierge and his young lobby boy get caught up in a battle over a fortune. A stolen painting, a chase and a box of pastries await.</string>
+    <string name="sample_jazz_title">La La Land</string>
+    <string name="sample_jazz_description">An aspiring actor and a jazz pianist fall in love in Los Angeles. As they pursue their dreams, they have to decide where they fit into each other’s lives.</string>
+    <string name="sample_arrival_title">Arrival</string>
+    <string name="sample_arrival_description">Twelve enormous ships hover over Earth. A linguist tries to decipher the visitors’ language and find out why they came.</string>
+    <string name="sample_train_title">Murder on the Orient Express</string>
+    <string name="sample_train_description">A snowdrift brings a luxury train to a stop. A murderer is on board, and Hercule Poirot is on the case.</string>
+    <string name="sample_sea_title">How to Steal a Million</string>
+    <string name="sample_sea_description">A collector’s daughter hires a charming stranger to steal a statue from a museum and save her father’s reputation.</string>
+    <string name="sample_mars_title">The Martian</string>
+    <string name="sample_mars_description">Left behind on Mars by a crew that believes he’s dead, an astronaut must grow food and find a way to contact Earth.</string>
+    <string name="sample_sunrise_title">Before Sunrise</string>
+    <string name="sample_sunrise_description">Two strangers meet on a train and spend the night exploring Vienna. In the morning, one of them has a flight home.</string>
+    <string name="sample_truman_title">The Truman Show</string>
+    <string name="sample_truman_description">Truman lives in a picture-perfect seaside town. Then a studio light falls from the sky, and his familiar world starts to unravel.</string>
+    <string name="sample_moon_title">Moonrise Kingdom</string>
+    <string name="sample_moon_description">Two young teens run away together on an island off the coast of New England. The scouts, the police and their worried parents set out to find them.</string>
+    <string name="sample_dream_title">Inception</string>
+    <string name="sample_dream_description">A team that steals secrets from dreams takes on an unusual job. This time they have to plant an idea in the mind of a wealthy heir.</string>
+    <string name="sample_island_title">Shutter Island</string>
+    <string name="sample_island_description">Two US marshals investigate a disappearance at an island hospital. As a storm closes in, new clues cast doubt on the entire investigation.</string>
+    <string name="sample_rope_title">Rope</string>
+    <string name="sample_rope_description">Two friends invite guests to dinner, including the father of the man they just killed. One guest begins to notice something odd.</string>
+    <string name="sample_gravity_title">Gravity</string>
+    <string name="sample_gravity_description">Debris destroys a shuttle during a spacewalk. Two astronauts stranded in orbit must find a way back to Earth.</string>
+    <string name="sample_paris_title">Midnight in Paris</string>
+    <string name="sample_paris_description">On a midnight walk through Paris, a writer finds himself in the 1920s, rubbing shoulders with his literary heroes.</string>
+    <string name="sample_london_title">Sherlock</string>
+    <string name="sample_london_description">Dr. John Watson moves to Baker Street. His new flatmate draws him into London’s most puzzling cases.</string>
+    <string name="sample_emotions_title">Inside Out 2</string>
+    <string name="sample_emotions_description">As Riley becomes a teenager, a new emotion arrives at headquarters. Anxiety is ready to take the controls.</string>
+    <string name="sample_pines_title">Gravity Falls</string>
+    <string name="sample_pines_description">Twins spend the summer with their great-uncle in a small town. A journal they find in the woods offers clues to its many secrets.</string>
+    <string name="sample_spirits_title">Spirited Away</string>
+    <string name="sample_spirits_description">A move to a new town turns into a journey through the spirit world. To bring her parents home, Chihiro takes a job at a bathhouse.</string>
+    <string name="sample_journey_title">Frieren: Beyond Journey’s End</string>
+    <string name="sample_journey_description">Years after defeating the Demon King, an elf retraces her party’s journey to better understand the friends she left behind.</string>
+
+    <!-- Stable PoiskKino query values, independent of the interface language. -->
+    <string name="api_genre_comedy" translatable="false">Комедия</string>
+    <string name="api_genre_scifi" translatable="false">Фантастика</string>
+    <string name="api_genre_drama" translatable="false">Драма</string>
+    <string name="api_genre_romance" translatable="false">Мелодрама</string>
+    <string name="api_genre_mystery" translatable="false">Детектив</string>
+    <string name="api_genre_adventure" translatable="false">Приключения</string>
+    <string name="api_genre_thriller" translatable="false">Триллер</string>
+    <string name="api_genre_musical" translatable="false">Мюзикл</string>
+    <string name="api_genre_fantasy" translatable="false">Фэнтези</string>
+    <string name="api_genre_action" translatable="false">Боевик</string>
+    <string name="api_genre_horror" translatable="false">Ужасы</string>
+    <string name="api_genre_crime" translatable="false">Криминал</string>
+    <string name="api_genre_biography" translatable="false">Биография</string>
+    <string name="api_genre_cartoon" translatable="false">Мультфильм</string>
+    <string name="api_genre_anime" translatable="false">Аниме</string>
+    <string name="api_genre_western" translatable="false">Вестерн</string>
+    <string name="api_genre_war" translatable="false">Военный</string>
+    <string name="api_genre_sports" translatable="false">Спорт</string>
+    <string name="api_genre_history" translatable="false">История</string>
+    <string name="api_genre_family" translatable="false">Семейный</string>
+    <string name="api_genre_documentary" translatable="false">Документальный</string>
+    <string name="api_genre_children" translatable="false">Детский</string>
+    <string name="api_genre_short" translatable="false">Короткометражка</string>
+    <string name="api_genre_music" translatable="false">Музыка</string>
+    <string name="api_genre_film_noir" translatable="false">Фильм-нуар</string>
+    <string name="api_genre_news" translatable="false">Новости</string>
+    <string name="api_genre_concert" translatable="false">Концерт</string>
+    <string name="api_genre_game" translatable="false">Игра</string>
+    <string name="api_genre_talk" translatable="false">Ток-шоу</string>
+    <string name="api_genre_reality" translatable="false">Реальное ТВ</string>
+    <string name="api_genre_ceremony" translatable="false">Церемония</string>
+    <string name="api_genre_adult" translatable="false">Для взрослых</string>
 </resources>

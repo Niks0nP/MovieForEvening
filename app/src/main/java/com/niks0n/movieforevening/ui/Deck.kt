@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.CornerRadius
@@ -32,17 +33,30 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.niks0n.movieforevening.ui.theme.*
 import kotlinx.coroutines.launch
-import java.util.Locale
+import java.text.NumberFormat
 import kotlin.math.abs
 
-internal fun Movie.facts(): String {
-    val duration = when {
-        minutes < 60 -> "$minutes мин"
-        minutes % 60 == 0 -> "${minutes / 60} ч"
-        else -> "${minutes / 60} ч ${minutes % 60} мин"
-    }
-    val score = rating?.let { "КП " + String.format(Locale.forLanguageTag("ru"), "%.1f", it) }
-    return listOfNotNull(year.toString(), duration, score).joinToString("   •   ")
+@Composable
+private fun Double.scoreText() = String.format(LocalMovieText.current.locale, "%.1f", this)
+
+@Composable
+internal fun Movie.facts(withRating: Boolean = true): String {
+    val duration = durationText(minutes)
+    val score = if (withRating) rating?.let { stringResource(R.string.score_kp, it.scoreText()) } else null
+    val runtime = if (episodic) stringResource(R.string.per_episode, duration) else duration
+    return listOfNotNull(year.toString(), runtime, score).joinToString(stringResource(R.string.meta_separator))
+}
+
+@Composable
+private fun Movie.scores() = listOfNotNull(
+    rating?.let { stringResource(R.string.score_kp, it.scoreText()) },
+    imdbRating?.let { stringResource(R.string.score_imdb, it.scoreText()) }
+).joinToString(stringResource(R.string.meta_separator))
+
+@Composable
+private fun Movie.genreNames(limit: Int = genres.size): String {
+    val text = LocalMovieText.current
+    return genres.take(limit).joinToString(stringResource(R.string.meta_separator), transform = text::genre)
 }
 
 @Composable
@@ -60,8 +74,8 @@ internal fun Deck(vm: EveningModel, modifier: Modifier, back: () -> Unit) {
     BoxWithConstraints(modifier) {
         val short = maxHeight < 525.dp
         Column(if (short) Modifier.verticalScroll(rememberScrollState()).height(570.dp) else Modifier.fillMaxSize()) {
-            TopBar(if (vm.solo) "Для себя" else "Вдвоём", back) {
-                Text("${index + 1} / ${movies.size}", style = control, color = Lilac,
+            TopBar(stringResource(if (vm.solo) R.string.solo else R.string.together), back) {
+                Text(stringResource(R.string.deck_position, index + 1, movies.size), style = control, color = Lilac,
                     modifier = Modifier.background(Lilac.copy(.11f), CircleShape)
                         .padding(vertical = 7.dp, horizontal = 14.dp))
             }
@@ -142,9 +156,9 @@ internal fun Deck(vm: EveningModel, modifier: Modifier, back: () -> Unit) {
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 12.dp)) {
-                    VoteButton("Пропустить", AppIcons.Cross, Coral, Ink) { settle(false) }
-                    VoteButton("О фильме", AppIcons.Info, Tile, Lilac, small = true) { if (!busy) detail = true }
-                    VoteButton("Нравится", AppIcons.Heart, Lime, Ink) { settle(true) }
+                    VoteButton(stringResource(R.string.skip), AppIcons.Cross, Coral, Ink) { settle(false) }
+                    VoteButton(stringResource(R.string.details), AppIcons.Info, Tile, Lilac, small = true) { if (!busy) detail = true }
+                    VoteButton(stringResource(R.string.like), AppIcons.Heart, Lime, Ink) { settle(true) }
                 }
             }
         }
@@ -180,18 +194,29 @@ private fun FilmFace(movie: Movie, demo: Boolean, modifier: Modifier) {
             .padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(AppIcons.MovieFilter, null, Modifier.size(16.dp), tint = Lime)
             Spacer(Modifier.width(6.dp))
-            Text(if (demo) "Демо" else "ПоискКино", style = caption.copy(fontWeight = FontWeight.Bold))
+            val source = stringResource(if (demo) R.string.demo else R.string.catalog_provider)
+            Text(if (movie.kind == ContentType.MOVIE) source else stringResource(R.string.card_source, source, stringResource(movie.kind.label)),
+                style = caption.copy(fontWeight = FontWeight.Bold))
+        }
+        movie.ageRating?.let { age ->
+            Text(stringResource(R.string.age_value, age), Modifier.align(Alignment.TopEnd).padding(16.dp).background(Ink.copy(.74f), CircleShape)
+                .padding(horizontal = 12.dp, vertical = 7.dp), style = caption.copy(fontWeight = FontWeight.ExtraBold))
         }
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Brush.verticalGradient(
             0f to Color.Transparent, .35f to Color(0x960B0910), 1f to Color(0xFB0D0B13)
         )).padding(start = 20.dp, end = 20.dp, top = 72.dp, bottom = 20.dp)) {
-            Text(movie.genres.take(2).joinToString("  ·  "), color = Lime,
+            Text(movie.genreNames(2), color = Lime,
                 style = control.copy(fontSize = 15.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(6.dp))
-            Text(movie.title, style = headline.copy(fontSize = 32.sp, lineHeight = 34.sp),
+            Text(LocalMovieText.current.title(movie), style = headline.copy(fontSize = 32.sp, lineHeight = 34.sp),
                 maxLines = 3, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(10.dp))
-            Text(movie.facts(), style = caption.copy(fontSize = 15.sp), color = Paper.copy(.9f))
+            Text(movie.facts(withRating = false), style = caption.copy(fontSize = 15.sp), color = Paper.copy(.9f))
+            val scores = movie.scores()
+            if (scores.isNotEmpty()) {
+                Spacer(Modifier.height(5.dp))
+                Text(scores, style = caption.copy(fontWeight = FontWeight.ExtraBold), color = Lilac)
+            }
         }
     }
 }
@@ -204,12 +229,23 @@ internal fun Details(movie: Movie, dismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = dismiss, sheetState = state, containerColor = Tile) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)
             .padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(movie.title, style = headline)
-            Text(movie.facts(), style = control, color = Lime)
-            Text(movie.genres.joinToString(" · "), style = control.copy(fontSize = 16.sp), color = Lilac)
-            Text(movie.description.ifBlank { "У фильма пока нет описания." }, style = MaterialTheme.typography.bodyMedium,
+            Text(LocalMovieText.current.title(movie), style = headline)
+            Text(listOfNotNull(stringResource(movie.kind.label), movie.facts(withRating = false),
+                movie.ageRating?.let { stringResource(R.string.age_value, it) })
+                .joinToString(stringResource(R.string.meta_separator)), style = control.copy(fontSize = 16.sp), color = Lime)
+            val scores = movie.scores()
+            if (scores.isNotEmpty()) Text(scores, style = control)
+            movie.grossUsd?.let { amount ->
+                val value = NumberFormat.getIntegerInstance(LocalMovieText.current.locale).format(amount)
+                Text(stringResource(R.string.worldwide_gross, value), style = caption, color = Muted)
+            }
+            Text(movie.genreNames(), style = control.copy(fontSize = 16.sp), color = Lilac)
+            Text(LocalMovieText.current.description(movie).ifBlank { stringResource(R.string.missing_description) }, style = MaterialTheme.typography.bodyMedium,
                 lineHeight = 24.sp)
-            Action("Понятно") { scope.launch { state.hide(); if (!state.isVisible) dismiss() } }
+            if (movie.id.startsWith("sample:")) {
+                Text(stringResource(R.string.estimated_figures), style = caption, color = Muted)
+            }
+            Action(stringResource(R.string.got_it)) { scope.launch { state.hide(); if (!state.isVisible) dismiss() } }
         }
     }
 }
@@ -223,22 +259,22 @@ internal fun Result(vm: EveningModel, modifier: Modifier, back: () -> Unit) {
         val poster = minOf(maxWidth * .6f, ((maxHeight - 355.dp) * .68f).coerceIn(126.dp, 232.dp))
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight)
             .padding(bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            TopBar("Ваш выбор", back)
+            TopBar(stringResource(R.string.your_pick), back)
             Spacer(Modifier.weight(1f))
             val shape = RoundedCornerShape(22.dp)
             Box(Modifier.padding(top = 20.dp, bottom = 31.dp).width(poster).aspectRatio(.68f),
                 contentAlignment = Alignment.BottomCenter) {
                 Box(Modifier.matchParentSize().rotate(-6f).background(Lilac, shape))
                 Artwork(film, Modifier.fillMaxSize().clip(shape).border(2.dp, Paper, shape)
-                    .clickable(onClickLabel = "О фильме") { detail = true })
+                    .clickable(onClickLabel = stringResource(R.string.details)) { detail = true })
                 Icon(AppIcons.Heart, null, Modifier.offset(y = 18.dp).size(44.dp)
                     .background(Lime, CircleShape).padding(10.dp), tint = Ink)
             }
-            Text(film.title, style = if (compact) subheading else MaterialTheme.typography.headlineSmall,
+            Text(LocalMovieText.current.title(film), style = if (compact) subheading else MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center)
             Text(film.facts(), style = MaterialTheme.typography.bodyMedium, color = Muted,
                 modifier = Modifier.padding(vertical = 6.dp))
-            Text("В сохранённых", color = Lilac, style = caption)
+            Text(stringResource(R.string.saved_status), color = Lilac, style = caption)
             Spacer(Modifier.weight(1.3f))
             Spacer(Modifier.height(18.dp))
             PickActions(vm.lastCard, vm::continueSelection, { detail = true }) { vm.endSelection() }
@@ -249,10 +285,10 @@ internal fun Result(vm: EveningModel, modifier: Modifier, back: () -> Unit) {
 
 @Composable
 internal fun PickActions(lastCard: Boolean, onContinue: () -> Unit, details: () -> Unit, finish: () -> Unit) {
-    Action(if (lastCard) "К итогам" else "Продолжить выбор", click = onContinue)
+    Action(stringResource(if (lastCard) R.string.view_results else R.string.continue_picking), click = onContinue)
     FlowRow(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-        TextButton(details) { Text("О фильме", color = Lilac, fontSize = 16.sp) }
-        TextButton(finish) { Text("Закончить выбор", color = Paper, fontSize = 16.sp) }
+        TextButton(details) { Text(stringResource(R.string.details), color = Lilac, fontSize = 16.sp) }
+        TextButton(finish) { Text(stringResource(R.string.finish_picking), color = Paper, fontSize = 16.sp) }
     }
 }
 
@@ -269,7 +305,7 @@ internal fun FilmRow(
         val poster = if (compact) Modifier.size(49.dp, 70.dp) else Modifier.size(66.dp, 94.dp)
         Artwork(movie, poster.clip(RoundedCornerShape(12.dp)))
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Text(movie.title, style = control)
+            Text(LocalMovieText.current.title(movie), style = control)
             Spacer(Modifier.height(4.dp))
             Text(movie.facts(), color = Muted, style = caption.copy(fontSize = 13.sp))
         }
@@ -281,19 +317,19 @@ internal fun FilmRow(
 internal fun History(vm: EveningModel, modifier: Modifier) {
     var selected by remember { mutableStateOf<Movie?>(null) }
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        TopBar("Сохранённые", vm::back)
+        TopBar(stringResource(R.string.saved_titles), vm::back)
         if (vm.history.isEmpty()) {
             Spacer(Modifier.weight(1f))
             CinemaDuo(Modifier.height(156.dp))
-            Title("Пока пусто")
-            Hint("Здесь будут ваши совпадения и фильмы, которые вы выбрали для себя.")
+            Title(stringResource(R.string.nothing_saved))
+            Hint(stringResource(R.string.saved_hint))
             Spacer(Modifier.weight(1.6f))
         } else {
             LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp),
                 contentPadding = PaddingValues(vertical = 12.dp)) {
                 items(vm.history, key = Movie::id) { movie ->
                     FilmRow(movie, Modifier.animateItem(), { selected = movie }) {
-                        RoundIcon(AppIcons.Bookmark, "Убрать из сохранённых", Lime) { vm.forget(movie) }
+                        RoundIcon(AppIcons.Bookmark, stringResource(R.string.unsave), Lime) { vm.forget(movie) }
                     }
                 }
             }

@@ -13,7 +13,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-internal enum class Page { HOME, CATALOG, HISTORY, FILTERS, JOIN, LOADING, WAITING, DECK, FINISHING, RESULT, MATCH, RECAP, ERROR }
+internal enum class Page { HOME, CATALOG, HISTORY, FILTERS, EXTRA_FILTERS, JOIN, LOADING, WAITING, DECK, FINISHING, RESULT, MATCH, RECAP, ERROR }
 
 internal enum class NextBatch { AVAILABLE, PEER_READY, WAITING, LOADING, EXHAUSTED, ENDED }
 
@@ -40,6 +40,7 @@ internal class EveningModel(application: Application) : AndroidViewModel(applica
     var history by mutableStateOf(store.history())
         private set
     var selection by mutableStateOf(Selection())
+    var filterDraft by mutableStateOf(MovieFilters())
     var code by mutableStateOf("")
     var address by mutableStateOf("")
     var invite by mutableStateOf<Invitation?>(null)
@@ -59,11 +60,11 @@ internal class EveningModel(application: Application) : AndroidViewModel(applica
     val lastCard get() = completed && displayed == picks.lastIndex
     var nextBatch by mutableStateOf(NextBatch.AVAILABLE)
         private set
-    var loadError by mutableStateOf("")
+    var loadError by mutableStateOf<Message?>(null)
         private set
     var reviewed by mutableIntStateOf(0)
         private set
-    var error by mutableStateOf("")
+    var error by mutableStateOf(Message(R.string.error_connect))
         private set
     private var returnPage = Page.HOME
     private var beforeSettings = Page.HOME
@@ -92,6 +93,17 @@ internal class EveningModel(application: Application) : AndroidViewModel(applica
         page = Page.FILTERS
     }
 
+    fun editFilters() {
+        filterDraft = selection.filters
+        page = Page.EXTRA_FILTERS
+    }
+
+    fun applyFilters() {
+        if (page != Page.EXTRA_FILTERS || filterDraft.yearError(java.time.Year.now().value) != null) return
+        selection = selection.copy(filters = filterDraft)
+        page = Page.FILTERS
+    }
+
     fun joinForm() {
         solo = false
         page = Page.JOIN
@@ -99,6 +111,7 @@ internal class EveningModel(application: Application) : AndroidViewModel(applica
 
     fun backTarget() = when (page) {
         Page.CATALOG -> beforeSettings
+        Page.EXTRA_FILTERS -> Page.FILTERS
         Page.ERROR, Page.LOADING, Page.WAITING -> returnPage
         else -> Page.HOME
     }
@@ -113,7 +126,7 @@ internal class EveningModel(application: Application) : AndroidViewModel(applica
         page = next
     }
 
-    fun fail(message: String) {
+    fun fail(message: Message) {
         returnPage = page
         error = message
         page = Page.ERROR
@@ -153,7 +166,7 @@ internal class EveningModel(application: Application) : AndroidViewModel(applica
                 } else {
                     pool = withContext(Dispatchers.IO) { MoviePool(store.catalog(), filters) }
                     batch = pool.nextBatch()
-                        ?: throw CatalogError("Нет фильмов с такими параметрами. Измените жанр или длительность.")
+                        ?: throw CatalogError(CatalogIssue.EMPTY)
                     demo = pool.demo
                     if (solo) {
                         soloPool = pool
@@ -187,9 +200,10 @@ internal class EveningModel(application: Application) : AndroidViewModel(applica
                     if (closing) ended()
                     else {
                         error = when (e) {
-                            is CatalogError, is RoomError -> e.message.orEmpty()
-                            is SecurityException -> "Разрешите доступ к локальной сети в настройках Android."
-                            else -> "Не удалось связаться со вторым телефоном. Проверьте Wi-Fi и попробуйте ещё раз."
+                            is CatalogError -> e.issue.message(e.status)
+                            is RoomError -> Message(e.text)
+                            is SecurityException -> Message(R.string.error_allow_network)
+                            else -> Message(R.string.error_connect)
                         }
                         page = Page.ERROR
                     }
@@ -205,7 +219,7 @@ internal class EveningModel(application: Application) : AndroidViewModel(applica
         movies = batch.movies.chunked(5).flatMap { it.shuffled() }
         position = 0
         completed = false
-        loadError = ""
+        loadError = null
         nextBatch = if (batch.hasMore) NextBatch.AVAILABLE else NextBatch.EXHAUSTED
         page = Page.DECK
     }
@@ -252,7 +266,7 @@ internal class EveningModel(application: Application) : AndroidViewModel(applica
     fun loadMore() {
         if (closing || page != Page.RECAP ||
             nextBatch !in listOf(NextBatch.AVAILABLE, NextBatch.PEER_READY)) return
-        loadError = ""
+        loadError = null
         if (!solo) {
             nextBatch = NextBatch.WAITING
             room?.more()
@@ -264,7 +278,7 @@ internal class EveningModel(application: Application) : AndroidViewModel(applica
             try {
                 update(RoomUpdate.Loaded(pool.nextBatch()))
             } catch (e: CatalogError) {
-                update(RoomUpdate.Failed(e.message.orEmpty()))
+                update(RoomUpdate.Failed(e.issue, e.status))
             }
         }
     }
@@ -281,7 +295,7 @@ internal class EveningModel(application: Application) : AndroidViewModel(applica
             is RoomUpdate.Loaded -> if (event.batch == null) nextBatch = NextBatch.EXHAUSTED
                 else if (!closing) showDeck(event.batch)
             is RoomUpdate.Failed -> {
-                loadError = event.message
+                loadError = event.issue.message(event.status)
                 nextBatch = NextBatch.AVAILABLE
             }
         }
@@ -302,7 +316,7 @@ internal class EveningModel(application: Application) : AndroidViewModel(applica
     private fun ended() {
         closing = false
         nextBatch = NextBatch.ENDED
-        loadError = ""
+        loadError = null
         page = if (returnHome) Page.HOME else Page.RECAP
     }
 

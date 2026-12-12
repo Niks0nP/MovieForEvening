@@ -1,5 +1,6 @@
 package com.niks0n.movieforevening
 
+import androidx.annotation.StringRes
 import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -36,10 +37,10 @@ internal sealed interface RoomUpdate {
     data object PeerReady : RoomUpdate
     data object Loading : RoomUpdate
     data class Loaded(val batch: MovieBatch?) : RoomUpdate
-    data class Failed(val message: String) : RoomUpdate
+    data class Failed(val issue: CatalogIssue, val status: Int? = null) : RoomUpdate
 }
 
-internal class RoomError(message: String) : IOException(message)
+internal class RoomError(@StringRes val text: Int) : IOException()
 
 internal class Packet(
     val kind: String,
@@ -47,11 +48,12 @@ internal class Packet(
     val movies: List<Movie>? = null,
     val demo: Boolean = false,
     val hasMore: Boolean = false,
+    val status: Int? = null,
 ) {
     fun batch(): MovieBatch {
         if (kind != "deck" || movies == null || movies.size !in 1..ONLINE_BATCH_SIZE ||
             !movies.all(Movie::isValid) || movies.distinctBy { it.id }.size != movies.size
-        ) throw RoomError("Не удалось получить подборку. Обновите приложение на обоих телефонах.")
+        ) throw RoomError(R.string.error_deck)
         return MovieBatch(movies, hasMore)
     }
 
@@ -76,11 +78,11 @@ internal class Wire(private val socket: Socket) : Closeable {
 
     fun read(limit: Int = MAX_PACKET): Packet {
         val length = input.readInt()
-        if (length !in 1..limit) throw RoomError("Неверный формат сообщения.")
+        if (length !in 1..limit) throw RoomError(R.string.error_message_format)
         val bytes = ByteArray(length)
         input.readFully(bytes)
         return gson.fromJson(bytes.toString(Charsets.UTF_8), Packet::class.java)
-            ?: throw RoomError("Не удалось прочитать данные комнаты.")
+            ?: throw RoomError(R.string.error_room_data)
     }
 
     fun accept(code: String): Boolean {
@@ -93,8 +95,8 @@ internal class Wire(private val socket: Socket) : Closeable {
     fun join(code: String): Packet {
         write(Packet("hello:2", code))
         val welcome = read()
-        if (welcome.kind == "rejected") throw RoomError("Сверьте код и убедитесь, что на обоих телефонах одна версия приложения.")
-        if (welcome.kind == "upgrade") throw RoomError("Обновите приложение на обоих телефонах.")
+        if (welcome.kind == "rejected") throw RoomError(R.string.error_rejected)
+        if (welcome.kind == "upgrade") throw RoomError(R.string.error_upgrade)
         return welcome
     }
 
@@ -161,7 +163,7 @@ internal class Session : Closeable {
             when (message.kind) {
                 "match" -> {
                     val movie = batch.movies.firstOrNull { it.id == message.id }
-                        ?: throw RoomError("Фильм не найден в подборке.")
+                        ?: throw RoomError(R.string.error_unknown_movie)
                     update(RoomUpdate.Match(movie))
                 }
                 "complete" -> update(RoomUpdate.Complete)
@@ -172,10 +174,13 @@ internal class Session : Closeable {
                     update(RoomUpdate.Loaded(batch))
                 }
                 "empty" -> update(RoomUpdate.Loaded(null))
-                "failed" -> update(RoomUpdate.Failed(message.id.orEmpty().take(256)))
+                "failed" -> {
+                    val issue = CatalogIssue.entries.firstOrNull { it.name == message.id } ?: CatalogIssue.LOAD
+                    update(RoomUpdate.Failed(issue, message.status))
+                }
                 "ended" -> return
                 "disconnected" -> throw disconnected()
-                else -> throw RoomError("Неожиданный ответ от создателя комнаты.")
+                else -> throw RoomError(R.string.error_host_response)
             }
         }
     }
@@ -216,9 +221,8 @@ internal class Session : Closeable {
                     val batch = try {
                         pool.nextBatch()
                     } catch (e: CatalogError) {
-                        val reason = e.message ?: "Не удалось загрузить фильмы."
-                        wire.write(Packet("failed", reason))
-                        update(RoomUpdate.Failed(reason))
+                        wire.write(Packet("failed", e.issue.name, status = e.status))
+                        update(RoomUpdate.Failed(e.issue, e.status))
                         continue
                     }
                     hasMore = batch?.hasMore == true
@@ -234,12 +238,12 @@ internal class Session : Closeable {
                     return
                 }
                 "disconnected" -> throw disconnected()
-                else -> throw RoomError("Неизвестная команда участника.")
+                else -> throw RoomError(R.string.error_guest_command)
             }
         }
     }
 
-    private fun disconnected() = RoomError("Связь потеряна. Возможно, второй участник вышел.")
+    private fun disconnected() = RoomError(R.string.error_lost_connection)
 
     override fun close() {
         closed = true

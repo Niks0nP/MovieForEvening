@@ -10,7 +10,8 @@ class MoviePoolTest {
         val batches = List(3) { pool.nextBatch()!! }
         assertEquals(listOf(5, 5, 5), batches.map { it.movies.size })
         assertEquals(listOf(true, true, false), batches.map { it.hasMore })
-        assertEquals(SampleCatalog.movies.toSet(), batches.flatMap { it.movies }.toSet())
+        assertEquals(SampleCatalog.movies.filter { it.kind == ContentType.MOVIE }.toSet(),
+            batches.flatMap { it.movies }.toSet())
         assertNull(pool.nextBatch())
     }
 

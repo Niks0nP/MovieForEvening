@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -27,7 +28,7 @@ import com.niks0n.movieforevening.ui.theme.*
 internal fun EveningApp(vm: EveningModel) {
     val context = LocalContext.current
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
-        if (allowed) vm.start() else vm.fail("Для комнаты нужен доступ к локальной сети. Его можно разрешить в настройках Android.")
+        if (allowed) vm.start() else vm.fail(Message(R.string.error_local_permission))
     }
     val start: () -> Unit = {
         if (!vm.solo && Build.VERSION.SDK_INT >= 37 &&
@@ -46,10 +47,10 @@ internal fun EveningApp(vm: EveningModel) {
     if (leave && confirmExit) {
         AlertDialog(
             onDismissRequest = { leave = false },
-            title = { Text("Выйти из комнаты?") },
-            text = { Text("Подбор завершится для обоих участников.") },
-            confirmButton = { TextButton({ leave = false; vm.back() }) { Text("Выйти") } },
-            dismissButton = { TextButton({ leave = false }) { Text("Остаться") } }
+            title = { Text(stringResource(R.string.leave_room_title)) },
+            text = { Text(stringResource(R.string.leave_room_hint)) },
+            confirmButton = { TextButton({ leave = false; vm.back() }) { Text(stringResource(R.string.leave)) } },
+            dismissButton = { TextButton({ leave = false }) { Text(stringResource(R.string.stay)) } }
         )
     }
     LaunchedEffect(confirmExit) { if (!confirmExit) leave = false }
@@ -78,6 +79,7 @@ private fun PageBody(vm: EveningModel, page: Page, back: () -> Unit, start: () -
     when (page) {
         Page.HOME -> Home(vm, frame)
         Page.FILTERS -> Filters(vm, frame, back, start)
+        Page.EXTRA_FILTERS -> ExtraFilters(vm, frame, back)
         Page.RESULT -> Result(vm, frame, back)
         Page.DECK -> key(vm.movies) { Deck(vm, frame, back) }
         Page.RECAP -> Recap(vm, frame, back)
@@ -85,10 +87,10 @@ private fun PageBody(vm: EveningModel, page: Page, back: () -> Unit, start: () -
         else -> Column(frame.verticalScroll(rememberScrollState()).padding(bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             TopBar(when (page) {
-                Page.CATALOG -> "Каталог"
-                Page.JOIN -> "Вход в комнату"
-                Page.WAITING -> "Ваша комната"
-                else -> "Глянем"
+                Page.CATALOG -> stringResource(R.string.catalog)
+                Page.JOIN -> stringResource(R.string.join_room)
+                Page.WAITING -> stringResource(R.string.your_room)
+                else -> stringResource(R.string.app_name)
             }, back)
             Spacer(Modifier.height(18.dp))
             when (page) {
@@ -97,17 +99,16 @@ private fun PageBody(vm: EveningModel, page: Page, back: () -> Unit, start: () -
                 Page.WAITING -> remember { vm.invite }?.let { Waiting(it) }
                 Page.ERROR -> {
                     Symbol(AppIcons.ErrorOutline, Coral)
-                    Title("Что-то пошло не так")
-                    Hint(vm.error)
+                    Title(stringResource(R.string.something_wrong))
+                    Hint(vm.error.localized())
                     Spacer(Modifier.height(32.dp))
-                    Action("Вернуться", click = vm::back)
+                    Action(stringResource(R.string.return_to_previous), click = vm::back)
                 }
                 Page.LOADING, Page.FINISHING -> {
                     Spacer(Modifier.height(84.dp))
                     CircularProgressIndicator()
-                    Title(if (page == Page.FINISHING) "Ваш выбор готов" else "Секунду…")
-                    Hint(if (page == Page.FINISHING) "Ждём, пока второй участник закончит выбор."
-                        else "Готовим подборку и проверяем подключение.")
+                    Title(stringResource(if (page == Page.FINISHING) R.string.finished_picking else R.string.please_wait))
+                    Hint(stringResource(if (page == Page.FINISHING) R.string.waiting_for_partner else R.string.preparing_deck))
                 }
                 else -> Unit
             }
@@ -118,7 +119,7 @@ private fun PageBody(vm: EveningModel, page: Page, back: () -> Unit, start: () -
 @Composable
 internal fun TopBar(label: String, back: () -> Unit, trailing: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().heightIn(min = 66.dp), verticalAlignment = Alignment.CenterVertically) {
-        RoundIcon(AppIcons.Back, "Назад", click = back)
+        RoundIcon(AppIcons.Back, stringResource(R.string.back), click = back)
         Spacer(Modifier.width(12.dp))
         Text(label, Modifier.weight(1f), style = subheading)
         trailing()
@@ -188,42 +189,42 @@ private fun Home(vm: EveningModel, modifier: Modifier) {
                 Box(Modifier.size(33.dp), contentAlignment = Alignment.Center) {
                     Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(57.dp))
                 }
-                Text("Глянем", Modifier.padding(start = 7.dp).weight(1f),
+                Text(stringResource(R.string.app_name), Modifier.padding(start = 7.dp).weight(1f),
                     style = headline.copy(fontSize = 26.sp, lineHeight = 30.sp, letterSpacing = (-1).sp))
-                RoundIcon(AppIcons.BookmarkBorder, "Сохранённые", click = vm::collection)
+                RoundIcon(AppIcons.BookmarkBorder, stringResource(R.string.saved_titles), click = vm::collection)
                 Spacer(Modifier.width(8.dp))
                 val source = remember { MutableInteractionSource() }
                 Row(
                     Modifier.heightIn(min = 48.dp).pressScale(source).background(Tile, CircleShape)
                         .clickable(interactionSource = source, indication = null,
-                            onClickLabel = "Настройки каталога", onClick = vm::settings)
+                            onClickLabel = stringResource(R.string.catalog_settings), onClick = vm::settings)
                         .padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (showDemo) {
-                        Text("Демо", style = MaterialTheme.typography.labelMedium, color = Lilac)
+                        Text(stringResource(R.string.demo), style = MaterialTheme.typography.labelMedium, color = Lilac)
                         Spacer(Modifier.width(8.dp))
                     }
-                    Icon(AppIcons.Tune, "Настройки каталога", Modifier.size(22.dp))
+                    Icon(AppIcons.Tune, stringResource(R.string.catalog_settings), Modifier.size(22.dp))
                 }
             }
             Spacer(Modifier.weight(1f))
             CinemaDuo(Modifier.fillMaxWidth().height(posterHeight))
             Spacer(Modifier.height(if (compact) 6.dp else 12.dp))
-            Text("Что глянем\nсегодня?", style = headline.copy(
+            Text(stringResource(R.string.home_title), style = headline.copy(
                 fontSize = if (compact) 37.sp else 44.sp, lineHeight = if (compact) 38.sp else 45.sp,
                 letterSpacing = (-1.6).sp), textAlign = TextAlign.Center)
             Spacer(Modifier.height(if (compact) 10.dp else 14.dp))
-            Hint("Листайте фильмы вдвоём. Два лайка —\nи у вас совпадение!")
+            Hint(stringResource(R.string.home_hint))
             Spacer(Modifier.weight(1.3f))
             Spacer(Modifier.height(if (compact) 18.dp else 24.dp))
-            Action("Создать комнату", AppIcons.Pair) { vm.setup(false) }
+            Action(stringResource(R.string.create_room), AppIcons.Pair) { vm.setup(false) }
             Spacer(Modifier.height(10.dp))
-            Action("Войти по коду", AppIcons.Dialpad, false, click = vm::joinForm)
+            Action(stringResource(R.string.join_by_code), AppIcons.Dialpad, false, click = vm::joinForm)
             TextButton({ vm.setup(true) }, Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(top = 4.dp)) {
                 Icon(AppIcons.Person, null, Modifier.size(20.dp), tint = Lilac)
                 Spacer(Modifier.width(8.dp))
-                Text("Выбрать для себя", style = control.copy(fontSize = 16.sp), color = Lilac)
+                Text(stringResource(R.string.choose_solo), style = control.copy(fontSize = 16.sp), color = Lilac)
             }
         }
     }

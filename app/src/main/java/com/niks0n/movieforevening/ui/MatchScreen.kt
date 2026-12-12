@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
@@ -85,7 +86,7 @@ internal fun MatchScreen(movie: Movie, lastCard: Boolean, onContinue: () -> Unit
                     }) {
                         PosterGlow(time)
                         Artwork(movie, Modifier.fillMaxSize().padding(4.dp)
-                            .clip(RoundedCornerShape(19.dp)).clickable(onClickLabel = "О фильме") { detail = true })
+                            .clip(RoundedCornerShape(19.dp)).clickable(onClickLabel = stringResource(R.string.details)) { detail = true })
                         FrameLights(time)
                     }
                     PairedHearts(time)
@@ -95,13 +96,13 @@ internal fun MatchScreen(movie: Movie, lastCard: Boolean, onContinue: () -> Unit
                     Modifier.rise(time, 180).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(movie.title, style = headline.copy(fontSize = if (compact) 25.sp else 29.sp, lineHeight = 32.sp),
+                    Text(LocalMovieText.current.title(movie), style = headline.copy(fontSize = if (compact) 25.sp else 29.sp, lineHeight = 32.sp),
                         textAlign = TextAlign.Center)
                     Spacer(Modifier.height(6.dp))
                     Text(movie.facts(), fontSize = 15.sp, color = Muted, textAlign = TextAlign.Center)
                     Row(Modifier.padding(top = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(AppIcons.Bookmark, null, Modifier.size(16.dp), tint = Lilac)
-                        Text("В сохранённых", Modifier.padding(start = 5.dp), color = Lilac, fontSize = 14.sp)
+                        Text(stringResource(R.string.saved_status), Modifier.padding(start = 5.dp), color = Lilac, fontSize = 14.sp)
                     }
                 }
                 Spacer(Modifier.weight(1.25f))
@@ -128,7 +129,7 @@ private fun MatchTitle(time: State<Float>, compact: Boolean) {
         val em = minOf(maxWidth * .223f, if (compact) 62.dp else 88.dp)
         val type = with(density) { em.toSp() }
         Text(
-            "MATCH",
+            stringResource(R.string.match_title),
             modifier = Modifier.semantics { heading() }.graphicsLayer {
                 val p = Pop.transform(time.value.phase(0, 410))
                 alpha = time.value.phase(0, 115)

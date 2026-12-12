@@ -9,7 +9,7 @@ internal data class MovieBatch(val movies: List<Movie>, val hasMore: Boolean)
 
 /** One pool per evening. Only the host (or a solo player) talks to the catalog. */
 internal class MoviePool(private val catalog: MovieCatalog, private val selection: Selection) {
-    val demo = catalog === SampleCatalog
+    val demo = catalog is SampleCatalog
     private val batchSize = if (demo) 5 else ONLINE_BATCH_SIZE
     private val seen = mutableSetOf<String>()
     private val requested = mutableSetOf<String?>()
@@ -27,7 +27,7 @@ internal class MoviePool(private val catalog: MovieCatalog, private val selectio
             } catch (e: CatalogError) {
                 throw e
             } catch (_: Exception) {
-                throw CatalogError("ПоискКино недоступен. Проверьте подключение к интернету.")
+                throw CatalogError(CatalogIssue.OFFLINE)
             }
             // Advance only after a successful response so a retry uses the same cursor.
             requested += cursor

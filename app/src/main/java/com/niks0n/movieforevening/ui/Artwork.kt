@@ -180,6 +180,11 @@ private fun DrawScope.skyline(art: String?, r: Random) {
         "heist" -> listOf(0xFF75275E, 0xFFE45052, 0xFFFFB754)
         "rope" -> listOf(0xFF320C24, 0xFFAE243E, 0xFFFA8442)
         "paris" -> listOf(0xFF2E3576, 0xFF2C78AC, 0xFFFFD488)
+        "london" -> listOf(0xFF292544, 0xFF426571, 0xFFEACD94)
+        "emotions" -> listOf(0xFF5636AC, 0xFFF4749D, 0xFFFFA841)
+        "pines" -> listOf(0xFF213F51, 0xFF488380, 0xFFFBD09B)
+        "spirits" -> listOf(0xFF911A47, 0xFFFF785B, 0xFFF8D6A9)
+        "journey" -> listOf(0xFF455CAD, 0xFF78B4B7, 0xFFFAEFB2)
         else -> listOf(0xFF192045, 0xFF417299, 0xFFACCCCA)
     }.map { Color(it) }
     val dark = Color(0xFF0F1128)
@@ -189,7 +194,19 @@ private fun DrawScope.skyline(art: String?, r: Random) {
     val sun = Offset(100 + r.nextFloat() * 210, 125 + r.nextFloat() * 120)
     drawCircle(warm, if (art == "jazz") 45f else 82f, sun)
     if (art == "jazz") drawCircle(colors[1], 43f, sun + Offset(16f, -12f))
-    if (art == "moon" || art == "island") {
+    if (art == "pines" || art == "journey") {
+        ridge(r, colors[0], 350)
+        ridge(r, dark, 415)
+        for (x in -20..420 step 25) {
+            val top = 315f + r.nextFloat() * 85f
+            drawPath(Path().apply {
+                moveTo(x.toFloat(), top)
+                lineTo(x - 24f, top + 110f)
+                lineTo(x + 24f, top + 110f)
+                close()
+            }, dark)
+        }
+    } else if (art == "moon" || art == "island") {
         ridge(r, colors[0], 350)
         ridge(r, dark, 420)
         block(colors[1], 0, 420, 400, 160)

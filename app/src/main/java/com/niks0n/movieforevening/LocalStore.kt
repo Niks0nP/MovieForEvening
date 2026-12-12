@@ -13,6 +13,7 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 internal class LocalStore(context: Context) {
+    private val samples = SampleCatalog(context::getString)
     private val preferences = context.getSharedPreferences("glyanem", Context.MODE_PRIVATE)
     private val gson = Gson()
 
@@ -51,12 +52,12 @@ internal class LocalStore(context: Context) {
     }
 
     fun catalog(): MovieCatalog {
-        val saved = preferences.getString("catalog", null) ?: return SampleCatalog
+        val saved = preferences.getString("catalog", null) ?: return samples
         return runCatching {
             val bytes = Base64.decode(saved, Base64.NO_WRAP)
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.DECRYPT_MODE, secret(), GCMParameterSpec(128, bytes, 0, 12))
             PoiskKinoCatalog(cipher.doFinal(bytes, 12, bytes.size - 12).toString(Charsets.UTF_8))
-        }.getOrElse { throw CatalogError("Введите ключ заново в настройках каталога.") }
+        }.getOrElse { throw CatalogError(CatalogIssue.REENTER_KEY) }
     }
 }
