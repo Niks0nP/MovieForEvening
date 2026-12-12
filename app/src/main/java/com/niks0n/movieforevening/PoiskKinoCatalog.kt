@@ -9,8 +9,8 @@ import java.net.URLEncoder
 import javax.net.ssl.HttpsURLConnection
 
 class PoiskKinoCatalog(private val token: String) : MovieCatalog {
-    override suspend fun load(selection: Selection) = withContext(Dispatchers.IO) {
-        val connection = URL(urlFor(selection)).openConnection() as HttpsURLConnection
+    override suspend fun load(selection: Selection, cursor: String?) = withContext(Dispatchers.IO) {
+        val connection = URL(urlFor(selection, cursor)).openConnection() as HttpsURLConnection
         try {
             connection.connectTimeout = 8_000
             connection.readTimeout = 14_000
@@ -19,7 +19,6 @@ class PoiskKinoCatalog(private val token: String) : MovieCatalog {
             connection.setRequestProperty("Accept", "application/json")
             when (val status = connection.responseCode) {
                 200 -> connection.inputStream.bufferedReader().use { parse(it.readText()) }
-                    .filter(selection::allows)
                 401 -> throw CatalogError("Ключ ПоискКино не подошёл. Проверьте его в настройках.")
                 403, 429 -> throw CatalogError("ПоискКино ограничил доступ. Проверьте ключ и лимит запросов.")
                 else -> throw CatalogError("ПоискКино вернул ошибку HTTP $status. Попробуйте позже.")
@@ -30,8 +29,8 @@ class PoiskKinoCatalog(private val token: String) : MovieCatalog {
     }
 
     companion object {
-        internal fun urlFor(selection: Selection): String {
-            val params = mutableListOf("limit" to "50", "type" to "movie", "status" to "completed",
+        internal fun urlFor(selection: Selection, cursor: String? = null): String {
+            val params = mutableListOf("limit" to ONLINE_BATCH_SIZE.toString(), "type" to "movie", "status" to "completed",
                 "rating.kp" to "6.5-10", "votes.kp" to "1000-100000000",
                 "movieLength" to "65-${selection.maxMinutes}", "notNullFields" to "name",
                 "notNullFields" to "poster.url", "notNullFields" to "description")
@@ -39,11 +38,12 @@ class PoiskKinoCatalog(private val token: String) : MovieCatalog {
             selection.genres.forEach { params += "genres.name" to it.lowercase() }
             listOf("id", "name", "year", "movieLength", "genres", "description", "poster", "rating")
                 .forEach { params += "selectFields" to it }
+            if (cursor != null) params += "next" to cursor
             return "https://api.poiskkino.dev/v1.5/movie?" +
                 params.joinToString("&") { (k, v) -> "$k=${URLEncoder.encode(v, "UTF-8")}" }
         }
 
-        internal fun parse(json: String): List<Movie> {
+        internal fun parse(json: String): CatalogPage {
             val response = JsonParser.parseString(json).asJsonObject
             val docs = response.getAsJsonArray("docs") ?: throw CatalogError("Не удалось прочитать ответ ПоискКино.")
             val movies = docs.mapNotNull { item ->
@@ -66,7 +66,8 @@ class PoiskKinoCatalog(private val token: String) : MovieCatalog {
                 }.getOrNull()
             }.distinctBy { it.id }
             if (movies.isEmpty() && docs.size() > 0) throw CatalogError("В ответе ПоискКино нет подходящих карточек.")
-            return movies
+            val next = response.string("next")?.takeUnless { response.string("hasNext") == "false" }
+            return CatalogPage(movies, next)
         }
 
         private fun JsonObject.string(key: String) =

@@ -9,25 +9,15 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,13 +35,13 @@ internal fun EveningApp(vm: EveningModel) {
         ) permission.launch(Manifest.permission.ACCESS_LOCAL_NETWORK) else vm.start()
     }
     val view = LocalView.current
-    val playing = vm.page in listOf(Page.WAITING, Page.DECK, Page.FINISHING)
+    val playing = vm.inRoom || vm.page == Page.WAITING || vm.page == Page.DECK
     DisposableEffect(playing) {
         view.keepScreenOn = playing
         onDispose { view.keepScreenOn = false }
     }
     var leave by remember { mutableStateOf(false) }
-    val confirmExit = !vm.solo && (vm.page == Page.DECK || vm.page == Page.FINISHING)
+    val confirmExit = vm.inRoom
     val back: () -> Unit = { if (confirmExit) leave = true else vm.back() }
     if (leave && confirmExit) {
         AlertDialog(
@@ -67,8 +57,11 @@ internal fun EveningApp(vm: EveningModel) {
         val preview = if (confirmExit || vm.page in listOf(Page.LOADING, Page.WAITING)) null else vm.backTarget()
         PageTransitions(vm.page, preview, back) { page ->
             if (page == Page.MATCH) {
-                val film = remember { vm.result }
-                if (film != null) MatchScreen(film, vm::back)
+                vm.result?.let { film ->
+                    key(film.id) {
+                        MatchScreen(film, vm.lastCard, vm::continueSelection) { vm.endSelection() }
+                    }
+                }
             } else {
                 Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding(), contentAlignment = Alignment.TopCenter) {
                     PageBody(vm, page, back, start)
@@ -80,28 +73,28 @@ internal fun EveningApp(vm: EveningModel) {
 
 @Composable
 private fun PageBody(vm: EveningModel, page: Page, back: () -> Unit, start: () -> Unit) {
-    val frame = Modifier.widthIn(max = 530.dp).fillMaxSize().padding(horizontal = 22.dp)
+    val frame = Modifier.widthIn(max = 530.dp).fillMaxSize()
+        .padding(horizontal = if (page == Page.DECK) 16.dp else 20.dp)
     when (page) {
         Page.HOME -> Home(vm, frame)
-        Page.DECK -> Deck(vm, frame, back)
+        Page.FILTERS -> Filters(vm, frame, back, start)
+        Page.RESULT -> Result(vm, frame, back)
+        Page.DECK -> key(vm.movies) { Deck(vm, frame, back) }
+        Page.RECAP -> Recap(vm, frame, back)
         Page.HISTORY -> History(vm, frame)
         else -> Column(frame.verticalScroll(rememberScrollState()).padding(bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             TopBar(when (page) {
                 Page.CATALOG -> "Каталог"
-                Page.FILTERS -> if (vm.solo) "Для себя" else "Новая комната"
                 Page.JOIN -> "Вход в комнату"
                 Page.WAITING -> "Ваша комната"
-                Page.RESULT -> "Результат"
                 else -> "Глянем"
             }, back)
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(18.dp))
             when (page) {
                 Page.CATALOG -> Catalog(vm)
-                Page.FILTERS -> Filters(vm, start)
                 Page.JOIN -> Join(vm, start)
                 Page.WAITING -> remember { vm.invite }?.let { Waiting(it) }
-                Page.RESULT -> Result(vm)
                 Page.ERROR -> {
                     Symbol(AppIcons.ErrorOutline, Coral)
                     Title("Что-то пошло не так")
@@ -124,10 +117,10 @@ private fun PageBody(vm: EveningModel, page: Page, back: () -> Unit, start: () -
 
 @Composable
 internal fun TopBar(label: String, back: () -> Unit, trailing: @Composable () -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
-        RoundIcon(Icons.AutoMirrored.Rounded.ArrowBack, "Назад", click = back)
-        Spacer(Modifier.width(14.dp))
-        Text(label, Modifier.weight(1f), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    Row(Modifier.fillMaxWidth().heightIn(min = 66.dp), verticalAlignment = Alignment.CenterVertically) {
+        RoundIcon(AppIcons.Back, "Назад", click = back)
+        Spacer(Modifier.width(12.dp))
+        Text(label, Modifier.weight(1f), style = subheading)
         trailing()
     }
 }
@@ -135,7 +128,7 @@ internal fun TopBar(label: String, back: () -> Unit, trailing: @Composable () ->
 @Composable
 internal fun RoundIcon(icon: ImageVector, label: String, tint: Color = Paper, click: () -> Unit) {
     val source = remember { MutableInteractionSource() }
-    IconButton(click, Modifier.size(46.dp).pressScale(source, .87f).background(Tile, CircleShape),
+    IconButton(click, Modifier.size(48.dp).pressScale(source, .87f).background(Tile, CircleShape),
         interactionSource = source) {
         Icon(icon, label, tint = tint, modifier = Modifier.size(23.dp))
     }
@@ -155,95 +148,82 @@ internal fun Title(text: String) {
 
 @Composable
 internal fun Hint(text: String, center: Boolean = true) {
-    Text(text, color = Muted, fontSize = 16.sp, lineHeight = 23.sp,
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = Muted,
         textAlign = if (center) TextAlign.Center else TextAlign.Start)
 }
 
 @Composable
 internal fun Action(text: String, icon: ImageVector? = null, main: Boolean = true, enabled: Boolean = true, click: () -> Unit) {
     val source = remember { MutableInteractionSource() }
-    Button(onClick = click, enabled = enabled, shape = RoundedCornerShape(19.dp), interactionSource = source,
+    Button(onClick = click, enabled = enabled, shape = CircleShape, interactionSource = source,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 13.dp),
         colors = ButtonDefaults.buttonColors(containerColor = if (main) Lime else Tile,
             contentColor = if (main) Ink else Paper),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).pressScale(source)) {
+        modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp).pressScale(source)) {
         if (icon != null) {
-            Icon(icon, null, Modifier.size(22.dp))
+            Icon(icon, null, Modifier.size(23.dp))
             Spacer(Modifier.width(10.dp))
         }
-        Text(text, fontSize = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(text, style = control, textAlign = TextAlign.Center)
     }
+}
+
+@Composable
+internal fun CinemaDuo(modifier: Modifier) {
+    Image(painterResource(R.drawable.evening_duo), contentDescription = null, modifier = modifier.fillMaxWidth())
 }
 
 @Composable
 private fun Home(vm: EveningModel, modifier: Modifier) {
     BoxWithConstraints(modifier) {
-        val tall = maxHeight > 740.dp
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight)
-            .padding(bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(Modifier.fillMaxWidth().height(68.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
-                    Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(58.dp))
+        val compact = maxHeight < 670.dp
+        val showDemo = maxWidth >= 310.dp && !vm.configured
+        val posterHeight = (maxHeight * if (compact) .285f else .33f).coerceIn(145.dp, 280.dp)
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight)
+                .padding(bottom = if (compact) 6.dp else 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 68.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(33.dp), contentAlignment = Alignment.Center) {
+                    Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(57.dp))
                 }
-                Text("Глянем", Modifier.padding(start = 9.dp).weight(1f), fontSize = 26.sp,
-                    fontWeight = FontWeight.Black, letterSpacing = (-1).sp)
+                Text("Глянем", Modifier.padding(start = 7.dp).weight(1f),
+                    style = headline.copy(fontSize = 26.sp, lineHeight = 30.sp, letterSpacing = (-1).sp))
                 RoundIcon(AppIcons.BookmarkBorder, "Сохранённые", click = vm::collection)
-                Spacer(Modifier.width(9.dp))
-                RoundIcon(Icons.Rounded.Settings, "Настройки каталога", click = vm::settings)
-            }
-            Spacer(Modifier.weight(1f))
-            PosterFan(if (tall) 268 else 217)
-            Text("Что глянем\nсегодня?", style = headline.copy(fontSize = if (tall) 41.sp else 36.sp,
-                lineHeight = if (tall) 45.sp else 40.sp), textAlign = TextAlign.Center)
-            Spacer(Modifier.height(12.dp))
-            Hint("Листайте фильмы на двух телефонах.\nДва лайка — и фильм на вечер найден.")
-            Spacer(Modifier.height(if (tall) 34.dp else 22.dp))
-            Action("Создать комнату", Icons.Rounded.Add) { vm.setup(false) }
-            Spacer(Modifier.height(11.dp))
-            Action("Войти по коду", AppIcons.Dialpad, false, click = vm::joinForm)
-            TextButton({ vm.setup(true) }, Modifier.padding(top = 6.dp)) {
-                Text("Выбрать для себя", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-            }
-            Spacer(Modifier.weight(1f))
-            TextButton(vm::settings) {
-                Icon(if (vm.configured) AppIcons.CloudDone else AppIcons.CollectionsBookmark,
-                    null, Modifier.size(16.dp), tint = Muted)
-                Text(if (vm.configured) "  ПоискКино" else "  Демо-подборка", fontSize = 13.sp, color = Muted)
-                Icon(AppIcons.ChevronRight, null, Modifier.size(17.dp), tint = Muted)
-            }
-        }
-    }
-}
-
-@Composable
-private fun PosterFan(height: Int) {
-    BoxWithConstraints(Modifier.fillMaxWidth().height(height.dp), contentAlignment = Alignment.Center) {
-        val h = minOf(maxWidth * .595f, maxHeight * .78f)
-        Canvas(Modifier.fillMaxSize()) {
-            drawCircle(Brush.radialGradient(listOf(Lilac.copy(.2f), Color.Transparent), center, size.width * .53f),
-                radius = size.width * .53f)
-            fun spark(x: Float, y: Float, a: Float, color: Color) {
-                val c = Offset(size.width * x, size.height * y)
-                val path = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(c.x, c.y - a)
-                    quadraticTo(c.x, c.y, c.x + a * .78f, c.y)
-                    quadraticTo(c.x, c.y, c.x, c.y + a)
-                    quadraticTo(c.x, c.y, c.x - a * .78f, c.y)
-                    quadraticTo(c.x, c.y, c.x, c.y - a)
+                Spacer(Modifier.width(8.dp))
+                val source = remember { MutableInteractionSource() }
+                Row(
+                    Modifier.heightIn(min = 48.dp).pressScale(source).background(Tile, CircleShape)
+                        .clickable(interactionSource = source, indication = null,
+                            onClickLabel = "Настройки каталога", onClick = vm::settings)
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (showDemo) {
+                        Text("Демо", style = MaterialTheme.typography.labelMedium, color = Lilac)
+                        Spacer(Modifier.width(8.dp))
+                    }
+                    Icon(AppIcons.Tune, "Настройки каталога", Modifier.size(22.dp))
                 }
-                drawPath(path, color)
             }
-            spark(.13f, .14f, 14.dp.toPx(), Lime)
-            spark(.19f, .08f, 6.dp.toPx(), Lime)
-            spark(.89f, .82f, 12.dp.toPx(), Lilac)
-        }
-        for (index in listOf(1, 2, 0)) {
-            val side = listOf(0, -1, 1)[index]
-            val shape = RoundedCornerShape(14.dp)
-            val posterHeight = if (index == 0) h else h * .88f
-            Box(Modifier.offset(x = h * .41f * side, y = if (side == 0) (-7).dp else 6.dp)
-                .rotate(14f * side).size(posterHeight * .68f, posterHeight)
-                .shadow(15.dp, shape).clip(shape).border(1.dp, Paper.copy(.28f), shape)) {
-                Artwork(SampleCatalog.movies[index], Modifier.fillMaxSize())
+            Spacer(Modifier.weight(1f))
+            CinemaDuo(Modifier.fillMaxWidth().height(posterHeight))
+            Spacer(Modifier.height(if (compact) 6.dp else 12.dp))
+            Text("Что глянем\nсегодня?", style = headline.copy(
+                fontSize = if (compact) 37.sp else 44.sp, lineHeight = if (compact) 38.sp else 45.sp,
+                letterSpacing = (-1.6).sp), textAlign = TextAlign.Center)
+            Spacer(Modifier.height(if (compact) 10.dp else 14.dp))
+            Hint("Листайте фильмы вдвоём. Два лайка —\nи у вас совпадение!")
+            Spacer(Modifier.weight(1.3f))
+            Spacer(Modifier.height(if (compact) 18.dp else 24.dp))
+            Action("Создать комнату", AppIcons.Pair) { vm.setup(false) }
+            Spacer(Modifier.height(10.dp))
+            Action("Войти по коду", AppIcons.Dialpad, false, click = vm::joinForm)
+            TextButton({ vm.setup(true) }, Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(top = 4.dp)) {
+                Icon(AppIcons.Person, null, Modifier.size(20.dp), tint = Lilac)
+                Spacer(Modifier.width(8.dp))
+                Text("Выбрать для себя", style = control.copy(fontSize = 16.sp), color = Lilac)
             }
         }
     }

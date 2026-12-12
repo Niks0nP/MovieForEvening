@@ -12,7 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -41,7 +40,7 @@ private val Pop = CubicBezierEasing(.18f, 1.36f, .32f, 1f)
 internal fun Float.phase(from: Int, to: Int): Float = ((this - from) / (to - from)).coerceIn(0f, 1f)
 
 @Composable
-internal fun MatchScreen(movie: Movie, home: () -> Unit) {
+internal fun MatchScreen(movie: Movie, lastCard: Boolean, onContinue: () -> Unit, finish: () -> Unit) {
     var shown by rememberSaveable(movie.id) { mutableStateOf(false) }
     val timeline = remember(movie.id) {
         Animatable(if (shown || !ValueAnimator.areAnimatorsEnabled()) RevealMillis else 0f)
@@ -60,9 +59,10 @@ internal fun MatchScreen(movie: Movie, home: () -> Unit) {
     var detail by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().matchBackdrop(), contentAlignment = Alignment.Center) {
         BoxWithConstraints(Modifier.safeDrawingPadding().widthIn(max = 530.dp).fillMaxSize()) {
-            val compact = maxHeight < 680.dp
-            val reserved = if (compact) 301.dp else 354.dp
-            val poster = minOf(maxWidth * .59f, ((maxHeight - reserved) * .68f).coerceIn(142.dp, 264.dp))
+            val compact = maxHeight < 700.dp
+            // Leave room for both action rows, even on a short phone.
+            val reserved = if (compact) 370.dp else 428.dp
+            val poster = minOf(maxWidth * .59f, ((maxHeight - reserved) * (2f / 3)).coerceIn(126.dp, 264.dp))
             val time = timeline.asState()
             Column(
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight)
@@ -107,10 +107,7 @@ internal fun MatchScreen(movie: Movie, home: () -> Unit) {
                 Spacer(Modifier.weight(1.25f))
                 Column(Modifier.padding(top = if (compact) 15.dp else 22.dp).rise(time, 265),
                     horizontalAlignment = Alignment.CenterHorizontally) {
-                    Action("О фильме") { detail = true }
-                    TextButton(home, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                        Text("На главную", color = Paper, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                    }
+                    PickActions(lastCard, onContinue, { detail = true }, finish)
                 }
             }
         }
@@ -142,8 +139,8 @@ private fun MatchTitle(time: State<Float>, compact: Boolean) {
             },
             maxLines = 1, softWrap = false,
             style = TextStyle(
-                fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic,
-                fontSize = type, lineHeight = type * 1.05f, letterSpacing = type * -.04f,
+                fontFamily = GlyanemFont, fontWeight = FontWeight(1000), fontStyle = FontStyle.Italic,
+                fontSize = type, lineHeight = type * 1.08f, letterSpacing = type * -.055f,
                 brush = Brush.verticalGradient(listOf(Color(0xFFF9FFDA), Lime, Color(0xFFADEA50))),
                 shadow = Shadow(Color(0xFF8559D9), Offset(0f, with(density) { 3.dp.toPx() }), 1f)
             )

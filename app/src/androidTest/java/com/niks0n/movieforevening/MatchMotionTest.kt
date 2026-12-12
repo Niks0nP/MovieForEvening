@@ -18,7 +18,9 @@ class MatchMotionTest {
         compose.setContent {
             MovieForEveningTheme {
                 PageTransitions(destination.value, Page.HOME, home) { screen ->
-                    if (screen == Page.MATCH) MatchScreen(movie, home) else Text(screen.name)
+                    if (screen == Page.MATCH) {
+                        MatchScreen(movie, false, { destination.value = Page.DECK }, home)
+                    } else Text(screen.name)
                 }
             }
         }
@@ -34,8 +36,8 @@ class MatchMotionTest {
         compose.onNodeWithText("О фильме").performClick()
         compose.onNodeWithText(movie.description).assertIsDisplayed()
         compose.onNodeWithText("Понятно").performClick()
-        compose.onNodeWithText("На главную").performClick()
-        compose.onNodeWithText("HOME").assertIsDisplayed()
+        compose.onNodeWithText("Продолжить выбор").performClick()
+        compose.onNodeWithText("DECK").assertIsDisplayed()
         compose.onNodeWithText("MATCH").assertDoesNotExist()
     }
 

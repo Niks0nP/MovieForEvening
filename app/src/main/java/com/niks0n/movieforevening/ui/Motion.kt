@@ -107,7 +107,7 @@ private fun AnimatedContentTransitionScope<Page>.navigationMotion(): ContentTran
             val exit = slideOutHorizontally(pop) { it * 3 / 4 } + dismiss
             (enter togetherWith exit).apply { targetContentZIndex = -1f }
         }
-        targetState == Page.DECK || targetState == Page.RESULT -> {
+        targetState == Page.DECK || targetState == Page.RESULT || targetState == Page.RECAP -> {
             val enter = slideInVertically(push) { it / 14 } + scaleIn(tween(360, easing = Settle), .92f)
             (enter + fadeIn(tween(205))) togetherWith recede
         }

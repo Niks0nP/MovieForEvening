@@ -8,7 +8,7 @@ class ResultPageTest {
         val movie = SampleCatalog.movies.first()
         assertEquals(Page.MATCH, resultPage(solo = false, pick = movie))
         assertEquals(Page.RESULT, resultPage(solo = true, pick = movie))
-        assertEquals(Page.RESULT, resultPage(solo = false, pick = null))
-        assertEquals(Page.RESULT, resultPage(solo = true, pick = null))
+        assertEquals(Page.RECAP, resultPage(solo = false, pick = null))
+        assertEquals(Page.RECAP, resultPage(solo = true, pick = null))
     }
 }

@@ -13,16 +13,26 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-internal enum class Page { HOME, CATALOG, HISTORY, FILTERS, JOIN, LOADING, WAITING, DECK, FINISHING, RESULT, MATCH, ERROR }
+internal enum class Page { HOME, CATALOG, HISTORY, FILTERS, JOIN, LOADING, WAITING, DECK, FINISHING, RESULT, MATCH, RECAP, ERROR }
+
+internal enum class NextBatch { AVAILABLE, PEER_READY, WAITING, LOADING, EXHAUSTED, ENDED }
 
 internal fun resultPage(solo: Boolean, pick: Movie?) =
-    if (!solo && pick != null) Page.MATCH else Page.RESULT
+    when {
+        pick == null -> Page.RECAP
+        solo -> Page.RESULT
+        else -> Page.MATCH
+    }
 
 internal class EveningModel(application: Application) : AndroidViewModel(application) {
     private val store = LocalStore(application)
     private val wifi = WifiRoom(application)
     private var running: Job? = null
     private var room: Session? = null
+    private var soloPool: MoviePool? = null
+    private var completed by mutableStateOf(false)
+    private var closing = false
+    private var returnHome = false
     var page by mutableStateOf(Page.HOME)
         private set
     var configured by mutableStateOf(store.configured)
@@ -42,7 +52,16 @@ internal class EveningModel(application: Application) : AndroidViewModel(applica
         private set
     var position by mutableIntStateOf(0)
         private set
-    var result by mutableStateOf<Movie?>(null)
+    var picks by mutableStateOf(emptyList<Movie>())
+        private set
+    private var displayed by mutableIntStateOf(-1)
+    val result get() = picks.getOrNull(displayed)
+    val lastCard get() = completed && displayed == picks.lastIndex
+    var nextBatch by mutableStateOf(NextBatch.AVAILABLE)
+        private set
+    var loadError by mutableStateOf("")
+        private set
+    var reviewed by mutableIntStateOf(0)
         private set
     var error by mutableStateOf("")
         private set
@@ -85,6 +104,10 @@ internal class EveningModel(application: Application) : AndroidViewModel(applica
     }
 
     fun back() {
+        if (inRoom) {
+            endSelection(toHome = true)
+            return
+        }
         val next = backTarget()
         stop()
         page = next
@@ -96,115 +119,198 @@ internal class EveningModel(application: Application) : AndroidViewModel(applica
         page = Page.ERROR
     }
 
+    val inRoom get() = !solo && nextBatch != NextBatch.ENDED &&
+        page in listOf(Page.DECK, Page.FINISHING, Page.MATCH, Page.RECAP)
+
     fun start() {
         if (page != Page.JOIN && page != Page.FILTERS) return
         stop()
         val join = page == Page.JOIN
         returnPage = page
         page = Page.LOADING
-        position = 0
-        result = null
+        reviewed = 0
+        displayed = -1
+        picks = emptyList()
+        closing = false
+        returnHome = false
         invite = null
         val session = Session()
         room = session
         val filters = selection
-        val isSolo = solo
         val pin = code
         val ip = address.trim()
         running = viewModelScope.launch {
             try {
-                withContext(Dispatchers.IO) {
-                    if (join) {
-                        val (wire, welcome) = wifi.connect(session, pin, ip)
-                        val deck = checkNotNull(welcome.movies)
-                        showDeck(deck, welcome.demo)
-                        val pick = session.play(wire, false, deck)
-                        withContext(Dispatchers.Main) { finish(pick) }
+                val pool: MoviePool?
+                val wire: Wire?
+                val batch: MovieBatch
+                if (join) {
+                    pool = null
+                    val (connection, welcome) = withContext(Dispatchers.IO) { wifi.connect(session, pin, ip) }
+                    wire = connection
+                    demo = welcome.demo
+                    batch = welcome.batch()
+                } else {
+                    pool = withContext(Dispatchers.IO) { MoviePool(store.catalog(), filters) }
+                    batch = pool.nextBatch()
+                        ?: throw CatalogError("Нет фильмов с такими параметрами. Измените жанр или длительность.")
+                    demo = pool.demo
+                    if (solo) {
+                        soloPool = pool
+                        wire = null
                     } else {
-                        val catalog = store.catalog()
-                        val deck = try {
-                            catalog.load(filters).shuffled().take(40)
-                        } catch (e: CatalogError) {
-                            throw e
-                        } catch (e: Exception) {
-                            if (e is CancellationException) throw e
-                            throw CatalogError("ПоискКино недоступен. Проверьте интернет или включите демо в настройках.")
-                        }
-                        if (deck.isEmpty()) throw CatalogError("Нет фильмов с такими параметрами. Измените жанр или длительность.")
-                        val sample = catalog === SampleCatalog
-                        if (isSolo) {
-                            showDeck(deck, sample)
-                        } else {
-                            val wire = wifi.host(session) {
+                        wire = withContext(Dispatchers.IO) {
+                            val connection = wifi.host(session) {
                                 withContext(Dispatchers.Main) {
                                     invite = it
                                     page = Page.WAITING
                                 }
                             }
-                            wire.write(Packet("deck", movies = deck, demo = sample))
-                            showDeck(deck, sample)
-                            val pick = session.play(wire, true, deck)
-                            withContext(Dispatchers.Main) { finish(pick) }
+                            connection.write(Packet.deck(batch, pool.demo))
+                            connection
                         }
                     }
+                }
+                showDeck(batch)
+                if (wire != null) {
+                    withContext(Dispatchers.IO) {
+                        session.play(wire, batch, pool) { event ->
+                            withContext(Dispatchers.Main) { update(event) }
+                        }
+                    }
+                    ended()
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 if (room === session) {
-                    error = when (e) {
-                        is CatalogError, is RoomError -> e.message.orEmpty()
-                        is SecurityException -> "Разрешите доступ к локальной сети в настройках Android."
-                        else -> "Не удалось связаться со вторым телефоном. Проверьте Wi-Fi и попробуйте ещё раз."
+                    if (closing) ended()
+                    else {
+                        error = when (e) {
+                            is CatalogError, is RoomError -> e.message.orEmpty()
+                            is SecurityException -> "Разрешите доступ к локальной сети в настройках Android."
+                            else -> "Не удалось связаться со вторым телефоном. Проверьте Wi-Fi и попробуйте ещё раз."
+                        }
+                        page = Page.ERROR
                     }
-                    page = Page.ERROR
                 }
             } finally {
                 session.close()
+                if (room === session) room = null
             }
         }
     }
 
-    private suspend fun showDeck(deck: List<Movie>, sample: Boolean) {
-        withContext(Dispatchers.Main) {
-            demo = sample
-            movies = deck.chunked(5).flatMap { it.shuffled() }
-            page = Page.DECK
-        }
+    private fun showDeck(batch: MovieBatch) {
+        movies = batch.movies.chunked(5).flatMap { it.shuffled() }
+        position = 0
+        completed = false
+        loadError = ""
+        nextBatch = if (batch.hasMore) NextBatch.AVAILABLE else NextBatch.EXHAUSTED
+        page = Page.DECK
     }
 
     fun swipe(id: String, yes: Boolean) {
         val movie = movies.getOrNull(position) ?: return
-        if (page != Page.DECK || movie.id != id) return
+        if (page != Page.DECK || closing || movie.id != id) return
         position++
+        reviewed++
         if (yes) {
-            if (solo) return finish(movie)
-            room?.like(movie.id)
+            if (solo) savePick(movie) else room?.like(movie.id)
         }
+        // Even a positive vote on the last card must be followed by "done".
         if (position == movies.size) {
-            if (solo) finish(null)
-            else {
+            if (solo) update(RoomUpdate.Complete) else {
                 page = Page.FINISHING
                 room?.done()
             }
         }
     }
 
-    fun more() { if (solo && position < movies.size) page = Page.DECK }
-
-    private fun finish(pick: Movie?) {
-        result = pick
-        if (pick != null) {
-            history = (listOf(pick) + history).distinctBy(Movie::id).take(50)
-            store.saveHistory(history)
+    private fun savePick(movie: Movie) {
+        if (picks.any { it.id == movie.id }) return
+        picks = picks + movie
+        history = (listOf(movie) + history).distinctBy(Movie::id).take(50)
+        store.saveHistory(history)
+        // Keep the visible film on screen if more matches arrive while viewing it.
+        if (page != Page.MATCH) {
+            displayed = picks.lastIndex
+            page = resultPage(solo, movie)
         }
-        page = resultPage(solo, pick)
+    }
+
+    fun continueSelection() {
+        if (closing || (page != Page.RESULT && page != Page.MATCH)) return
+        when {
+            displayed < picks.lastIndex -> displayed++
+            position < movies.size -> page = Page.DECK
+            completed -> page = Page.RECAP
+            else -> page = Page.FINISHING
+        }
+    }
+
+    fun loadMore() {
+        if (closing || page != Page.RECAP ||
+            nextBatch !in listOf(NextBatch.AVAILABLE, NextBatch.PEER_READY)) return
+        loadError = ""
+        if (!solo) {
+            nextBatch = NextBatch.WAITING
+            room?.more()
+            return
+        }
+        val pool = soloPool ?: return
+        nextBatch = NextBatch.LOADING
+        running = viewModelScope.launch {
+            try {
+                update(RoomUpdate.Loaded(pool.nextBatch()))
+            } catch (e: CatalogError) {
+                update(RoomUpdate.Failed(e.message.orEmpty()))
+            }
+        }
+    }
+
+    private fun update(event: RoomUpdate) {
+        when (event) {
+            is RoomUpdate.Match -> savePick(event.movie)
+            RoomUpdate.Complete -> {
+                completed = true
+                if (page != Page.MATCH && page != Page.RESULT) page = resultPage(solo, null)
+            }
+            RoomUpdate.PeerReady -> if (nextBatch == NextBatch.AVAILABLE) nextBatch = NextBatch.PEER_READY
+            RoomUpdate.Loading -> nextBatch = NextBatch.LOADING
+            is RoomUpdate.Loaded -> if (event.batch == null) nextBatch = NextBatch.EXHAUSTED
+                else if (!closing) showDeck(event.batch)
+            is RoomUpdate.Failed -> {
+                loadError = event.message
+                nextBatch = NextBatch.AVAILABLE
+            }
+        }
+    }
+
+    fun endSelection(toHome: Boolean = page == Page.RECAP) {
+        if (closing) return
+        returnHome = toHome
+        if (inRoom) {
+            closing = true
+            room?.finish()
+        } else {
+            stop()
+            ended()
+        }
+    }
+
+    private fun ended() {
+        closing = false
+        nextBatch = NextBatch.ENDED
+        loadError = ""
+        page = if (returnHome) Page.HOME else Page.RECAP
     }
 
     private fun stop() {
         running?.cancel()
         room?.close()
         room = null
+        soloPool = null
     }
 
     override fun onCleared() = stop()

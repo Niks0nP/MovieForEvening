@@ -28,7 +28,7 @@ class GenreFilterTest {
             sciFi.assertIsNotSelected()
             any.assertIsSelected()
             compose.onNodeWithText("До 2 ч").assertIsSelected()
-            compose.onNodeWithContentDescription("Назад").performScrollTo().performClick()
+            compose.onNodeWithContentDescription("Назад").performClick()
         }
     }
 }

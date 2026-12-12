@@ -31,8 +31,10 @@ data class Selection(val genres: Set<String> = emptySet(), val maxMinutes: Int =
         (genres.isEmpty() || movie.genres.any { filmGenre -> genres.any { it.equals(filmGenre, ignoreCase = true) } })
 }
 
-interface MovieCatalog {
-    suspend fun load(selection: Selection): List<Movie>
+data class CatalogPage(val movies: List<Movie>, val next: String? = null)
+
+fun interface MovieCatalog {
+    suspend fun load(selection: Selection, cursor: String?): CatalogPage
 }
 
 class CatalogError(message: String) : Exception(message)
@@ -70,5 +72,5 @@ object SampleCatalog : MovieCatalog {
         Movie("sample:paris", "Полночь в Париже", 2011, 94, listOf("Комедия", "Мелодрама", "Фэнтези"),
             "Во время ночной прогулки по Парижу писатель оказывается в двадцатых годах прошлого века и знакомится со своими кумирами.", art = "paris"),
     )
-    override suspend fun load(selection: Selection) = movies.filter(selection::allows)
+    override suspend fun load(selection: Selection, cursor: String?) = CatalogPage(movies.filter(selection::allows))
 }

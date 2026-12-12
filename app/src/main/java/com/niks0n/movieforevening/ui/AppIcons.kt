@@ -21,6 +21,14 @@ internal object AppIcons {
     val BookmarkBorder = icon("save", flag)
     val Bookmark = icon("saved", flag, true)
     val ChevronRight = icon("open", "M9 6L15 12L9 18")
+    val Back = icon("back", "M11 5L4 12L11 19M5 12H20")
+    val Pair = icon("pair", "M12 8a4 4 0 1 1-8 0a4 4 0 1 1 8 0M1.5 20v-1q0-5 6.5-5t6.5 5v1M16 4.5q4 .6 4 3.8t-4 3.7M18 14.5q4.5 1 4.5 5.5")
+    val Person = icon("person", "M16 8a4 4 0 1 1-8 0a4 4 0 1 1 8 0M5 20v-1q0-5 7-5t7 5v1")
+    val Info = icon("details", "M21.5 12A9.5 9.5 0 1 1 2.5 12A9.5 9.5 0 1 1 21.5 12M12 11.5V16.5M12 7.5V7.7")
+    val Cross = icon("skip", "M6 6L18 18M6 18L18 6")
+    val Check = icon("check", "M4 12L9.5 17.5L20 6.5")
+    val Tune = icon("tune", "M3 7H6M12 7H21M3 17H12M18 17H21M12 7A3 3 0 1 1 6 7A3 3 0 1 1 12 7M18 17A3 3 0 1 1 12 17A3 3 0 1 1 18 17")
+    val Heart = icon("heart", "M12 20.7S2.8 15 2.8 8.8C2.8 3.4 9.1 2 12 6.6C14.9 2 21.2 3.4 21.2 8.8C21.2 15 12 20.7 12 20.7Z", true)
     val ErrorOutline = icon("error", "M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3M12 8V13M12 16V16.2")
     val Wifi = icon("wifi", "M2 8Q12 -0.5 22 8M5.5 12Q12 6 18.5 12M9 16Q12 13 15 16M12 19H12.2")
     val Dialpad = icon("pin", buildString {
@@ -29,7 +37,5 @@ internal object AppIcons {
         }
     }, true)
     val CloudDone = icon("cloud", "M7 18H6A4 4 0 0 1 5 10A7 7 0 0 1 18 9A4.5 4.5 0 0 1 18 18H7M9 12L11 14L15 10")
-    val LocalMovies = icon("movie", "M3 4H21V20H3ZM7 4V20M17 4V20M3 9H7M3 15H7M17 9H21M17 15H21M7 12H17")
-    val CollectionsBookmark = icon("collection", "M3 7V21H17M7 3H21V17H7ZM12 3V11L14 9L16 11V3")
     val MovieFilter = icon("clapper", "M3 4H21V20H3ZM3 10H21M3 4L8 10M10 4L15 10M17 4L21 9")
 }

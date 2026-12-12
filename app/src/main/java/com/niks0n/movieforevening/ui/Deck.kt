@@ -9,19 +9,22 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,15 +35,25 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.abs
 
-internal fun Movie.facts() = listOfNotNull(year.toString(), "${minutes / 60} ч ${minutes % 60} мин",
-    rating?.let { "КП " + String.format(Locale.forLanguageTag("ru"), "%.1f", it) }).joinToString("   •   ")
+internal fun Movie.facts(): String {
+    val duration = when {
+        minutes < 60 -> "$minutes мин"
+        minutes % 60 == 0 -> "${minutes / 60} ч"
+        else -> "${minutes / 60} ч ${minutes % 60} мин"
+    }
+    val score = rating?.let { "КП " + String.format(Locale.forLanguageTag("ru"), "%.1f", it) }
+    return listOfNotNull(year.toString(), duration, score).joinToString("   •   ")
+}
 
 @Composable
 internal fun Deck(vm: EveningModel, modifier: Modifier, back: () -> Unit) {
     // Send the decision on release. The departing card remains local to this composition,
     // so a reply from the other phone can interrupt its exit at any frame.
-    val movies = remember { vm.movies }
+    val movies = vm.movies
     var index by remember { mutableIntStateOf(vm.position) }
+    LaunchedEffect(vm.page) {
+        if (vm.page == Page.DECK) index = vm.position
+    }
     val movie = movies.getOrNull(index) ?: return
     var detail by remember(movie.id) { mutableStateOf(false) }
     val progress = animateFloatAsState((index + 1f) / movies.size, tween(240, easing = Settle), label = "Deck progress")
@@ -48,11 +61,22 @@ internal fun Deck(vm: EveningModel, modifier: Modifier, back: () -> Unit) {
         val short = maxHeight < 525.dp
         Column(if (short) Modifier.verticalScroll(rememberScrollState()).height(570.dp) else Modifier.fillMaxSize()) {
             TopBar(if (vm.solo) "Для себя" else "Вдвоём", back) {
-                Text("${index + 1} / ${movies.size}", fontWeight = FontWeight.Bold, color = Muted)
+                Text("${index + 1} / ${movies.size}", style = control, color = Lilac,
+                    modifier = Modifier.background(Lilac.copy(.11f), CircleShape)
+                        .padding(vertical = 7.dp, horizontal = 14.dp))
             }
-            LinearProgressIndicator(progress = { progress.value },
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), color = Lilac, trackColor = Tile)
-            Spacer(Modifier.height(9.dp))
+            Canvas(Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 13.dp).height(5.dp)) {
+                val segments = if (movies.size <= 10) movies.size else 1
+                val gap = 5.dp.toPx()
+                val width = (size.width - gap * (segments - 1)) / segments
+                repeat(segments) { i ->
+                    val start = Offset(i * (width + gap), 0f)
+                    val radius = CornerRadius(size.height / 2)
+                    drawRoundRect(Raised, start, size.copy(width = width), radius)
+                    val filled = (progress.value * segments - i).coerceIn(0f, 1f)
+                    if (filled > 0) drawRoundRect(Lilac, start, size.copy(width = width * filled), radius)
+                }
+            }
             key(movie.id) {
                 val scope = rememberCoroutineScope()
                 var offset by remember { mutableFloatStateOf(0f) }
@@ -90,7 +114,7 @@ internal fun Deck(vm: EveningModel, modifier: Modifier, back: () -> Unit) {
                         if (!busy) offset += amount
                     }
                 }) {
-                    val shape = RoundedCornerShape(28.dp)
+                    val shape = RoundedCornerShape(32.dp)
                     movies.getOrNull(index + 1)?.let { next ->
                         FilmFace(next, vm.demo, Modifier.fillMaxSize().graphicsLayer {
                             val lifted = (abs(offset) / width).coerceIn(0f, 1f)
@@ -112,27 +136,17 @@ internal fun Deck(vm: EveningModel, modifier: Modifier, back: () -> Unit) {
                                 val amount = (if (like) offset else -offset) / width
                                 alpha = (amount / .23f).coerceIn(0f, 1f)
                             }.background(color.copy(.18f)), contentAlignment = Alignment.Center) {
-                                Symbol(if (like) Icons.Rounded.Favorite else Icons.Rounded.Close, color)
+                                Symbol(if (like) AppIcons.Heart else AppIcons.Cross, color)
                             }
                         }
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                    val pass = remember { MutableInteractionSource() }
-                    val like = remember { MutableInteractionSource() }
-                    FilledIconButton({ settle(false) }, Modifier.size(66.dp).pressScale(pass, .86f),
-                        interactionSource = pass, colors = IconButtonDefaults.filledIconButtonColors(containerColor = Tile)) {
-                        Icon(Icons.Rounded.Close, "Пропустить", Modifier.size(34.dp), tint = Coral)
-                    }
-                    RoundIcon(Icons.Rounded.Info, "О фильме", Lilac) { if (!busy) detail = true }
-                    FilledIconButton({ settle(true) }, Modifier.size(66.dp).pressScale(like, .86f), interactionSource = like) {
-                        Icon(Icons.Rounded.Favorite, "Нравится", Modifier.size(32.dp))
-                    }
+                Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 12.dp)) {
+                    VoteButton("Пропустить", AppIcons.Cross, Coral, Ink) { settle(false) }
+                    VoteButton("О фильме", AppIcons.Info, Tile, Lilac, small = true) { if (!busy) detail = true }
+                    VoteButton("Нравится", AppIcons.Heart, Lime, Ink) { settle(true) }
                 }
             }
-            Text("Влево — пропустить    •    Вправо — нравится", color = Muted, fontSize = 13.sp,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp), textAlign = TextAlign.Center)
         }
     }
     if (detail && vm.page == Page.DECK) Details(movie) { detail = false }
@@ -141,22 +155,43 @@ internal fun Deck(vm: EveningModel, modifier: Modifier, back: () -> Unit) {
 private val SwipeOut = CubicBezierEasing(.26f, .52f, .52f, 1f)
 
 @Composable
+private fun RowScope.VoteButton(
+    label: String, icon: ImageVector, fill: Color, tint: Color, small: Boolean = false, click: () -> Unit
+) {
+    val source = remember { MutableInteractionSource() }
+    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.height(68.dp), contentAlignment = Alignment.Center) {
+            FilledIconButton(click, Modifier.size(if (small) 54.dp else 68.dp).pressScale(source, .86f),
+                interactionSource = source, shape = CircleShape,
+                colors = IconButtonDefaults.filledIconButtonColors(containerColor = fill)) {
+                Icon(icon, label, Modifier.size(if (small) 26.dp else 33.dp), tint = tint)
+            }
+        }
+        Text(label, Modifier.clearAndSetSemantics { }.padding(top = 6.dp),
+            style = caption.copy(fontWeight = FontWeight.Bold), color = Muted, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
 private fun FilmFace(movie: Movie, demo: Boolean, modifier: Modifier) {
     Box(modifier) {
         Artwork(movie, Modifier.fillMaxSize())
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
-            0f to Color.Transparent, .43f to Color.Transparent, .83f to Color(0xBE070913), 1f to Color(0xF9090A11)
-        )))
-        Text(if (demo) "Демо" else "ПоискКино", fontSize = 13.sp, fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(16.dp).background(Ink.copy(.72f), CircleShape)
-                .padding(horizontal = 13.dp, vertical = 6.dp))
-        Column(Modifier.align(Alignment.BottomStart).padding(20.dp)) {
-            Text(movie.genres.take(2).joinToString("  •  "), color = Lime, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(5.dp))
-            Text(movie.title, style = headline.copy(fontSize = 30.sp, lineHeight = 33.sp),
+        Row(Modifier.padding(16.dp).background(Ink.copy(.74f), CircleShape)
+            .padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(AppIcons.MovieFilter, null, Modifier.size(16.dp), tint = Lime)
+            Spacer(Modifier.width(6.dp))
+            Text(if (demo) "Демо" else "ПоискКино", style = caption.copy(fontWeight = FontWeight.Bold))
+        }
+        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Brush.verticalGradient(
+            0f to Color.Transparent, .35f to Color(0x960B0910), 1f to Color(0xFB0D0B13)
+        )).padding(start = 20.dp, end = 20.dp, top = 72.dp, bottom = 20.dp)) {
+            Text(movie.genres.take(2).joinToString("  ·  "), color = Lime,
+                style = control.copy(fontSize = 15.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(6.dp))
+            Text(movie.title, style = headline.copy(fontSize = 32.sp, lineHeight = 34.sp),
                 maxLines = 3, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(7.dp))
-            Text(movie.facts(), fontSize = 15.sp)
+            Spacer(Modifier.height(10.dp))
+            Text(movie.facts(), style = caption.copy(fontSize = 15.sp), color = Paper.copy(.9f))
         }
     }
 }
@@ -170,36 +205,75 @@ internal fun Details(movie: Movie, dismiss: () -> Unit) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)
             .padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(movie.title, style = headline)
-            Text(movie.facts(), color = Lime, fontWeight = FontWeight.Bold)
-            Text(movie.genres.joinToString(" • "), color = Lilac)
-            Text(movie.description.ifBlank { "У фильма пока нет описания." }, lineHeight = 24.sp)
+            Text(movie.facts(), style = control, color = Lime)
+            Text(movie.genres.joinToString(" · "), style = control.copy(fontSize = 16.sp), color = Lilac)
+            Text(movie.description.ifBlank { "У фильма пока нет описания." }, style = MaterialTheme.typography.bodyMedium,
+                lineHeight = 24.sp)
             Action("Понятно") { scope.launch { state.hide(); if (!state.isVisible) dismiss() } }
         }
     }
 }
 
 @Composable
-internal fun Result(vm: EveningModel) {
-    val film = remember { vm.result }
-    var detail by remember { mutableStateOf(false) }
-    if (film == null) {
-        Symbol(AppIcons.MovieFilter, Lilac)
-        Title(if (vm.solo) "Подборка закончилась" else "Пока без совпадений")
-        Hint("Попробуйте другой жанр или увеличьте время на просмотр.")
-    } else {
-        Text("Ваш выбор", color = Lime, style = headline)
-        Spacer(Modifier.height(20.dp))
-        Artwork(film, Modifier.width(178.dp).aspectRatio(.69f).clip(RoundedCornerShape(20.dp)).clickable { detail = true })
-        Text(film.title, style = subheading, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 15.dp))
-        Text(film.facts(), color = Muted, modifier = Modifier.padding(vertical = 7.dp))
-        TextButton({ detail = true }) { Text("О фильме") }
-        Text("Фильм добавлен в сохранённые", color = Muted, fontSize = 14.sp)
-        if (detail) Details(film) { detail = false }
+internal fun Result(vm: EveningModel, modifier: Modifier, back: () -> Unit) {
+    val film = vm.result ?: return
+    var detail by remember(film.id) { mutableStateOf(false) }
+    BoxWithConstraints(modifier) {
+        val compact = maxHeight < 670.dp
+        val poster = minOf(maxWidth * .6f, ((maxHeight - 355.dp) * .68f).coerceIn(126.dp, 232.dp))
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight)
+            .padding(bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            TopBar("Ваш выбор", back)
+            Spacer(Modifier.weight(1f))
+            val shape = RoundedCornerShape(22.dp)
+            Box(Modifier.padding(top = 20.dp, bottom = 31.dp).width(poster).aspectRatio(.68f),
+                contentAlignment = Alignment.BottomCenter) {
+                Box(Modifier.matchParentSize().rotate(-6f).background(Lilac, shape))
+                Artwork(film, Modifier.fillMaxSize().clip(shape).border(2.dp, Paper, shape)
+                    .clickable(onClickLabel = "О фильме") { detail = true })
+                Icon(AppIcons.Heart, null, Modifier.offset(y = 18.dp).size(44.dp)
+                    .background(Lime, CircleShape).padding(10.dp), tint = Ink)
+            }
+            Text(film.title, style = if (compact) subheading else MaterialTheme.typography.headlineSmall,
+                textAlign = TextAlign.Center)
+            Text(film.facts(), style = MaterialTheme.typography.bodyMedium, color = Muted,
+                modifier = Modifier.padding(vertical = 6.dp))
+            Text("В сохранённых", color = Lilac, style = caption)
+            Spacer(Modifier.weight(1.3f))
+            Spacer(Modifier.height(18.dp))
+            PickActions(vm.lastCard, vm::continueSelection, { detail = true }) { vm.endSelection() }
+        }
     }
-    Spacer(Modifier.height(24.dp))
-    Action("На главную", click = vm::back)
-    if (vm.solo && vm.position < vm.movies.size) {
-        TextButton(vm::more) { Text("Продолжить подбор") }
+    if (detail) Details(film) { detail = false }
+}
+
+@Composable
+internal fun PickActions(lastCard: Boolean, onContinue: () -> Unit, details: () -> Unit, finish: () -> Unit) {
+    Action(if (lastCard) "К итогам" else "Продолжить выбор", click = onContinue)
+    FlowRow(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+        TextButton(details) { Text("О фильме", color = Lilac, fontSize = 16.sp) }
+        TextButton(finish) { Text("Закончить выбор", color = Paper, fontSize = 16.sp) }
+    }
+}
+
+@Composable
+internal fun FilmRow(
+    movie: Movie,
+    modifier: Modifier,
+    open: () -> Unit,
+    compact: Boolean = false,
+    trailing: @Composable () -> Unit,
+) {
+    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Tile)
+        .clickable(onClick = open).padding(if (compact) 8.dp else 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        val poster = if (compact) Modifier.size(49.dp, 70.dp) else Modifier.size(66.dp, 94.dp)
+        Artwork(movie, poster.clip(RoundedCornerShape(12.dp)))
+        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            Text(movie.title, style = control)
+            Spacer(Modifier.height(4.dp))
+            Text(movie.facts(), color = Muted, style = caption.copy(fontSize = 13.sp))
+        }
+        trailing()
     }
 }
 
@@ -209,21 +283,16 @@ internal fun History(vm: EveningModel, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         TopBar("Сохранённые", vm::back)
         if (vm.history.isEmpty()) {
-            Spacer(Modifier.height(88.dp))
-            Symbol(AppIcons.BookmarkBorder, Lilac)
+            Spacer(Modifier.weight(1f))
+            CinemaDuo(Modifier.height(156.dp))
             Title("Пока пусто")
-            Hint("Здесь будут ваши мэтчи и фильмы, которые вы выбрали для себя.")
+            Hint("Здесь будут ваши совпадения и фильмы, которые вы выбрали для себя.")
+            Spacer(Modifier.weight(1.6f))
         } else {
             LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp),
                 contentPadding = PaddingValues(vertical = 12.dp)) {
                 items(vm.history, key = Movie::id) { movie ->
-                    Row(Modifier.animateItem().fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Tile)
-                        .clickable { selected = movie }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Artwork(movie, Modifier.size(66.dp, 94.dp).clip(RoundedCornerShape(12.dp)))
-                        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                            Text(movie.title, fontWeight = FontWeight.Bold)
-                            Text(movie.facts(), color = Muted, fontSize = 13.sp)
-                        }
+                    FilmRow(movie, Modifier.animateItem(), { selected = movie }) {
                         RoundIcon(AppIcons.Bookmark, "Убрать из сохранённых", Lime) { vm.forget(movie) }
                     }
                 }
