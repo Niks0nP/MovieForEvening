@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.sp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.Movie
 import com.niks0n.movieforevening.ui.text.LocalMovieText
+import com.niks0n.movieforevening.ui.text.displayName
 import com.niks0n.movieforevening.ui.text.facts
 import com.niks0n.movieforevening.ui.text.genreNames
 import com.niks0n.movieforevening.ui.text.label
@@ -46,6 +47,10 @@ internal fun MovieDetails(movie: Movie, dismiss: () -> Unit) {
             Text(listOfNotNull(stringResource(movie.kind.label), movie.facts(withRating = false),
                 movie.ageRating?.let { stringResource(R.string.age_value, it) })
                 .joinToString(stringResource(R.string.meta_separator)), style = control.copy(fontSize = 16.sp), color = Lime)
+            val regions = movie.productionRegions.orEmpty().map { it.displayName() }
+            if (regions.isNotEmpty()) {
+                Text(regions.joinToString(stringResource(R.string.meta_separator)), style = caption, color = Muted)
+            }
             val scores = movie.scores()
             if (scores.isNotEmpty()) Text(scores, style = control)
             movie.grossUsd?.let { amount ->

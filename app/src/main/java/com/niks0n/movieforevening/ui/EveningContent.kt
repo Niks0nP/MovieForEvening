@@ -23,6 +23,7 @@ import com.niks0n.movieforevening.ui.components.TopBar
 import com.niks0n.movieforevening.ui.deck.DeckScreen
 import com.niks0n.movieforevening.ui.filters.ExtraFiltersScreen
 import com.niks0n.movieforevening.ui.filters.FiltersScreen
+import com.niks0n.movieforevening.ui.filters.MoodScreen
 import com.niks0n.movieforevening.ui.history.HistoryScreen
 import com.niks0n.movieforevening.ui.home.HomeScreen
 import com.niks0n.movieforevening.ui.navigation.Page
@@ -56,7 +57,18 @@ internal fun EveningContent(
             solo = vm.solo,
             configured = vm.configured,
             onSelectionChange = vm::updateSelection,
+            onMoods = vm::showMoods,
             onMoreFilters = vm::editFilters,
+            onSettings = vm::settings,
+            onBack = back,
+            onStart = start,
+            modifier = frame,
+        )
+        Page.MOODS -> MoodScreen(
+            choice = vm.moodChoice,
+            solo = vm.solo,
+            configured = vm.configured,
+            onChoose = vm::chooseMood,
             onSettings = vm::settings,
             onBack = back,
             onStart = start,

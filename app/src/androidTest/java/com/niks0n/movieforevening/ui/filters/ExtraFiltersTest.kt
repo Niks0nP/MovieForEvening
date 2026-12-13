@@ -3,6 +3,7 @@ package com.niks0n.movieforevening.ui.filters
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -16,6 +17,8 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import com.niks0n.movieforevening.MainActivity
 import com.niks0n.movieforevening.R
+import com.niks0n.movieforevening.data.catalog.ProductionCountries
+import com.niks0n.movieforevening.model.ProductionRegion
 import com.niks0n.movieforevening.testing.targetResources
 import com.niks0n.movieforevening.testing.text
 import com.niks0n.movieforevening.ui.text.MovieText
@@ -36,6 +39,26 @@ class ExtraFiltersTest {
             .performSemanticsAction(SemanticsActions.SetProgress) { it(score) }
     }
 
+    @Test fun regionSelectionAndReset() {
+        check(ProductionCountries.region("Япония") == ProductionRegion.ASIA)
+        click(text(R.string.choose_solo))
+        click(text(R.string.more_filters))
+        click(text(R.string.region_russia))
+        click(text(R.string.region_south_america))
+        compose.onNodeWithText(text(R.string.demo_results, 4, 25)).assertIsDisplayed()
+        click(text(R.string.region_any))
+        compose.onNodeWithText(text(R.string.region_russia)).assertIsNotSelected()
+        click(text(R.string.region_russia))
+        click(text(R.string.apply))
+        compose.onNodeWithText(text(R.string.region_russia), substring = true).assertIsDisplayed()
+        click(text(R.string.start_picking))
+        compose.waitUntil(5000) {
+            compose.onAllNodesWithText(text(R.string.deck_position, 1, 2)).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithContentDescription(text(R.string.details)).performClick()
+        compose.onNodeWithText(text(R.string.region_russia)).assertIsDisplayed()
+    }
+
     @Test fun allSixFiltersAndDetailsAgree() {
         click(text(R.string.choose_solo))
         click(text(R.string.more_filters))
@@ -49,7 +72,7 @@ class ExtraFiltersTest {
         compose.onNodeWithText(text(R.string.year_to)).performImeAction()
         click(text(R.string.age_value, 12))
         click(text(R.string.gross_billion))
-        compose.onNodeWithText(text(R.string.demo_results, 1, 20)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.demo_results, 1, 25)).assertIsDisplayed()
         click(text(R.string.apply))
         click(text(R.string.start_picking))
         compose.waitUntil(5000) { compose.onAllNodesWithText(text(R.string.deck_position, 1, 1)).fetchSemanticsNodes().isNotEmpty() }

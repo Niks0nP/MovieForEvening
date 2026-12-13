@@ -9,6 +9,7 @@ import androidx.activity.viewModels
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.niks0n.movieforevening.data.MovieRepository
+import com.niks0n.movieforevening.data.catalog.MoodPresets
 import com.niks0n.movieforevening.data.catalog.SampleCatalog
 import com.niks0n.movieforevening.data.local.LocalStore
 import com.niks0n.movieforevening.data.room.RoomRepository
@@ -25,6 +26,7 @@ class MainActivity : ComponentActivity() {
                 EveningViewModel(
                     MovieRepository(LocalStore(application), SampleCatalog(application::getString)),
                     RoomRepository(WifiRoom(application)),
+                    MoodPresets(application::getString),
                 )
             }
         }

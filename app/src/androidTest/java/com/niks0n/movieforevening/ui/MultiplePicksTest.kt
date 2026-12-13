@@ -54,10 +54,12 @@ class MultiplePicksTest {
         click(text(R.string.continue_picking))
         repeat(4) { vote(false) }
         compose.onNodeWithText("3").assertIsDisplayed()
-        click(text(R.string.load_more))
-        repeat(5) { vote(false) }
+        repeat(2) {
+            click(text(R.string.load_more))
+            repeat(5) { vote(false) }
+        }
         compose.onNodeWithText(text(R.string.load_more)).assertDoesNotExist()
-        compose.onNodeWithText(text(R.string.reviewed_count, 15)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.reviewed_count, 20)).assertIsDisplayed()
         compose.onNodeWithText("3").assertIsDisplayed()
         click(text(R.string.finish_picking))
         compose.onNodeWithText(text(R.string.create_room)).assertExists()

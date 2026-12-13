@@ -67,6 +67,24 @@
     <string name="get_code">Get a code</string>
     <string name="likes_saved">Every title you like is saved</string>
     <string name="same_wifi">Use the same Wi-Fi on both phones</string>
+    <string name="pick_by_mood">Pick by mood</string>
+    <string name="mood_title">By mood</string>
+    <string name="mood_hint">Choose one mood. Your manual filters won’t apply here.</string>
+    <string name="mood_laugh">I need a laugh</string>
+    <string name="mood_laugh_hint">Lighthearted comedies</string>
+    <string name="mood_puzzle">Make me think</string>
+    <string name="mood_puzzle_hint">Mysteries and sci-fi</string>
+    <string name="mood_romance">Date night</string>
+    <string name="mood_romance_hint">Romantic stories</string>
+    <string name="mood_thrills">Give me chills</string>
+    <string name="mood_thrills_hint">Thrillers and horror</string>
+    <string name="mood_relax">Just unwind</string>
+    <string name="mood_relax_hint">Easy picks up to two hours</string>
+    <string name="mood_cry">I need a good cry</string>
+    <string name="mood_cry_hint">Moving dramas</string>
+    <string name="mood_surprise">Surprise me</string>
+    <string name="mood_surprise_hint">One of the six at random</string>
+
     <string name="genre_question">What are you in the mood for?</string>
     <string name="genre_hint">Pick one or more genres</string>
     <string name="genre_match_any">Any of the selected genres will do</string>
@@ -303,4 +321,24 @@
     <string name="api_genre_reality" translatable="false">Реальное ТВ</string>
     <string name="api_genre_ceremony" translatable="false">Церемония</string>
     <string name="api_genre_adult" translatable="false">Для взрослых</string>
+
+    <!-- Production regions and demo films -->
+    <string name="production_country">Country of production</string>
+    <string name="region_hint">Choose one or more regions</string>
+    <string name="region_any">Any country</string>
+    <string name="region_russia">Russia</string>
+    <string name="region_europe">Europe</string>
+    <string name="region_asia">Asia</string>
+    <string name="region_north_america">North America</string>
+    <string name="region_south_america">South America</string>
+    <string name="sample_brother_title">Brother</string>
+    <string name="sample_brother_description">After his military service, Danila visits his older brother in St. Petersburg and learns what he does for a living.</string>
+    <string name="sample_legend_title">Legend No. 17</string>
+    <string name="sample_legend_description">Young hockey player Valeri Kharlamov trains under Anatoly Tarasov and prepares to take on Canada’s best players.</string>
+    <string name="sample_city_title">City of God</string>
+    <string name="sample_city_description">A young man from the outskirts of Rio dreams of becoming a photographer. Through his lens he watches his neighborhood and his childhood friends change.</string>
+    <string name="sample_tales_title">Wild Tales</string>
+    <string name="sample_tales_description">Six stories follow people who reach the limits of their patience. A chance encounter or an argument on the road can spiral into disaster.</string>
+    <string name="sample_parasite_title">Parasite</string>
+    <string name="sample_parasite_description">A young man from a struggling family becomes a tutor in a wealthy household. Soon he has a plan to get the rest of his family hired too.</string>
 </resources>

@@ -16,6 +16,7 @@ data class Movie(
     val isSeries: Boolean = false,
     val grossUsd: Long? = null,
     val englishTitle: String? = null,
+    val productionRegions: Set<ProductionRegion>? = null,
 ) {
     // Older entries in the saved list have no type and were always films.
     val kind get() = type ?: ContentType.MOVIE

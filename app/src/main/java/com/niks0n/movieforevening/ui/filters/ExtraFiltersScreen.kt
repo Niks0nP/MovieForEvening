@@ -61,6 +61,7 @@ internal fun ExtraFiltersScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Column { ContentTypeOptions(draft, onChange) }
+            Column { RegionOptions(draft, onChange) }
             Column { RatingOptions(draft, onChange) }
             Column { YearOptions(draft, currentYear, error, onChange) }
             Column { AgeOptions(draft, onChange) }

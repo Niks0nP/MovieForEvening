@@ -113,6 +113,6 @@ class MovieFiltersTest {
         assertEquals("sample:journey", testCatalog.load(anime, null).movies.single().id)
         assertTrue(PoiskKinoCatalog.urlFor(anime).contains("type=anime"))
         val all = Selection(filters = MovieFilters(contentType = null))
-        assertEquals(20, testCatalog.load(all, null).movies.size)
+        assertEquals(25, testCatalog.load(all, null).movies.size)
     }
 }

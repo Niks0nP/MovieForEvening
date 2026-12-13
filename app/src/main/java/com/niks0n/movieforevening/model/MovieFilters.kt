@@ -10,7 +10,14 @@ data class MovieFilters(
     val yearTo: Int? = null,
     val maxAge: Int? = null,
     val minGrossUsd: Long? = null,
+    val regions: Set<ProductionRegion> = emptySet(),
 ) {
+    fun toggleRegion(region: ProductionRegion?) = copy(regions = when {
+        region == null -> emptySet()
+        region in regions -> regions - region
+        else -> regions + region
+    })
+
     val includesEpisodes get() = contentType == null || contentType.episodic || contentType == ContentType.ANIME
 
     fun yearError(currentYear: Int): YearError? = when {
@@ -23,6 +30,7 @@ data class MovieFilters(
 
     fun allows(movie: Movie): Boolean =
         (contentType == null || contentType == movie.kind) &&
+        (regions.isEmpty() || movie.productionRegions?.any { it in regions } == true) &&
         (minKp == null || movie.rating != null && movie.rating >= minKp) &&
         (minImdb == null || movie.imdbRating != null && movie.imdbRating >= minImdb) &&
         (yearFrom == null || movie.year >= yearFrom) &&

@@ -20,9 +20,11 @@ internal val defaults = strings("values")
 internal val russian = strings("values-ru")
 
 // Resolve the real resource files in plain JVM tests without an Android Context.
-internal fun catalog(strings: Map<String, String>): SampleCatalog {
+internal fun stringLookup(strings: Map<String, String>): (Int) -> String {
     val byId = R.string::class.java.fields.associate { it.getInt(null) to it.name }
-    return SampleCatalog { id -> strings.getValue(byId.getValue(id)) }
+    return { id -> strings.getValue(byId.getValue(id)) }
 }
+
+internal fun catalog(strings: Map<String, String>) = SampleCatalog(stringLookup(strings))
 
 internal val testCatalog = catalog(defaults + russian)

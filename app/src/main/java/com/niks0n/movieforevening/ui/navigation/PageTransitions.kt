@@ -107,6 +107,7 @@ private fun AnimatedContentTransitionScope<Page>.navigationMotion(): ContentTran
         initialState == Page.CATALOG || initialState == Page.EXTRA_FILTERS ->
             (restore togetherWith (slideOutVertically(pop) { it / 4 } + dismiss)).apply { targetContentZIndex = -1f }
         targetState == Page.HOME || targetState == Page.FILTERS && initialState != Page.HOME ||
+            targetState == Page.MOODS && initialState != Page.FILTERS ||
             targetState == Page.JOIN && initialState != Page.HOME -> {
             val enter = restore + slideInHorizontally(pop) { -it / 7 }
             val exit = slideOutHorizontally(pop) { it * 3 / 4 } + dismiss

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mood_icon_laugh" translatable="false">😂</string>
+    <string name="mood_icon_puzzle" translatable="false">🧠</string>
+    <string name="mood_icon_romance" translatable="false">❤️</string>
+    <string name="mood_icon_thrills" translatable="false">😱</string>
+    <string name="mood_icon_relax" translatable="false">🍿</string>
+    <string name="mood_icon_cry" translatable="false">🥹</string>
+    <string name="mood_icon_surprise" translatable="false">🎲</string>
+</resources>

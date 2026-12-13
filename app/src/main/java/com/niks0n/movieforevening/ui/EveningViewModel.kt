@@ -10,12 +10,15 @@ import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.data.MovieRepository
 import com.niks0n.movieforevening.data.catalog.CatalogError
 import com.niks0n.movieforevening.data.catalog.CatalogIssue
+import com.niks0n.movieforevening.data.catalog.MoodPresets
 import com.niks0n.movieforevening.data.catalog.MoviePool
 import com.niks0n.movieforevening.data.room.Invitation
 import com.niks0n.movieforevening.data.room.RoomError
 import com.niks0n.movieforevening.data.room.RoomRepository
 import com.niks0n.movieforevening.data.room.RoomUpdate
 import com.niks0n.movieforevening.data.room.Session
+import com.niks0n.movieforevening.model.Mood
+import com.niks0n.movieforevening.model.MoodChoice
 import com.niks0n.movieforevening.model.Movie
 import com.niks0n.movieforevening.model.MovieBatch
 import com.niks0n.movieforevening.model.MovieFilters
@@ -32,6 +35,7 @@ import kotlinx.coroutines.launch
 internal class EveningViewModel(
     private val catalog: MovieRepository,
     private val rooms: RoomRepository,
+    private val moodPresets: MoodPresets,
 ) : ViewModel() {
     private var running: Job? = null
     private var room: Session? = null
@@ -46,6 +50,8 @@ internal class EveningViewModel(
     var history by mutableStateOf(catalog.history())
         private set
     var selection by mutableStateOf(Selection())
+        private set
+    var moodChoice by mutableStateOf<MoodChoice?>(null)
         private set
     var filterDraft by mutableStateOf(MovieFilters())
         private set
@@ -99,7 +105,16 @@ internal class EveningViewModel(
 
     fun setup(alone: Boolean) {
         solo = alone
+        moodChoice = null
         page = Page.FILTERS
+    }
+
+    fun showMoods() {
+        page = Page.MOODS
+    }
+
+    fun chooseMood(mood: Mood) {
+        if (moodChoice?.mood != mood) moodChoice = moodPresets.choose(mood)
     }
 
     fun updateSelection(value: Selection) {
@@ -136,7 +151,7 @@ internal class EveningViewModel(
 
     fun backTarget() = when (page) {
         Page.CATALOG -> beforeSettings
-        Page.EXTRA_FILTERS -> Page.FILTERS
+        Page.EXTRA_FILTERS, Page.MOODS -> Page.FILTERS
         Page.ERROR, Page.LOADING, Page.WAITING -> returnPage
         else -> Page.HOME
     }
@@ -161,9 +176,13 @@ internal class EveningViewModel(
         page in listOf(Page.DECK, Page.FINISHING, Page.MATCH, Page.RECAP)
 
     fun start() {
-        if (page != Page.JOIN && page != Page.FILTERS) return
+        val filters = when (page) {
+            Page.FILTERS -> selection
+            Page.MOODS -> moodChoice?.selection ?: return
+            Page.JOIN -> null
+            else -> return
+        }
         stop()
-        val join = page == Page.JOIN
         returnPage = page
         page = Page.LOADING
         reviewed = 0
@@ -174,12 +193,11 @@ internal class EveningViewModel(
         invite = null
         val session = Session()
         room = session
-        val filters = selection
         val pin = code
         val ip = address.trim()
         running = viewModelScope.launch {
             try {
-                if (join) {
+                if (filters == null) {
                     rooms.join(session, pin, ip, ::update)
                 } else {
                     val pool = catalog.newPool(filters)

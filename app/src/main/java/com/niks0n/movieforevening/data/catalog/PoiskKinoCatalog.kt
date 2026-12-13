@@ -59,12 +59,19 @@ class PoiskKinoCatalog(private val token: String) : MovieCatalog {
             filters.minGrossUsd?.let { params += "fees.world.value" to "$it-999999999999" }
             // Repeated plain values mean OR. A '+' prefix would require every selected genre.
             selection.genres.forEach { params += "genres.name" to it.lowercase() }
-            listOf("id", "name", "enName", "year", "movieLength", "genres", "description", "poster", "rating",
+            listOf("id", "name", "enName", "year", "movieLength", "genres", "countries", "description", "poster", "rating",
                 "ageRating", "type", "isSeries", "seriesLength", "fees")
                 .forEach { params += "selectFields" to it }
             if (cursor != null) params += "next" to cursor
-            return "https://api.poiskkino.dev/v1.5/movie?" +
+            val base = "https://api.poiskkino.dev/v1.5/movie?" +
                 params.joinToString("&") { (k, v) -> "$k=${URLEncoder.encode(v, "UTF-8")}" }
+            if (filters.regions.isEmpty()) return base
+
+            val countries = ProductionCountries.names(filters.regions).joinToString("") {
+                "&countries.name=${URLEncoder.encode(it, "UTF-8")}"
+            }
+            // Never truncate a region. For long URLs MoviePool filters complete pages locally.
+            return if (base.length + countries.length <= 7600) base + countries else base
         }
 
         internal fun parse(json: String): CatalogPage {
@@ -90,6 +97,11 @@ class PoiskKinoCatalog(private val token: String) : MovieCatalog {
                         year = doc["year"].asInt,
                         minutes = (if (episodic) seriesMinutes ?: filmMinutes else filmMinutes) ?: return@mapNotNull null,
                         genres = genres,
+                        productionRegions = doc["countries"]?.takeIf { it.isJsonArray }?.asJsonArray
+                            ?.mapNotNull { country ->
+                                country.takeIf { it.isJsonObject }?.asJsonObject?.string("name")
+                                    ?.let(ProductionCountries::region)
+                            }?.toSet()?.ifEmpty { null },
                         description = doc.string("description")?.take(1800).orEmpty(),
                         poster = doc["poster"]?.takeIf { it.isJsonObject }?.asJsonObject
                             ?.let { it.string("url") ?: it.string("previewUrl") }?.takeIf { it.startsWith("https://") },

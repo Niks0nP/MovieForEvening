@@ -27,6 +27,7 @@ internal object AppIcons {
     val Info = icon("details", "M21.5 12A9.5 9.5 0 1 1 2.5 12A9.5 9.5 0 1 1 21.5 12M12 11.5V16.5M12 7.5V7.7")
     val Cross = icon("skip", "M6 6L18 18M6 18L18 6")
     val Check = icon("check", "M4 12L9.5 17.5L20 6.5")
+    val Sparkles = icon("sparkles", "M10 5Q11 12 18 13Q11 14 10 21Q9 14 2 13Q9 12 10 5ZM19 2V8M16 5H22")
     val Tune = icon("tune", "M3 7H6M12 7H21M3 17H12M18 17H21M12 7A3 3 0 1 1 6 7A3 3 0 1 1 12 7M18 17A3 3 0 1 1 12 17A3 3 0 1 1 18 17")
     val Heart = icon("heart", "M12 20.7S2.8 15 2.8 8.8C2.8 3.4 9.1 2 12 6.6C14.9 2 21.2 3.4 21.2 8.8C21.2 15 12 20.7 12 20.7Z", true)
     val ErrorOutline = icon("error", "M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3M12 8V13M12 16V16.2")

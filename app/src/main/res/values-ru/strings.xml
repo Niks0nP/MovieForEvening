@@ -5,7 +5,7 @@
     <string name="back">Назад</string>
     <string name="return_to_previous">Вернуться</string>
     <string name="home_title">Что глянем\nсегодня?</string>
-    <string name="home_hint">Листайте фильмы вдвоём. Два лайка —\nи у вас совпадение!</string>
+    <string name="home_hint">Выбирайте фильмы вдвоём. Два лайка —\nи у вас совпадение!</string>
     <string name="create_room">Создать комнату</string>
     <string name="join_by_code">Войти по коду</string>
     <string name="choose_solo">Выбрать для себя</string>
@@ -69,6 +69,24 @@
     <string name="get_code">Получить код</string>
     <string name="likes_saved">Каждый лайк сохранит фильм</string>
     <string name="same_wifi">Оба телефона в одной сети Wi-Fi</string>
+    <string name="pick_by_mood">Подбор по настроению</string>
+    <string name="mood_title">По настроению</string>
+    <string name="mood_hint">Выберите одно настроение. Ручные фильтры здесь не применяются.</string>
+    <string name="mood_laugh">Хочется посмеяться</string>
+    <string name="mood_laugh_hint">Комедии без тяжёлых тем</string>
+    <string name="mood_puzzle">Поломать голову</string>
+    <string name="mood_puzzle_hint">Детективы и фантастика</string>
+    <string name="mood_romance">Романтический вечер</string>
+    <string name="mood_romance_hint">Мелодрамы о любви</string>
+    <string name="mood_thrills">Пощекотать нервы</string>
+    <string name="mood_thrills_hint">Триллеры и ужасы</string>
+    <string name="mood_relax">Просто расслабиться</string>
+    <string name="mood_relax_hint">Лёгкое кино до двух часов</string>
+    <string name="mood_cry">Хочется поплакать</string>
+    <string name="mood_cry_hint">Трогательные драмы</string>
+    <string name="mood_surprise">Удивите меня</string>
+    <string name="mood_surprise_hint">Одно из шести наугад</string>
+
     <string name="genre_question">Что хочется посмотреть?</string>
     <string name="genre_hint">Можно выбрать несколько жанров</string>
     <string name="genre_match_any">Подойдёт любой из выбранных жанров</string>
@@ -271,4 +289,24 @@
     <string name="sample_spirits_description">Переезд оборачивается путешествием в мир духов. Чтобы вернуть родителей домой, Тихиро устраивается на работу в купальни.</string>
     <string name="sample_journey_title">Фрирен, провожающая в последний путь</string>
     <string name="sample_journey_description">Спустя годы после победы над королём демонов эльфийка вновь проходит путь своей команды, чтобы лучше понять старых друзей.</string>
+
+    <!-- Production regions and demo films -->
+    <string name="production_country">Страна производства</string>
+    <string name="region_hint">Можно выбрать несколько регионов</string>
+    <string name="region_any">Любая</string>
+    <string name="region_russia">Россия</string>
+    <string name="region_europe">Европа</string>
+    <string name="region_asia">Азия</string>
+    <string name="region_north_america">Северная Америка</string>
+    <string name="region_south_america">Южная Америка</string>
+    <string name="sample_brother_title">Брат</string>
+    <string name="sample_brother_description">После службы Данила приезжает в Петербург к старшему брату и узнаёт, чем тот зарабатывает на жизнь.</string>
+    <string name="sample_legend_title">Легенда №17</string>
+    <string name="sample_legend_description">Молодой хоккеист Валерий Харламов проходит школу Анатолия Тарасова и готовится к встрече с канадскими профессионалами.</string>
+    <string name="sample_city_title">Город Бога</string>
+    <string name="sample_city_description">Парень с окраины Рио мечтает стать фотографом. Через объектив он наблюдает, как меняется его район и друзья детства.</string>
+    <string name="sample_tales_title">Дикие истории</string>
+    <string name="sample_tales_description">Шесть историй о людях, у которых внезапно заканчивается терпение. Отменённая поездка или спор на дороге могут обернуться катастрофой.</string>
+    <string name="sample_parasite_title">Паразиты</string>
+    <string name="sample_parasite_description">Студент из бедной семьи устраивается репетитором в богатый дом и придумывает, как найти там работу для всей семьи.</string>
 </resources>

@@ -15,9 +15,9 @@ import org.junit.Test
 class MoviePoolTest {
     @Test fun demoShowsEachMovieOnlyOnce() = runBlocking {
         val pool = MoviePool(testCatalog, Selection())
-        val batches = List(3) { pool.nextBatch()!! }
-        assertEquals(listOf(5, 5, 5), batches.map { it.movies.size })
-        assertEquals(listOf(true, true, false), batches.map { it.hasMore })
+        val batches = List(4) { pool.nextBatch()!! }
+        assertEquals(listOf(5, 5, 5, 5), batches.map { it.movies.size })
+        assertEquals(listOf(true, true, true, false), batches.map { it.hasMore })
         assertEquals(testCatalog.movies.filter { it.kind == ContentType.MOVIE }.toSet(),
             batches.flatMap { it.movies }.toSet())
         assertNull(pool.nextBatch())
