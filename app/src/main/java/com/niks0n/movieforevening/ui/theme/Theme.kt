@@ -1,17 +1,11 @@
 package com.niks0n.movieforevening.ui.theme
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.unit.dp
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalResources
-import com.niks0n.movieforevening.LocalMovieText
-import com.niks0n.movieforevening.MovieText
+import androidx.compose.ui.unit.dp
 
 private val colors = darkColorScheme(
     primary = Lime, onPrimary = Ink, secondary = Lilac, onSecondary = Ink, background = Ink,
@@ -28,9 +22,5 @@ private val shapes = Shapes(
 
 @Composable
 fun MovieForEveningTheme(content: @Composable () -> Unit) {
-    val resources = LocalResources.current
-    val movieText = remember(LocalConfiguration.current) { MovieText(resources) }
-    CompositionLocalProvider(LocalMovieText provides movieText) {
-        MaterialTheme(colorScheme = colors, typography = GlyanemType, shapes = shapes, content = content)
-    }
+    MaterialTheme(colorScheme = colors, typography = GlyanemType, shapes = shapes, content = content)
 }

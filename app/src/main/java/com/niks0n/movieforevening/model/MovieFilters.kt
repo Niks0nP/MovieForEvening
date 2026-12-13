@@ -1,0 +1,32 @@
+package com.niks0n.movieforevening.model
+
+enum class YearError { OUT_OF_RANGE, REVERSED }
+
+data class MovieFilters(
+    val contentType: ContentType? = ContentType.MOVIE,
+    val minKp: Double? = 6.5,
+    val minImdb: Double? = null,
+    val yearFrom: Int? = null,
+    val yearTo: Int? = null,
+    val maxAge: Int? = null,
+    val minGrossUsd: Long? = null,
+) {
+    val includesEpisodes get() = contentType == null || contentType.episodic || contentType == ContentType.ANIME
+
+    fun yearError(currentYear: Int): YearError? = when {
+        yearFrom != null && yearFrom !in 1880..currentYear ||
+            yearTo != null && yearTo !in 1880..currentYear -> YearError.OUT_OF_RANGE
+        yearFrom != null && yearTo != null && yearFrom > yearTo ->
+            YearError.REVERSED
+        else -> null
+    }
+
+    fun allows(movie: Movie): Boolean =
+        (contentType == null || contentType == movie.kind) &&
+        (minKp == null || movie.rating != null && movie.rating >= minKp) &&
+        (minImdb == null || movie.imdbRating != null && movie.imdbRating >= minImdb) &&
+        (yearFrom == null || movie.year >= yearFrom) &&
+        (yearTo == null || movie.year <= yearTo) &&
+        (maxAge == null || movie.ageRating != null && movie.ageRating <= maxAge) &&
+        (minGrossUsd == null || movie.grossUsd != null && movie.grossUsd >= minGrossUsd)
+}

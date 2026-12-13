@@ -1,0 +1,62 @@
+package com.niks0n.movieforevening.ui.filters
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.niks0n.movieforevening.R
+import com.niks0n.movieforevening.model.MovieFilters
+import com.niks0n.movieforevening.ui.components.AppIcons
+import com.niks0n.movieforevening.ui.text.LocalMovieText
+import com.niks0n.movieforevening.ui.text.label
+import com.niks0n.movieforevening.ui.theme.Lilac
+import com.niks0n.movieforevening.ui.theme.Paper
+import com.niks0n.movieforevening.ui.theme.caption
+import com.niks0n.movieforevening.ui.theme.control
+
+@Composable
+internal fun Long.grossThreshold() = if (this == 1_000_000_000L) stringResource(R.string.gross_billion)
+    else stringResource(R.string.gross_millions, this / 1_000_000)
+
+@Composable
+private fun MovieFilters.summary(): String {
+    val text = LocalMovieText.current
+    val entries = mutableListOf(stringResource(contentType?.label ?: R.string.type_any))
+    minKp?.let { entries += stringResource(R.string.summary_kp, text.threshold(it)) }
+    minImdb?.let { entries += stringResource(R.string.summary_imdb, text.threshold(it)) }
+    when {
+        yearFrom != null && yearFrom == yearTo -> entries += yearFrom.toString()
+        yearFrom != null && yearTo != null -> entries += stringResource(R.string.summary_years, yearFrom, yearTo)
+        yearFrom != null -> entries += stringResource(R.string.summary_from_year, yearFrom)
+        yearTo != null -> entries += stringResource(R.string.summary_to_year, yearTo)
+    }
+    maxAge?.let { entries += stringResource(R.string.summary_age, it) }
+    minGrossUsd?.let { entries += stringResource(R.string.summary_gross, it.grossThreshold().replace(' ', '\u202f')) }
+    return entries.joinToString(stringResource(R.string.meta_separator))
+}
+
+@Composable
+internal fun MoreFiltersRow(filters: MovieFilters, edit: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Lilac.copy(.12f))
+        .clickable(onClick = edit).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Icon(AppIcons.Tune, null, tint = Lilac)
+        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            Text(stringResource(R.string.more_filters), style = control, color = Lilac)
+            Text(filters.summary(), style = caption, color = Paper)
+        }
+        Icon(AppIcons.ChevronRight, null, tint = Lilac, modifier = Modifier.size(20.dp))
+    }
+}

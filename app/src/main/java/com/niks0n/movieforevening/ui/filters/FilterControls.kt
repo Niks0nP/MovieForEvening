@@ -1,0 +1,54 @@
+package com.niks0n.movieforevening.ui.filters
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.niks0n.movieforevening.ui.theme.Ink
+import com.niks0n.movieforevening.ui.theme.Lilac
+import com.niks0n.movieforevening.ui.theme.Muted
+import com.niks0n.movieforevening.ui.theme.Paper
+import com.niks0n.movieforevening.ui.theme.Tile
+import com.niks0n.movieforevening.ui.theme.caption
+import com.niks0n.movieforevening.ui.theme.control
+import com.niks0n.movieforevening.ui.theme.subheading
+
+@Composable
+internal fun Choice(
+    label: String, selected: Boolean, modifier: Modifier = Modifier,
+    horizontalPadding: Dp = 15.dp, click: () -> Unit,
+) {
+    val fill by animateColorAsState(if (selected) Lilac else Tile, tween(180), label = "Filter fill")
+    val text by animateColorAsState(if (selected) Ink else Paper, tween(180), label = "Filter text")
+    Box(modifier.heightIn(min = 46.dp).clip(CircleShape).selectable(selected, onClick = click)
+        .padding(vertical = 3.dp).background(fill, CircleShape).padding(horizontal = horizontalPadding, vertical = 10.dp),
+        contentAlignment = Alignment.Center) {
+        Text(label, color = text, style = control.copy(fontSize = 15.sp, lineHeight = 20.sp),
+            textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+internal fun SectionTitle(title: String, hint: String? = null) {
+    Text(title, Modifier.semantics { heading() }, style = subheading)
+    if (hint != null) Text(hint, Modifier.padding(top = 3.dp), style = caption, color = Muted)
+    Spacer(Modifier.height(7.dp))
+}

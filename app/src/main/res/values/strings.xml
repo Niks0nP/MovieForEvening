@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Home and navigation -->
-    <string name="app_name">Glyanem</string>
+    <string name="app_name">Let’s take a look.</string>
     <string name="back">Back</string>
     <string name="return_to_previous">Go back</string>
     <string name="home_title">What’s on\ntonight?</string>
@@ -26,10 +26,13 @@
     <string name="catalog_provider">PoiskKino</string>
     <string name="catalog_online_status">PoiskKino · 1,000+ ratings</string>
     <string name="demo_empty">No matches in the demo</string>
-    <string name="demo_preview">Demo · %1$d of %2$d titles</string>
+    <string name="demo_preview">Demo · %1$d of %2$d</string>
     <string name="demo_catalog">Demo catalog</string>
     <string name="key_saved_hint">Your key is saved on this phone. We’ll check it when we load the catalog.</string>
-    <string name="demo_catalog_hint">Browse %1$d titles offline. Demo ratings and box office figures are approximate. Connect PoiskKino for the full catalog.</string>
+    <plurals name="demo_catalog_hint">
+        <item quantity="one">Browse %1$d title offline. Demo ratings and box office figures are approximate. Connect PoiskKino for the full catalog.</item>
+        <item quantity="other">Browse %1$d titles offline. Demo ratings and box office figures are approximate. Connect PoiskKino for the full catalog.</item>
+    </plurals>
     <string name="replace_key">Replace API key</string>
     <string name="connect_catalog">Connect PoiskKino</string>
     <string name="api_key">API key</string>
@@ -112,7 +115,7 @@
     <string name="gross_billion">$1B</string>
     <string name="missing_gross_hint">Titles with no box office figures in US dollars are excluded.</string>
     <string name="demo_no_results">No titles found in the demo</string>
-    <string name="demo_results">%1$d of %2$d demo titles match</string>
+    <string name="demo_results">Demo matches · %1$d of %2$d</string>
     <string name="summary_kp">KP %1$s+</string>
     <string name="summary_imdb">IMDb %1$s+</string>
     <string name="summary_years">%1$d–%2$d</string>

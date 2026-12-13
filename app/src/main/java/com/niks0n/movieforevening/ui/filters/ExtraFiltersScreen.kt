@@ -1,0 +1,89 @@
+package com.niks0n.movieforevening.ui.filters
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.niks0n.movieforevening.R
+import com.niks0n.movieforevening.model.MovieFilters
+import com.niks0n.movieforevening.model.Selection
+import com.niks0n.movieforevening.ui.components.Action
+import com.niks0n.movieforevening.ui.components.AppIcons
+import com.niks0n.movieforevening.ui.components.TopBar
+import com.niks0n.movieforevening.ui.text.LocalMovieText
+import com.niks0n.movieforevening.ui.theme.Coral
+import com.niks0n.movieforevening.ui.theme.Lilac
+import com.niks0n.movieforevening.ui.theme.Muted
+import com.niks0n.movieforevening.ui.theme.caption
+import com.niks0n.movieforevening.ui.theme.control
+import java.time.Year
+import kotlinx.coroutines.launch
+
+@Composable
+internal fun ExtraFiltersScreen(
+    selection: Selection,
+    draft: MovieFilters,
+    configured: Boolean,
+    onChange: (MovieFilters) -> Unit,
+    onBack: () -> Unit,
+    onApply: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val currentYear = Year.now().value
+    val error = draft.yearError(currentYear)
+    val focus = LocalFocusManager.current
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    Column(modifier) {
+        TopBar(stringResource(R.string.filters), onBack) {
+            TextButton(onClick = {
+                focus.clearFocus()
+                onChange(MovieFilters())
+                scope.launch { scroll.animateScrollTo(0) }
+            }) { Text(stringResource(R.string.reset), style = control.copy(fontSize = 15.sp), color = Lilac) }
+        }
+        Column(
+            Modifier.weight(1f).verticalScroll(scroll).padding(top = 12.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            Column { ContentTypeOptions(draft, onChange) }
+            Column { RatingOptions(draft, onChange) }
+            Column { YearOptions(draft, currentYear, error, onChange) }
+            Column { AgeOptions(draft, onChange) }
+            Column { GrossOptions(draft, onChange) }
+        }
+        val preview = selection.copy(filters = draft)
+        val samples = LocalMovieText.current.samples.movies
+        val count = if (configured) null else samples.count(preview::allows)
+        val note = when {
+            error != null -> stringResource(R.string.check_year)
+            count == null -> null
+            count == 0 -> stringResource(R.string.demo_no_results)
+            else -> stringResource(R.string.demo_results, count, samples.size)
+        }
+        if (note != null) {
+            Text(note, Modifier.fillMaxWidth().padding(top = 8.dp), style = caption,
+                textAlign = TextAlign.Center, color = if (error != null || count == 0) Coral else Muted)
+        }
+        Spacer(Modifier.height(10.dp))
+        Action(stringResource(R.string.apply), AppIcons.Check, enabled = error == null) {
+            focus.clearFocus()
+            onApply()
+        }
+        Spacer(Modifier.height(12.dp))
+    }
+}

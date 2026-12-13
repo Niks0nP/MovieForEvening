@@ -1,0 +1,104 @@
+package com.niks0n.movieforevening.ui.components
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.niks0n.movieforevening.R
+import com.niks0n.movieforevening.ui.theme.Ink
+import com.niks0n.movieforevening.ui.theme.Lime
+import com.niks0n.movieforevening.ui.theme.Muted
+import com.niks0n.movieforevening.ui.theme.Paper
+import com.niks0n.movieforevening.ui.theme.Tile
+import com.niks0n.movieforevening.ui.theme.control
+import com.niks0n.movieforevening.ui.theme.headline
+import com.niks0n.movieforevening.ui.theme.subheading
+
+@Composable
+internal fun TopBar(label: String, back: () -> Unit, trailing: @Composable () -> Unit = {}) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 66.dp), verticalAlignment = Alignment.CenterVertically) {
+        RoundIcon(AppIcons.Back, stringResource(R.string.back), click = back)
+        Spacer(Modifier.width(12.dp))
+        Text(label, Modifier.weight(1f), style = subheading)
+        trailing()
+    }
+}
+
+@Composable
+internal fun RoundIcon(icon: ImageVector, label: String, tint: Color = Paper, click: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    IconButton(click, Modifier.size(48.dp).pressScale(source, .87f).background(Tile, CircleShape),
+        interactionSource = source) {
+        Icon(icon, label, tint = tint, modifier = Modifier.size(23.dp))
+    }
+}
+
+@Composable
+internal fun Symbol(icon: ImageVector, tint: Color = Lime) {
+    Box(Modifier.size(78.dp).background(tint.copy(.12f), CircleShape), contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = tint, modifier = Modifier.size(38.dp))
+    }
+}
+
+@Composable
+internal fun Title(text: String) {
+    Text(text, style = headline, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 22.dp, bottom = 10.dp))
+}
+
+@Composable
+internal fun Hint(text: String, center: Boolean = true) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = Muted,
+        textAlign = if (center) TextAlign.Center else TextAlign.Start)
+}
+
+@Composable
+internal fun Action(text: String, icon: ImageVector? = null, main: Boolean = true, enabled: Boolean = true, click: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    Button(onClick = click, enabled = enabled, shape = CircleShape, interactionSource = source,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 13.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = if (main) Lime else Tile,
+            contentColor = if (main) Ink else Paper),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp).pressScale(source)) {
+        if (icon != null) {
+            Icon(icon, null, Modifier.size(23.dp))
+            Spacer(Modifier.width(10.dp))
+        }
+        Text(text, style = control, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+internal fun CinemaDuo(modifier: Modifier) {
+    Image(painterResource(R.drawable.evening_duo), contentDescription = null, modifier = modifier.fillMaxWidth())
+}
+
+@Composable
+internal fun SectionLabel(text: String, compact: Boolean = false) {
+    Text(text, Modifier.fillMaxWidth().padding(top = if (compact) 10.dp else 22.dp,
+        bottom = if (compact) 6.dp else 10.dp), style = subheading)
+}

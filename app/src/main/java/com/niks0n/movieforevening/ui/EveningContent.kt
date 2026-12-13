@@ -1,0 +1,136 @@
+package com.niks0n.movieforevening.ui
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.niks0n.movieforevening.R
+import com.niks0n.movieforevening.ui.catalog.CatalogScreen
+import com.niks0n.movieforevening.ui.components.ErrorContent
+import com.niks0n.movieforevening.ui.components.LoadingContent
+import com.niks0n.movieforevening.ui.components.TopBar
+import com.niks0n.movieforevening.ui.deck.DeckScreen
+import com.niks0n.movieforevening.ui.filters.ExtraFiltersScreen
+import com.niks0n.movieforevening.ui.filters.FiltersScreen
+import com.niks0n.movieforevening.ui.history.HistoryScreen
+import com.niks0n.movieforevening.ui.home.HomeScreen
+import com.niks0n.movieforevening.ui.navigation.Page
+import com.niks0n.movieforevening.ui.recap.RecapScreen
+import com.niks0n.movieforevening.ui.result.ResultScreen
+import com.niks0n.movieforevening.ui.room.JoinRoomScreen
+import com.niks0n.movieforevening.ui.room.WaitingScreen
+
+// Bind the shared evening state to screen inputs and callbacks in one place.
+@Composable
+internal fun EveningContent(
+    vm: EveningViewModel,
+    page: Page,
+    back: () -> Unit,
+    start: () -> Unit,
+) {
+    val frame = Modifier.widthIn(max = 530.dp).fillMaxSize()
+        .padding(horizontal = if (page == Page.DECK) 16.dp else 20.dp)
+    when (page) {
+        Page.HOME -> HomeScreen(
+            configured = vm.configured,
+            onSaved = vm::collection,
+            onSettings = vm::settings,
+            onCreate = { vm.setup(false) },
+            onJoin = vm::joinForm,
+            onSolo = { vm.setup(true) },
+            modifier = frame,
+        )
+        Page.FILTERS -> FiltersScreen(
+            selection = vm.selection,
+            solo = vm.solo,
+            configured = vm.configured,
+            onSelectionChange = vm::updateSelection,
+            onMoreFilters = vm::editFilters,
+            onSettings = vm::settings,
+            onBack = back,
+            onStart = start,
+            modifier = frame,
+        )
+        Page.EXTRA_FILTERS -> ExtraFiltersScreen(
+            selection = vm.selection,
+            draft = vm.filterDraft,
+            configured = vm.configured,
+            onChange = vm::updateFilters,
+            onBack = back,
+            onApply = vm::applyFilters,
+            modifier = frame,
+        )
+        Page.DECK -> key(vm.movies) {
+            DeckScreen(
+                movies = vm.movies,
+                position = vm.position,
+                active = vm.page == Page.DECK,
+                solo = vm.solo,
+                demo = vm.demo,
+                onSwipe = vm::swipe,
+                onBack = back,
+                modifier = frame,
+            )
+        }
+        Page.RESULT -> vm.result?.let { movie ->
+            ResultScreen(movie, vm.lastCard, vm::continueSelection, { vm.endSelection() }, back, frame)
+        }
+        Page.RECAP -> RecapScreen(
+            picks = vm.picks,
+            reviewed = vm.reviewed,
+            nextBatch = vm.nextBatch,
+            error = vm.loadError,
+            solo = vm.solo,
+            demo = vm.demo,
+            onMore = vm::loadMore,
+            onFinish = { vm.endSelection() },
+            onBack = back,
+            modifier = frame,
+        )
+        Page.HISTORY -> HistoryScreen(vm.history, vm::forget, back, frame)
+        Page.MATCH -> Unit // Full-screen animation is hosted by EveningApp.
+        else -> SecondaryPage(vm, page, back, start, frame)
+    }
+}
+
+@Composable
+private fun SecondaryPage(
+    vm: EveningViewModel,
+    page: Page,
+    back: () -> Unit,
+    start: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        val title = when (page) {
+            Page.CATALOG -> R.string.catalog
+            Page.JOIN -> R.string.join_room
+            Page.WAITING -> R.string.your_room
+            else -> R.string.app_name
+        }
+        TopBar(stringResource(title), back)
+        Spacer(Modifier.height(18.dp))
+        when (page) {
+            Page.CATALOG -> CatalogScreen(vm.configured, vm::configure)
+            Page.JOIN -> JoinRoomScreen(vm.code, vm.address, vm::updateCode, vm::updateAddress, start)
+            Page.WAITING -> remember { vm.invite }?.let { WaitingScreen(it) }
+            Page.ERROR -> ErrorContent(vm.error, vm::back)
+            Page.LOADING, Page.FINISHING -> LoadingContent(page == Page.FINISHING)
+            else -> Unit
+        }
+    }
+}

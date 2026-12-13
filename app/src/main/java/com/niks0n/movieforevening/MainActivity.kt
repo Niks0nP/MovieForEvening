@@ -6,14 +6,37 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.niks0n.movieforevening.data.MovieRepository
+import com.niks0n.movieforevening.data.catalog.SampleCatalog
+import com.niks0n.movieforevening.data.local.LocalStore
+import com.niks0n.movieforevening.data.room.RoomRepository
+import com.niks0n.movieforevening.data.room.WifiRoom
+import com.niks0n.movieforevening.ui.EveningApp
+import com.niks0n.movieforevening.ui.EveningViewModel
+import com.niks0n.movieforevening.ui.text.ProvideMovieText
 import com.niks0n.movieforevening.ui.theme.MovieForEveningTheme
 
 class MainActivity : ComponentActivity() {
-    private val model: EveningModel by viewModels()
+    private val model: EveningViewModel by viewModels {
+        viewModelFactory {
+            initializer {
+                EveningViewModel(
+                    MovieRepository(LocalStore(application), SampleCatalog(application::getString)),
+                    RoomRepository(WifiRoom(application)),
+                )
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
-        setContent { MovieForEveningTheme { EveningApp(model) } }
+        setContent {
+            MovieForEveningTheme {
+                ProvideMovieText { EveningApp(model) }
+            }
+        }
     }
 }
