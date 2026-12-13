@@ -8,22 +8,43 @@ import androidx.core.content.edit
 import com.google.gson.Gson
 import com.niks0n.movieforevening.model.Movie
 import java.security.KeyStore
+import java.util.concurrent.atomic.AtomicReference
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 internal class LocalStore(context: Context) {
     private val preferences = context.getSharedPreferences("glyanem", Context.MODE_PRIVATE)
     private val gson = Gson()
 
-    fun history() = runCatching {
+    // A recreated activity can read the latest selection even before serialization finishes.
+    fun history() = pendingHistory.get() ?: runCatching {
         gson.fromJson(preferences.getString("history", "[]"), Array<Movie>::class.java)
             .filter(Movie::isValid)
     }.getOrDefault(emptyList())
 
     fun saveHistory(movies: List<Movie>) {
-        preferences.edit { putString("history", gson.toJson(movies.take(50))) }
+        val snapshot = movies.take(50)
+        pendingHistory.set(snapshot)
+        historyWriter.launch {
+            if (pendingHistory.get() !== snapshot) return@launch
+            try {
+                preferences.edit { putString("history", gson.toJson(snapshot)) }
+            } finally {
+                pendingHistory.compareAndSet(snapshot, null)
+            }
+        }
+    }
+
+    private companion object {
+        // Keep writes ordered across screen rotations and let them finish after the activity closes.
+        val historyWriter = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
+        val pendingHistory = AtomicReference<List<Movie>?>()
     }
 
     val configured get() = preferences.contains("catalog")

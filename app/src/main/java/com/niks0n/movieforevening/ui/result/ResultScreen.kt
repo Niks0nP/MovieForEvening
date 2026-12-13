@@ -41,6 +41,7 @@ import com.niks0n.movieforevening.ui.artwork.Artwork
 import com.niks0n.movieforevening.ui.components.AppIcons
 import com.niks0n.movieforevening.ui.components.MovieDetails
 import com.niks0n.movieforevening.ui.components.TopBar
+import com.niks0n.movieforevening.ui.components.behindDetails
 import com.niks0n.movieforevening.ui.text.LocalMovieText
 import com.niks0n.movieforevening.ui.text.facts
 import com.niks0n.movieforevening.ui.theme.Ink
@@ -61,7 +62,7 @@ internal fun ResultScreen(
     modifier: Modifier = Modifier,
 ) {
     var detail by remember(film.id) { mutableStateOf(false) }
-    BoxWithConstraints(modifier) {
+    BoxWithConstraints(modifier.behindDetails(detail)) {
         val compact = maxHeight < 670.dp
         val poster = minOf(maxWidth * .6f, ((maxHeight - 355.dp) * .68f).coerceIn(126.dp, 232.dp))
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight)

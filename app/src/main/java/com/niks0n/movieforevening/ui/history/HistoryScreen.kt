@@ -27,6 +27,7 @@ import com.niks0n.movieforevening.ui.components.MovieDetails
 import com.niks0n.movieforevening.ui.components.RoundIcon
 import com.niks0n.movieforevening.ui.components.Title
 import com.niks0n.movieforevening.ui.components.TopBar
+import com.niks0n.movieforevening.ui.components.behindDetails
 import com.niks0n.movieforevening.ui.theme.Lime
 
 @Composable
@@ -37,7 +38,7 @@ internal fun HistoryScreen(
     modifier: Modifier = Modifier,
 ) {
     var selected by remember { mutableStateOf<Movie?>(null) }
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier.behindDetails(selected != null), horizontalAlignment = Alignment.CenterHorizontally) {
         TopBar(stringResource(R.string.saved_titles), onBack)
         if (history.isEmpty()) {
             Spacer(Modifier.weight(1f))

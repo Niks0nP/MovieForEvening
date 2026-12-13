@@ -54,6 +54,7 @@ import com.niks0n.movieforevening.ui.artwork.Artwork
 import com.niks0n.movieforevening.ui.components.AppIcons
 import com.niks0n.movieforevening.ui.components.MovieDetails
 import com.niks0n.movieforevening.ui.components.Settle
+import com.niks0n.movieforevening.ui.components.behindDetails
 import com.niks0n.movieforevening.ui.text.LocalMovieText
 import com.niks0n.movieforevening.ui.text.facts
 import com.niks0n.movieforevening.ui.theme.Lilac
@@ -83,7 +84,7 @@ internal fun MatchScreen(movie: Movie, lastCard: Boolean, onContinue: () -> Unit
     }
 
     var detail by remember { mutableStateOf(false) }
-    Box(Modifier.fillMaxSize().matchBackdrop(), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().matchBackdrop().behindDetails(detail), contentAlignment = Alignment.Center) {
         BoxWithConstraints(Modifier.safeDrawingPadding().widthIn(max = 530.dp).fillMaxSize()) {
             val compact = maxHeight < 700.dp
             // Leave room for both action rows, even on a short phone.

@@ -37,7 +37,7 @@ internal fun FilmRow(
     Row(modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Tile)
         .clickable(onClick = open).padding(if (compact) 8.dp else 10.dp), verticalAlignment = Alignment.CenterVertically) {
         val poster = if (compact) Modifier.size(49.dp, 70.dp) else Modifier.size(66.dp, 94.dp)
-        Artwork(movie, poster.clip(RoundedCornerShape(12.dp)))
+        Artwork(movie, poster.clip(RoundedCornerShape(12.dp)), thumbnail = true)
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Text(LocalMovieText.current.title(movie), style = control)
             Spacer(Modifier.height(4.dp))

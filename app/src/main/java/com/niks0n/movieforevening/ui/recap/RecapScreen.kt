@@ -39,6 +39,7 @@ import com.niks0n.movieforevening.ui.components.CinemaDuo
 import com.niks0n.movieforevening.ui.components.FilmRow
 import com.niks0n.movieforevening.ui.components.MovieDetails
 import com.niks0n.movieforevening.ui.components.TopBar
+import com.niks0n.movieforevening.ui.components.behindDetails
 import com.niks0n.movieforevening.ui.text.UserMessage
 import com.niks0n.movieforevening.ui.theme.Ink
 import com.niks0n.movieforevening.ui.theme.Lilac
@@ -61,7 +62,7 @@ internal fun RecapScreen(
 ) {
     var selected by remember { mutableStateOf<Movie?>(null) }
     val ended = nextBatch == NextBatch.ENDED
-    BoxWithConstraints(modifier) {
+    BoxWithConstraints(modifier.behindDetails(selected != null)) {
         val short = maxHeight < 540.dp
         val compact = maxHeight < 650.dp
         Column(if (short) Modifier.verticalScroll(rememberScrollState()).height(640.dp) else Modifier.fillMaxSize()) {

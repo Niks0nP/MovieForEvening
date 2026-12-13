@@ -155,6 +155,7 @@
     <string name="worldwide_gross">Worldwide gross · $%1$s</string>
     <string name="missing_description">No description available.</string>
     <string name="estimated_figures">Demo ratings and box office figures are approximate.</string>
+    <string name="close_details">Close details</string>
     <string name="got_it">Got it</string>
     <string name="your_pick">Your pick</string>
     <string name="saved_status">Saved</string>

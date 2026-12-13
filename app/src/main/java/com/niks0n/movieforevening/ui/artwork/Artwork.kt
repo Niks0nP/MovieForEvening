@@ -1,45 +1,44 @@
 package com.niks0n.movieforevening.ui.artwork
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
 import com.niks0n.movieforevening.model.Movie
-import kotlin.math.max
-import kotlin.random.Random
+import com.niks0n.movieforevening.ui.theme.Raised
 
 @Composable
-internal fun Artwork(movie: Movie, modifier: Modifier) {
-    Box(modifier.clipToBounds()) {
-        Canvas(Modifier.fillMaxSize()) {
-            val scale = max(size.width / 400, size.height / 580)
-            withTransform({
-                translate((size.width - 400 * scale) / 2, (size.height - 580 * scale) / 2)
-                scale(scale, scale, Offset.Zero)
-            }) {
-                val rng = Random(movie.id.hashCode())
-                when (movie.art) {
-                    "space", "gravity", "arrival", "mars" -> cosmos(movie.art, rng)
-                    "hotel" -> hotel()
-                    else -> skyline(movie.art, rng)
+internal fun Artwork(movie: Movie, modifier: Modifier, thumbnail: Boolean = false) {
+    val url = movie.poster
+    var failed by remember(url) { mutableStateOf(false) }
+    Box(modifier.background(Raised)) {
+        if (url != null && !failed) {
+            // Coil sizes the request to this slot. Don't draw a second poster behind it.
+            AsyncImage(
+                model = url,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+                onError = { failed = true },
+            )
+        } else {
+            val poster = remember(movie.id, movie.art, thumbnail) { PosterKey(movie.id, movie.art, thumbnail) }
+            key(poster) {
+                val image by produceState(PosterCache[poster]) {
+                    if (value == null) value = PosterCache.render(poster)
                 }
-                // Grain softens the flat fills of the miniature screen prints.
-                repeat(2100) {
-                    drawCircle(Color.White.copy(alpha = rng.nextFloat() * .15f), rng.nextFloat() + .2f,
-                        Offset(rng.nextFloat() * 400, rng.nextFloat() * 580))
-                }
+                image?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
             }
-        }
-        if (movie.poster != null) {
-            AsyncImage(model = movie.poster, contentDescription = null, modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop)
         }
     }
 }

@@ -157,6 +157,7 @@
     <string name="worldwide_gross">Сборы в мире · %1$s\u00a0$</string>
     <string name="missing_description">Пока нет описания.</string>
     <string name="estimated_figures">В демо оценки и сборы примерные.</string>
+    <string name="close_details">Закрыть описание</string>
     <string name="got_it">Понятно</string>
     <string name="your_pick">Ваш выбор</string>
     <string name="saved_status">В сохранённых</string>

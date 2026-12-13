@@ -17,7 +17,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +32,7 @@ import com.niks0n.movieforevening.model.Movie
 import com.niks0n.movieforevening.ui.components.MovieDetails
 import com.niks0n.movieforevening.ui.components.Settle
 import com.niks0n.movieforevening.ui.components.TopBar
+import com.niks0n.movieforevening.ui.components.behindDetails
 import com.niks0n.movieforevening.ui.theme.Lilac
 import com.niks0n.movieforevening.ui.theme.Raised
 import com.niks0n.movieforevening.ui.theme.control
@@ -55,7 +55,7 @@ internal fun DeckScreen(
     LaunchedEffect(active) { if (active) index = position }
     val movie = movies.getOrNull(index) ?: return
     var detail by remember(movie.id) { mutableStateOf(false) }
-    BoxWithConstraints(modifier) {
+    BoxWithConstraints(modifier.behindDetails(detail && active)) {
         val short = maxHeight < 525.dp
         Column(if (short) Modifier.verticalScroll(rememberScrollState()).height(570.dp) else Modifier.fillMaxSize()) {
             TopBar(stringResource(if (solo) R.string.solo else R.string.together), onBack) {
@@ -64,17 +64,15 @@ internal fun DeckScreen(
                         .padding(vertical = 7.dp, horizontal = 14.dp))
             }
             DeckProgress(index, movies.size)
-            key(movie.id) {
-                SwipeableCards(
-                    movie = movie,
-                    next = movies.getOrNull(index + 1),
-                    demo = demo,
-                    active = active,
-                    onVote = { onSwipe(movie.id, it) },
-                    onDetails = { detail = true },
-                    onExit = { if (isActive) index = currentPosition },
-                )
-            }
+            SwipeableCards(
+                movie = movie,
+                next = movies.getOrNull(index + 1),
+                demo = demo,
+                active = active,
+                onVote = { onSwipe(movie.id, it) },
+                onDetails = { detail = true },
+                onExit = { if (isActive) index = currentPosition },
+            )
         }
     }
     if (detail && active) MovieDetails(movie) { detail = false }
