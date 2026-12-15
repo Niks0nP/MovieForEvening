@@ -11,15 +11,24 @@ private fun Double.scoreText() = String.format(LocalMovieText.current.locale, "%
 @Composable
 internal fun Movie.facts(withRating: Boolean = true): String {
     val duration = durationText(minutes)
-    val score = if (withRating) rating?.let { stringResource(R.string.score_kp, it.scoreText()) } else null
+    val score = when {
+        !withRating -> null
+        rating != null -> stringResource(R.string.score_kp, rating.scoreText())
+        else -> imdbScore()
+    }
     val runtime = if (episodic) stringResource(R.string.per_episode, duration) else duration
     return listOfNotNull(year.toString(), runtime, score).joinToString(stringResource(R.string.meta_separator))
 }
 
 @Composable
+private fun Movie.imdbScore() = imdbRating?.let {
+    stringResource(if (testData) R.string.score_test else R.string.score_imdb, it.scoreText())
+}
+
+@Composable
 internal fun Movie.scores() = listOfNotNull(
     rating?.let { stringResource(R.string.score_kp, it.scoreText()) },
-    imdbRating?.let { stringResource(R.string.score_imdb, it.scoreText()) }
+    imdbScore(),
 ).joinToString(stringResource(R.string.meta_separator))
 
 @Composable

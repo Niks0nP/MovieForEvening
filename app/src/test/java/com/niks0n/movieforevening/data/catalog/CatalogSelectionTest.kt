@@ -2,6 +2,7 @@ package com.niks0n.movieforevening.data.catalog
 
 import com.niks0n.movieforevening.model.Movie
 import com.niks0n.movieforevening.model.Selection
+import com.niks0n.movieforevening.testing.serverCatalog
 import com.niks0n.movieforevening.testing.testCatalog
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -12,10 +13,11 @@ import org.junit.Test
 class CatalogSelectionTest {
     @Test fun filtersAndQuery() {
         val filter = Selection(setOf("Комедия"), 100)
-        val query = PoiskKinoCatalog.urlFor(filter)
-        assertTrue(query.contains("movieLength=65-100"))
-        assertTrue(query.contains("genres.name=%D0%BA"))
-        assertTrue(query.contains("selectFields=poster"))
+        val query = serverCatalog.request(filter, null)
+        assertEquals(65, query["minMinutes"].asInt)
+        assertEquals(100, query["maxMinutes"].asInt)
+        assertEquals("comedy", query.getAsJsonArray("genres").single().asString)
+        assertEquals(40, query["limit"].asInt)
         assertTrue(testCatalog.movies.filter(filter::allows).all { it.minutes <= 100 && "Комедия" in it.genres })
         assertTrue(testCatalog.movies.all(Movie::isValid))
     }
@@ -30,10 +32,8 @@ class CatalogSelectionTest {
         assertEquals(1, movies.count { it.id == both.id })
         assertFalse(movies.any { it.minutes > 120 || it.art == "train" })
         assertTrue(choice.allows(sciFi.copy(genres = listOf("фантастика"))))
-        val params = PoiskKinoCatalog.urlFor(choice).substringAfter('?').split('&')
-            .filter { it.startsWith("genres.name=") }
-            .map { java.net.URLDecoder.decode(it.substringAfter('='), "UTF-8") }
-        assertEquals(listOf("комедия", "фантастика"), params.sorted())
+        val params = serverCatalog.request(choice, null).getAsJsonArray("genres").map { it.asString }
+        assertEquals(listOf("comedy", "sci-fi"), params)
     }
 
     @Test fun removingOneOrAllGenresKeepsDuration() {
@@ -43,19 +43,29 @@ class CatalogSelectionTest {
         assertEquals(setOf("Комедия"), one.genres)
         assertEquals(initial, one.toggleGenre("Комедия"))
         assertEquals(initial, two.toggleGenre(null))
-        assertFalse(PoiskKinoCatalog.urlFor(two.toggleGenre(null)).contains("genres.name="))
+        assertFalse(serverCatalog.request(two.toggleGenre(null), null).has("genres"))
     }
 
-    @Test fun parsePoiskKinoWithoutAssumingCompleteResults() {
-        val good = """{"id":123,"name":"Кино","year":2024,"movieLength":107,"genres":[{"name":"драма"}],"rating":{"kp":7.8},"poster":{"url":"https://example.org/a.jpg"}}"""
-        val page = PoiskKinoCatalog.parse("""{"docs":[null,{"name":null},$good,$good],"next":"abc","hasNext":true}""")
+    @Test fun incompleteAndDuplicateCardsDoNotHideValidResults() {
+        val good = """{"id":"demo:123","title":"Кино","year":2024,"minutes":107,"type":"movie",
+            "genres":["Драма"],"imdbRating":7.8,"poster":"https://example.org/a.jpg"}"""
+        val json = """{"movies":[null,{"title":null},$good,$good],"nextCursor":"abc","hasMore":true}"""
+        val page = CloudflareResponse.parse(json.reader())
         assertEquals("abc", page.next)
-        val movies = page.movies
-        assertEquals(1, movies.size)
-        assertEquals("kp:123", movies.single().id)
-        assertEquals("Драма", movies.single().genres.first())
-        assertEquals("https://example.org/a.jpg", movies.single().poster)
-        assertEquals(7.8, movies.single().rating!!, 0.001)
-        assertTrue(PoiskKinoCatalog.parse("""{"docs":[]}""").movies.isEmpty())
+        val movie = page.movies.single()
+        assertEquals("demo:123", movie.id)
+        assertEquals("Драма", movie.genres.first())
+        assertEquals("https://example.org/a.jpg", movie.poster)
+        assertEquals(7.8, movie.imdbRating!!, 0.001)
+        assertTrue(Selection().allows(movie))
+        assertFalse(movie.testData)
+        assertTrue(CloudflareResponse.parse("""{"movies":[]}""".reader()).movies.isEmpty())
+    }
+
+    @Test fun invalidResponseIsDifferentFromEmptyResults() {
+        for (invalid in listOf("Hello World!", "{}", """{"movies":[{}]}""", """{"movies":[],"hasMore":true}""")) {
+            val error = runCatching { CloudflareResponse.parse(invalid.reader()) }.exceptionOrNull()
+            assertTrue(invalid, error is CatalogError && error.issue == CatalogIssue.CATALOG_RESPONSE)
+        }
     }
 }

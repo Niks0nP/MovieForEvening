@@ -37,7 +37,7 @@ import kotlinx.coroutines.launch
 internal fun ExtraFiltersScreen(
     selection: Selection,
     draft: MovieFilters,
-    configured: Boolean,
+    online: Boolean,
     onChange: (MovieFilters) -> Unit,
     onBack: () -> Unit,
     onApply: () -> Unit,
@@ -52,7 +52,7 @@ internal fun ExtraFiltersScreen(
         TopBar(stringResource(R.string.filters), onBack) {
             TextButton(onClick = {
                 focus.clearFocus()
-                onChange(MovieFilters())
+                onChange(MovieFilters.defaults(online))
                 scope.launch { scroll.animateScrollTo(0) }
             }) { Text(stringResource(R.string.reset), style = control.copy(fontSize = 15.sp), color = Lilac) }
         }
@@ -60,16 +60,16 @@ internal fun ExtraFiltersScreen(
             Modifier.weight(1f).verticalScroll(scroll).padding(top = 12.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            Column { ContentTypeOptions(draft, onChange) }
+            Column { ContentTypeOptions(draft, online, onChange) }
             Column { RegionOptions(draft, onChange) }
-            Column { RatingOptions(draft, onChange) }
+            Column { RatingOptions(draft, online, onChange) }
             Column { YearOptions(draft, currentYear, error, onChange) }
             Column { AgeOptions(draft, onChange) }
             Column { GrossOptions(draft, onChange) }
         }
         val preview = selection.copy(filters = draft)
         val samples = LocalMovieText.current.samples.movies
-        val count = if (configured) null else samples.count(preview::allows)
+        val count = if (online) null else samples.count(preview::allows)
         val note = when {
             error != null -> stringResource(R.string.check_year)
             count == null -> null

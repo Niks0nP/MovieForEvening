@@ -9,6 +9,7 @@ import androidx.activity.viewModels
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.niks0n.movieforevening.data.MovieRepository
+import com.niks0n.movieforevening.data.catalog.CloudflareCatalog
 import com.niks0n.movieforevening.data.catalog.MoodPresets
 import com.niks0n.movieforevening.data.catalog.SampleCatalog
 import com.niks0n.movieforevening.data.local.LocalStore
@@ -24,7 +25,10 @@ class MainActivity : ComponentActivity() {
         viewModelFactory {
             initializer {
                 EveningViewModel(
-                    MovieRepository(LocalStore(application), SampleCatalog(application::getString)),
+                    MovieRepository(LocalStore(application), SampleCatalog(application::getString)) { mood ->
+                        val language = application.resources.configuration.locales[0].language
+                        CloudflareCatalog(application::getString, language, mood)
+                    },
                     RoomRepository(WifiRoom(application)),
                     MoodPresets(application::getString),
                 )

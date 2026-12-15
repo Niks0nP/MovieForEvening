@@ -45,7 +45,7 @@ internal fun SelectionLayout(
     title: String,
     selection: Selection?,
     solo: Boolean,
-    configured: Boolean,
+    online: Boolean,
     onSettings: () -> Unit,
     onBack: () -> Unit,
     onStart: () -> Unit,
@@ -53,7 +53,7 @@ internal fun SelectionLayout(
     content: @Composable (height: Dp) -> Unit,
 ) {
     val samples = LocalMovieText.current.samples.movies
-    val count = selection?.let { samples.count(it::allows) }
+    val count = if (online) null else selection?.let { samples.count(it::allows) }
     BoxWithConstraints(modifier) {
         val height = maxHeight
         val compact = height < CompactSelectionHeight
@@ -62,11 +62,11 @@ internal fun SelectionLayout(
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = if (compact) 0.dp else 8.dp)) {
                 content(height)
             }
-            CatalogStatus(configured, count, onSettings)
+            CatalogStatus(online, count, onSettings)
             Action(
                 stringResource(if (solo) R.string.start_picking else R.string.get_code),
                 if (solo) Icons.Rounded.PlayArrow else AppIcons.Dialpad,
-                enabled = selection != null && (configured || count != 0),
+                enabled = selection != null && (online || count != 0),
                 click = onStart,
             )
             Spacer(Modifier.height(if (compact) 10.dp else 16.dp))
@@ -75,10 +75,10 @@ internal fun SelectionLayout(
 }
 
 @Composable
-private fun CatalogStatus(configured: Boolean, count: Int?, onSettings: () -> Unit) {
-    val empty = !configured && count == 0
+private fun CatalogStatus(online: Boolean, count: Int?, onSettings: () -> Unit) {
+    val empty = !online && count == 0
     val note = when {
-        configured -> stringResource(R.string.catalog_online_status)
+        online -> stringResource(R.string.catalog_online_status)
         count == null -> stringResource(R.string.demo_catalog)
         empty -> stringResource(R.string.demo_empty)
         else -> stringResource(R.string.demo_preview, count, LocalMovieText.current.samples.movies.size)
@@ -87,7 +87,7 @@ private fun CatalogStatus(configured: Boolean, count: Int?, onSettings: () -> Un
         .clickable(onClickLabel = stringResource(R.string.catalog_settings), onClick = onSettings)
         .padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        Icon(if (configured) AppIcons.CloudDone else AppIcons.MovieFilter, null,
+        Icon(if (online) AppIcons.CloudDone else AppIcons.MovieFilter, null,
             Modifier.size(18.dp), tint = if (empty) Coral else Lilac)
         Text(note, style = caption, color = if (empty) Coral else Muted, textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 7.dp).weight(1f, fill = false))

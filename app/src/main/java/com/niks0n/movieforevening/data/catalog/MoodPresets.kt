@@ -3,9 +3,10 @@ package com.niks0n.movieforevening.data.catalog
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.Mood
 import com.niks0n.movieforevening.model.MoodChoice
+import com.niks0n.movieforevening.model.MovieFilters
 import com.niks0n.movieforevening.model.Selection
 
-/** Use the catalog's stable genre keys in both languages, independently of manual filters. */
+/** Local demo previews and decks. The online catalog applies its own mood rules. */
 internal class MoodPresets(text: (Int) -> String) {
     private val presets: Map<Mood, Selection>
 
@@ -58,6 +59,6 @@ internal class MoodPresets(text: (Int) -> String) {
     // Resolve the surprise once, before the preview and the first catalog request.
     fun choose(mood: Mood): MoodChoice {
         val selection = if (mood == Mood.SURPRISE) presets.values.random() else presets.getValue(mood)
-        return MoodChoice(mood, selection)
+        return MoodChoice(mood, selection.copy(filters = MovieFilters.defaults(online = false)))
     }
 }

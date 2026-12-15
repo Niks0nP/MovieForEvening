@@ -16,9 +16,7 @@ internal fun UserMessage.localized(): String =
 
 internal fun CatalogIssue.message(status: Int? = null): UserMessage = when (this) {
     CatalogIssue.EMPTY -> UserMessage(R.string.error_empty)
-    CatalogIssue.REENTER_KEY -> UserMessage(R.string.error_reenter_key)
     CatalogIssue.OFFLINE -> UserMessage(R.string.error_offline)
-    CatalogIssue.INVALID_KEY -> UserMessage(R.string.error_invalid_key)
     CatalogIssue.QUOTA -> UserMessage(R.string.error_quota)
     CatalogIssue.HTTP -> if (status != null && status in 100..599) {
         UserMessage(R.string.error_http, status)

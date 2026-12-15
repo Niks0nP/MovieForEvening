@@ -10,12 +10,14 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.niks0n.movieforevening.MainActivity
 import com.niks0n.movieforevening.R
+import com.niks0n.movieforevening.testing.CatalogRule
 import com.niks0n.movieforevening.testing.text
 import org.junit.Rule
 import org.junit.Test
 
 class MultiplePicksTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order = 0) val catalog = CatalogRule(online = false)
+    @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
 
     private fun click(label: String) {
         val button = compose.onNodeWithText(label)

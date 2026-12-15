@@ -30,12 +30,14 @@ import com.niks0n.movieforevening.ui.theme.control
 import kotlin.math.roundToInt
 
 @Composable
-internal fun RatingOptions(draft: MovieFilters, onChange: (MovieFilters) -> Unit) {
+internal fun RatingOptions(draft: MovieFilters, online: Boolean, onChange: (MovieFilters) -> Unit) {
     SectionTitle(stringResource(R.string.minimum_rating))
     Column(Modifier.fillMaxWidth().background(Tile, RoundedCornerShape(24.dp))
         .padding(horizontal = 16.dp, vertical = 10.dp)) {
-        RatingControl(stringResource(R.string.kinopoisk), draft.minKp) { onChange(draft.copy(minKp = it)) }
-        HorizontalDivider(color = Raised)
+        if (!online) {
+            RatingControl(stringResource(R.string.kinopoisk), draft.minKp) { onChange(draft.copy(minKp = it)) }
+            HorizontalDivider(color = Raised)
+        }
         RatingControl(stringResource(R.string.imdb), draft.minImdb) { onChange(draft.copy(minImdb = it)) }
     }
 }

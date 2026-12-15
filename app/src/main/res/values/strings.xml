@@ -23,25 +23,17 @@
     <string name="catalog">Catalog</string>
     <string name="catalog_settings">Catalog settings</string>
     <string name="demo">Demo</string>
-    <string name="catalog_provider">PoiskKino</string>
-    <string name="catalog_online_status">PoiskKino · 1,000+ ratings</string>
+    <string name="catalog_provider">Online</string>
+    <string name="server_test">Online · test</string>
+    <string name="catalog_online_status">Glyanem · online</string>
     <string name="demo_empty">No matches in the demo</string>
     <string name="demo_preview">Demo · %1$d of %2$d</string>
     <string name="demo_catalog">Demo catalog</string>
-    <string name="key_saved_hint">Your key is saved on this phone. We’ll check it when we load the catalog.</string>
+    <string name="online_catalog_hint">Movies load over the internet. The server currently uses fictional movies with sample ratings and box office figures.</string>
     <plurals name="demo_catalog_hint">
-        <item quantity="one">Browse %1$d title offline. Demo ratings and box office figures are approximate. Connect PoiskKino for the full catalog.</item>
-        <item quantity="other">Browse %1$d titles offline. Demo ratings and box office figures are approximate. Connect PoiskKino for the full catalog.</item>
+        <item quantity="one">Browse %1$d title offline. Demo ratings and box office figures are approximate.</item>
+        <item quantity="other">Browse %1$d titles offline. Demo ratings and box office figures are approximate.</item>
     </plurals>
-    <string name="replace_key">Replace API key</string>
-    <string name="connect_catalog">Connect PoiskKino</string>
-    <string name="api_key">API key</string>
-    <string name="save_key_error">Couldn’t save the key.</string>
-    <string name="save_key">Save key</string>
-    <string name="telegram_bot">Find @poiskkinodev_bot on Telegram.</string>
-    <string name="get_key">Get a key on Telegram</string>
-    <string name="remove_key">Remove key and use demo</string>
-    <string name="key_privacy">Only the host needs an API key. It’s encrypted on this device and sent only to PoiskKino.</string>
 
     <!-- Wi-Fi rooms -->
     <string name="join_room">Join a room</string>
@@ -152,6 +144,7 @@
     <string name="like">Like</string>
     <string name="score_kp">KP %1$s</string>
     <string name="score_imdb">IMDb %1$s</string>
+    <string name="score_test">Rating %1$s</string>
     <string name="worldwide_gross">Worldwide gross · $%1$s</string>
     <string name="missing_description">No description available.</string>
     <string name="estimated_figures">Demo ratings and box office figures are approximate.</string>
@@ -192,12 +185,10 @@
     <string name="error_allow_network">Allow local network access in Android settings.</string>
     <string name="error_connect">Couldn’t reach the other phone. Check Wi-Fi and try again.</string>
     <string name="error_empty">No titles fit your filters. Try removing a filter.</string>
-    <string name="error_reenter_key">Enter your API key again in catalog settings.</string>
-    <string name="error_offline">Can’t reach PoiskKino. Check your internet connection.</string>
-    <string name="error_invalid_key">PoiskKino rejected the key. Check it in catalog settings.</string>
-    <string name="error_quota">PoiskKino limited access. Check your key and request quota.</string>
-    <string name="error_http">PoiskKino returned HTTP error %1$d. Try again later.</string>
-    <string name="error_catalog_response">Couldn’t read the response from PoiskKino.</string>
+    <string name="error_offline">Can’t reach the server. Check your connection or select the demo in catalog settings.</string>
+    <string name="error_quota">Too many requests. Try again later.</string>
+    <string name="error_http">The server returned HTTP %1$d. Try again later.</string>
+    <string name="error_catalog_response">Couldn’t read the server response.</string>
     <string name="error_load">Couldn’t load titles.</string>
     <string name="error_deck">Couldn’t get the deck. Update the app on both phones.</string>
     <string name="error_message_format">Invalid message format.</string>
@@ -289,7 +280,7 @@
     <string name="sample_journey_title">Frieren: Beyond Journey’s End</string>
     <string name="sample_journey_description">Years after defeating the Demon King, an elf retraces her party’s journey to better understand the friends she left behind.</string>
 
-    <!-- Stable PoiskKino query values, independent of the interface language. -->
+    <!-- Stable genre labels shared by the sample catalog and server responses. -->
     <string name="api_genre_comedy" translatable="false">Комедия</string>
     <string name="api_genre_scifi" translatable="false">Фантастика</string>
     <string name="api_genre_drama" translatable="false">Драма</string>

@@ -17,8 +17,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import com.niks0n.movieforevening.MainActivity
 import com.niks0n.movieforevening.R
-import com.niks0n.movieforevening.data.catalog.ProductionCountries
-import com.niks0n.movieforevening.model.ProductionRegion
+import com.niks0n.movieforevening.testing.CatalogRule
 import com.niks0n.movieforevening.testing.targetResources
 import com.niks0n.movieforevening.testing.text
 import com.niks0n.movieforevening.ui.text.MovieText
@@ -26,7 +25,8 @@ import org.junit.Rule
 import org.junit.Test
 
 class ExtraFiltersTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order = 0) val catalog = CatalogRule(online = false)
+    @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
 
     private fun click(label: String) {
         val node = compose.onNodeWithText(label)
@@ -40,7 +40,6 @@ class ExtraFiltersTest {
     }
 
     @Test fun regionSelectionAndReset() {
-        check(ProductionCountries.region("Япония") == ProductionRegion.ASIA)
         click(text(R.string.choose_solo))
         click(text(R.string.more_filters))
         click(text(R.string.region_russia))

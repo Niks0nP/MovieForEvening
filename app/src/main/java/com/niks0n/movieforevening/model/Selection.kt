@@ -14,6 +14,15 @@ data class Selection(
 
     val minMovieMinutes get() = if (maxMinutes < 65) 1 else 65
 
+    // Keep shared choices when switching sources, without carrying demo-only constraints online.
+    fun forOnlineCatalog() = copy(
+        filters = filters.copy(
+            minKp = null,
+            contentType = if (filters.contentType?.episodic == true) ContentType.MOVIE else filters.contentType,
+        ),
+        maxMinutes = if (filters.contentType?.episodic == true && maxMinutes < 65) 240 else maxMinutes,
+    )
+
     fun allows(movie: Movie) = movie.minutes <= maxMinutes && filters.allows(movie) &&
         (movie.kind != ContentType.MOVIE || movie.minutes >= minMovieMinutes) &&
         (genres.isEmpty() || movie.hasAnyGenre(genres)) &&

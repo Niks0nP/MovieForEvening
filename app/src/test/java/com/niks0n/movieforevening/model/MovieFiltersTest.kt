@@ -1,8 +1,9 @@
 package com.niks0n.movieforevening.model
 
 import com.google.gson.Gson
-import com.niks0n.movieforevening.data.catalog.PoiskKinoCatalog
+import com.niks0n.movieforevening.data.catalog.CloudflareResponse
 import com.niks0n.movieforevening.data.room.Packet
+import com.niks0n.movieforevening.testing.serverCatalog
 import com.niks0n.movieforevening.testing.testCatalog
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -36,24 +37,30 @@ class MovieFiltersTest {
 
     @Test fun queryCombinesGenreDurationAndAllNewFiltersOnEveryPage() {
         val selection = Selection(setOf("Драма", "Фантастика"), 150, filters)
-        val query = PoiskKinoCatalog.urlFor(selection).substringAfter('?').split('&')
-        listOf("type=movie", "rating.kp=7.5-10", "rating.imdb=8.0-10", "year=2014-2016",
-            "ageRating=0-12", "fees.world.value=500000000-999999999999", "movieLength=65-150",
-            "selectFields=rating", "selectFields=fees", "selectFields=ageRating",
-            "selectFields=seriesLength", "selectFields=type").forEach { assertTrue(it, it in query) }
-        assertEquals(2, query.count { it.startsWith("genres.name=") })
-        assertEquals(query + "next=second", PoiskKinoCatalog.urlFor(selection, "second").substringAfter('?').split('&'))
+        val query = serverCatalog.request(selection, null)
+        assertEquals("movie", query["contentType"].asString)
+        assertEquals(listOf("drama", "sci-fi"), query.getAsJsonArray("genres").map { it.asString })
+        assertFalse(query.has("minKp"))
+        assertEquals(8.0, query["minImdb"].asDouble, 0.001)
+        assertEquals(2014, query["yearFrom"].asInt)
+        assertEquals(2016, query["yearTo"].asInt)
+        assertEquals(12, query["maxAge"].asInt)
+        assertEquals(500_000_000L, query["minGrossUsd"].asLong)
+        assertEquals(65, query["minMinutes"].asInt)
+        assertEquals(150, query["maxMinutes"].asInt)
+        query.addProperty("cursor", "second")
+        assertEquals(query, serverCatalog.request(selection, "second"))
     }
 
     @Test fun disabledFiltersAreOmittedAndZeroPlusIsNotUnrestricted() {
         val any = MovieFilters(contentType = null, minKp = null)
-        val query = PoiskKinoCatalog.urlFor(Selection(filters = any)).substringAfter('?').split('&')
-        val keys = query.map { it.substringBefore('=') }
-        assertTrue(keys.none { it in listOf("type", "rating.kp", "rating.imdb", "year", "ageRating",
-            "fees.world.value", "seriesLength", "movieLength") })
+        val query = serverCatalog.request(Selection(filters = any), null)
+        assertEquals(setOf("language", "limit", "minMinutes", "maxMinutes"), query.keySet())
         val zero = any.copy(maxAge = 0, yearFrom = 2014, yearTo = 2014)
-        val exact = PoiskKinoCatalog.urlFor(Selection(filters = zero)).split('&')
-        assertTrue("ageRating=0" in exact && "year=2014" in exact)
+        val exact = serverCatalog.request(Selection(filters = zero), null)
+        assertEquals(0, exact["maxAge"].asInt)
+        assertEquals(2014, exact["yearFrom"].asInt)
+        assertEquals(2014, exact["yearTo"].asInt)
         assertTrue(zero.allows(movie.copy(ageRating = 0)))
         assertFalse(zero.allows(movie))
         assertFalse(zero.allows(movie.copy(ageRating = null)))
@@ -65,29 +72,31 @@ class MovieFiltersTest {
         assertNotNull(filters.copy(yearTo = 2010).yearError(2026))
         assertNotNull(filters.copy(yearTo = 2027).yearError(2026))
         assertNotNull(filters.copy(yearFrom = 188).yearError(2026))
-        assertTrue(PoiskKinoCatalog.urlFor(Selection(filters = filters.copy(yearFrom = null)))
-            .contains("year=1880-2016"))
+        val query = serverCatalog.request(Selection(filters = filters.copy(yearFrom = null)), null)
+        assertFalse(query.has("yearFrom"))
+        assertEquals(2016, query["yearTo"].asInt)
     }
 
-    @Test fun episodeRuntimeTakesPriorityAndFilmLengthIsNotRequired() {
-        val series = Selection(maxMinutes = 30, filters = MovieFilters(contentType = ContentType.ANIMATED_SERIES))
-        val query = PoiskKinoCatalog.urlFor(series)
-        assertTrue("type=animated-series" in query && "seriesLength=1-30" in query)
-        assertFalse(query.contains("movieLength="))
-        val title = """{"name":"Серия","type":"animated-series","seriesLength":24,"rating":{"kp":8},"year":2024"""
-        val movies = PoiskKinoCatalog.parse("""{"docs":[$title,"id":1},$title,"id":2,"movieLength":150}]}""").movies
-        assertEquals(2, movies.size)
-        assertTrue(movies.all { it.minutes == 24 && it.episodic && series.allows(it) })
-        assertFalse(series.allows(movies.first().copy(minutes = 31)))
-        assertFalse(Selection().allows(movies.first()))
+    @Test fun switchingOnlineClearsUnsupportedFiltersAndPreservesCompatibleOnes() {
+        val series = Selection(setOf("Комедия"), 30, filters.copy(contentType = ContentType.ANIMATED_SERIES))
+        val online = series.forOnlineCatalog()
+        assertEquals(series.genres, online.genres)
+        assertEquals(240, online.maxMinutes)
+        assertEquals(filters.copy(minKp = null), online.filters)
+        assertTrue(MovieFilters.defaults(true).allows(movie.copy(rating = null)))
+        assertFalse(MovieFilters.defaults(false).allows(movie.copy(rating = null)))
+        val demo = Selection(maxMinutes = 30, filters = MovieFilters(contentType = ContentType.ANIMATED_SERIES))
+        val episode = testCatalog.movies.first { it.kind == ContentType.ANIMATED_SERIES }
+        assertTrue(episode.episodic && demo.allows(episode))
+        assertFalse(demo.allows(episode.copy(minutes = 31)))
+        assertFalse(Selection().allows(episode))
     }
 
     @Test fun ratingsFeesAndTypesSurviveJsonAndOldSavedFilmsRemainValid() {
-        val doc = """{"name":"Кино","type":"cartoon","movieLength":94,"year":2024,"ageRating":"6",
-            "rating":{"kp":7.6,"imdb":8.3},"fees":{"world":{"value":3200000000,"currency":"USD"}}"""
-        val eur = doc.replace("USD", "€")
-        val missing = doc.replace("USD", "")
-        val films = PoiskKinoCatalog.parse("""{"docs":[$doc,"id":1},$eur,"id":2},$missing,"id":3}]}""").movies
+        val doc = """{"title":"Кино","type":"cartoon","minutes":94,"year":2024,"ageRating":6,"imdbRating":8.3"""
+        val json = """{"demo":true,"movies":[$doc,"id":"demo:1","grossUsd":3200000000},$doc,"id":"demo:2"}]}"""
+        val films = CloudflareResponse.parse(json.reader()).movies
+        assertTrue(films.all { it.testData && it.rating == null })
         val film = films.first()
         assertEquals(ContentType.CARTOON, film.kind)
         assertEquals(6, film.ageRating)
@@ -111,7 +120,9 @@ class MovieFiltersTest {
         }
         val anime = Selection(maxMinutes = 30, filters = MovieFilters(contentType = ContentType.ANIME))
         assertEquals("sample:journey", testCatalog.load(anime, null).movies.single().id)
-        assertTrue(PoiskKinoCatalog.urlFor(anime).contains("type=anime"))
+        val query = serverCatalog.request(anime.forOnlineCatalog(), null)
+        assertEquals("anime", query["contentType"].asString)
+        assertEquals(30, query["maxMinutes"].asInt)
         val all = Selection(filters = MovieFilters(contentType = null))
         assertEquals(25, testCatalog.load(all, null).movies.size)
     }

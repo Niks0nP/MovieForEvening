@@ -1,11 +1,12 @@
 package com.niks0n.movieforevening.ui.text
 
-import com.niks0n.movieforevening.data.catalog.PoiskKinoCatalog
+import com.niks0n.movieforevening.data.catalog.CloudflareResponse
 import com.niks0n.movieforevening.model.Movie
 import com.niks0n.movieforevening.model.Selection
 import com.niks0n.movieforevening.testing.catalog
 import com.niks0n.movieforevening.testing.defaults
 import com.niks0n.movieforevening.testing.russian
+import com.niks0n.movieforevening.testing.serverCatalog
 import com.niks0n.movieforevening.testing.testCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -38,13 +39,13 @@ class LocalizationTest {
         val selection = Selection(setOf("Драма"))
         assertEquals(testCatalog.movies.filter(selection::allows).map(Movie::id),
             english.movies.filter(selection::allows).map(Movie::id))
-        assertTrue(PoiskKinoCatalog.urlFor(selection).contains("selectFields=enName"))
+        assertEquals("ru", serverCatalog.request(selection, null)["language"].asString)
     }
 
     @Test fun catalogKeepsBothTitlesAndUsesOriginalIfEnglishIsMissing() {
-        val json = """{"docs":[{"id":1,"name":"Начало","enName":"Inception","year":2010,"movieLength":148},
-            {"id":2,"name":"Фильм","year":2010,"movieLength":91}]}"""
-        val (both, fallback) = PoiskKinoCatalog.parse(json).movies
+        val json = """{"movies":[{"id":"a","title":"Начало","englishTitle":"Inception","type":"movie","year":2010,"minutes":148},
+            {"id":"b","title":"Фильм","type":"movie","year":2010,"minutes":91}]}"""
+        val (both, fallback) = CloudflareResponse.parse(json.reader()).movies
         assertEquals("Начало", both.title)
         assertEquals("Inception", both.englishTitle)
         assertEquals("Фильм", fallback.title)

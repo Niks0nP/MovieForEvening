@@ -44,7 +44,7 @@ internal fun EveningContent(
         .padding(horizontal = if (page == Page.DECK) 16.dp else 20.dp)
     when (page) {
         Page.HOME -> HomeScreen(
-            configured = vm.configured,
+            online = vm.online,
             onSaved = vm::collection,
             onSettings = vm::settings,
             onCreate = { vm.setup(false) },
@@ -55,7 +55,7 @@ internal fun EveningContent(
         Page.FILTERS -> FiltersScreen(
             selection = vm.selection,
             solo = vm.solo,
-            configured = vm.configured,
+            online = vm.online,
             onSelectionChange = vm::updateSelection,
             onMoods = vm::showMoods,
             onMoreFilters = vm::editFilters,
@@ -67,7 +67,7 @@ internal fun EveningContent(
         Page.MOODS -> MoodScreen(
             choice = vm.moodChoice,
             solo = vm.solo,
-            configured = vm.configured,
+            online = vm.online,
             onChoose = vm::chooseMood,
             onSettings = vm::settings,
             onBack = back,
@@ -77,7 +77,7 @@ internal fun EveningContent(
         Page.EXTRA_FILTERS -> ExtraFiltersScreen(
             selection = vm.selection,
             draft = vm.filterDraft,
-            configured = vm.configured,
+            online = vm.online,
             onChange = vm::updateFilters,
             onBack = back,
             onApply = vm::applyFilters,
@@ -137,7 +137,7 @@ private fun SecondaryPage(
         TopBar(stringResource(title), back)
         Spacer(Modifier.height(18.dp))
         when (page) {
-            Page.CATALOG -> CatalogScreen(vm.configured, vm::configure)
+            Page.CATALOG -> CatalogScreen(vm.online, vm::selectCatalog)
             Page.JOIN -> JoinRoomScreen(vm.code, vm.address, vm::updateCode, vm::updateAddress, start)
             Page.WAITING -> remember { vm.invite }?.let { WaitingScreen(it) }
             Page.ERROR -> ErrorContent(vm.error, vm::back)

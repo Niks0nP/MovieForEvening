@@ -23,27 +23,19 @@
     <string name="catalog">Каталог</string>
     <string name="catalog_settings">Настройки каталога</string>
     <string name="demo">Демо</string>
-    <string name="catalog_provider">ПоискКино</string>
-    <string name="catalog_online_status">ПоискКино · от 1 000 оценок</string>
+    <string name="catalog_provider">Онлайн</string>
+    <string name="server_test">Онлайн · тест</string>
+    <string name="catalog_online_status">Глянем · онлайн</string>
     <string name="demo_empty">В демо нет подходящих карточек</string>
     <string name="demo_preview">Демо · найдено %1$d из %2$d</string>
     <string name="demo_catalog">Демо-подборка</string>
-    <string name="key_saved_hint">Ключ сохранён на этом телефоне. Проверим его при загрузке фильмов.</string>
+    <string name="online_catalog_hint">Фильмы загружаются с сервера через интернет. Пока в каталоге вымышленные фильмы с тестовыми оценками и сборами.</string>
     <plurals name="demo_catalog_hint">
-        <item quantity="one">Без интернета доступна %1$d карточка. Оценки и сборы в демо примерные. Подключите ПоискКино для полного каталога.</item>
-        <item quantity="few">Без интернета доступны %1$d карточки. Оценки и сборы в демо примерные. Подключите ПоискКино для полного каталога.</item>
-        <item quantity="many">Без интернета доступно %1$d карточек. Оценки и сборы в демо примерные. Подключите ПоискКино для полного каталога.</item>
-        <item quantity="other">Без интернета доступно %1$d карточек. Оценки и сборы в демо примерные. Подключите ПоискКино для полного каталога.</item>
+        <item quantity="one">Без интернета доступна %1$d карточка. Оценки и сборы в демо примерные.</item>
+        <item quantity="few">Без интернета доступны %1$d карточки. Оценки и сборы в демо примерные.</item>
+        <item quantity="many">Без интернета доступно %1$d карточек. Оценки и сборы в демо примерные.</item>
+        <item quantity="other">Без интернета доступно %1$d карточек. Оценки и сборы в демо примерные.</item>
     </plurals>
-    <string name="replace_key">Заменить API-ключ</string>
-    <string name="connect_catalog">Подключить ПоискКино</string>
-    <string name="api_key">API-ключ</string>
-    <string name="save_key_error">Не удалось сохранить ключ.</string>
-    <string name="save_key">Сохранить ключ</string>
-    <string name="telegram_bot">Бот в Telegram — @poiskkinodev_bot</string>
-    <string name="get_key">Получить ключ в Telegram</string>
-    <string name="remove_key">Удалить ключ и включить демо</string>
-    <string name="key_privacy">В комнате ключ нужен только создателю. Он хранится зашифрованным на устройстве и отправляется только в ПоискКино.</string>
 
     <!-- Wi-Fi rooms -->
     <string name="join_room">Вход в комнату</string>
@@ -154,6 +146,7 @@
     <string name="like">Нравится</string>
     <string name="score_kp">КП %1$s</string>
     <string name="score_imdb">IMDb %1$s</string>
+    <string name="score_test">Оценка %1$s</string>
     <string name="worldwide_gross">Сборы в мире · %1$s\u00a0$</string>
     <string name="missing_description">Пока нет описания.</string>
     <string name="estimated_figures">В демо оценки и сборы примерные.</string>
@@ -194,12 +187,10 @@
     <string name="error_allow_network">Разрешите доступ к локальной сети в настройках Android.</string>
     <string name="error_connect">Не удалось связаться со вторым телефоном. Проверьте Wi-Fi и попробуйте ещё раз.</string>
     <string name="error_empty">По этим условиям ничего не нашлось. Попробуйте ослабить фильтры.</string>
-    <string name="error_reenter_key">Введите ключ заново в настройках каталога.</string>
-    <string name="error_offline">ПоискКино недоступен. Проверьте подключение к интернету.</string>
-    <string name="error_invalid_key">Ключ ПоискКино не подошёл. Проверьте его в настройках.</string>
-    <string name="error_quota">ПоискКино ограничил доступ. Проверьте ключ и лимит запросов.</string>
-    <string name="error_http">ПоискКино вернул ошибку HTTP %1$d. Попробуйте позже.</string>
-    <string name="error_catalog_response">Не удалось прочитать ответ ПоискКино.</string>
+    <string name="error_offline">Не удалось связаться с сервером. Проверьте интернет или включите демо в настройках каталога.</string>
+    <string name="error_quota">Слишком много запросов. Попробуйте чуть позже.</string>
+    <string name="error_http">Ошибка сервера HTTP %1$d. Попробуйте позже.</string>
+    <string name="error_catalog_response">Не удалось прочитать ответ сервера.</string>
     <string name="error_load">Не удалось загрузить фильмы.</string>
     <string name="error_deck">Не удалось получить подборку. Обновите приложение на обоих телефонах.</string>
     <string name="error_message_format">Неверный формат сообщения.</string>

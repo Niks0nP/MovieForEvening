@@ -3,8 +3,8 @@ package com.niks0n.movieforevening.data.catalog
 import com.niks0n.movieforevening.model.MovieFilters
 import com.niks0n.movieforevening.model.ProductionRegion
 import com.niks0n.movieforevening.model.Selection
+import com.niks0n.movieforevening.testing.serverCatalog
 import com.niks0n.movieforevening.testing.testCatalog
-import java.net.URLDecoder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -15,24 +15,20 @@ class ProductionRegionTest {
         val filter = MovieFilters().toggleRegion(ProductionRegion.RUSSIA).toggleRegion(ProductionRegion.ASIA)
         val selection = Selection(filters = filter)
         for (cursor in listOf(null, "second")) {
-            val url = URLDecoder.decode(PoiskKinoCatalog.urlFor(selection, cursor), "UTF-8")
-            assertTrue(url.contains("selectFields=countries"))
-            assertTrue(url.contains("countries.name=Россия"))
-            assertTrue(url.contains("countries.name=Япония"))
-            assertTrue(url.contains("countries.name=Корея Южная"))
-            assertFalse(url.contains("countries.name=Франция"))
+            val body = serverCatalog.request(selection, cursor)
+            assertEquals(listOf("RUSSIA", "ASIA"), body.getAsJsonArray("regions").map { it.asString })
         }
-        assertFalse(PoiskKinoCatalog.urlFor(Selection()).contains("countries.name="))
+        assertFalse(serverCatalog.request(Selection(), null).has("regions"))
         assertEquals(MovieFilters(), filter.toggleRegion(null))
     }
 
     @Test fun coProductionsMatchEitherRegionButMissingCountriesOnlyMatchAny() {
-        val json = """{"docs":[
-           {"id":1,"name":"A","year":2024,"movieLength":110,"countries":[{"name":"Франция"},{"name":"Бразилия"}]},
-           {"id":2,"name":"B","year":2024,"movieLength":110},
-           {"id":3,"name":"C","year":2024,"movieLength":110,"countries":[{"name":"Россия"}]}
+        val json = """{"movies":[
+           {"id":"a","title":"A","type":"movie","year":2024,"minutes":110,"productionRegions":["EUROPE","SOUTH_AMERICA"]},
+           {"id":"b","title":"B","type":"movie","year":2024,"minutes":110,"productionRegions":["UNKNOWN"]},
+           {"id":"c","title":"C","type":"movie","year":2024,"minutes":110,"productionRegions":["RUSSIA"]}
         ]}"""
-        val (shared, unknown, russian) = PoiskKinoCatalog.parse(json).movies
+        val (shared, unknown, russian) = CloudflareResponse.parse(json.reader()).movies
         val any = MovieFilters(minKp = null)
         assertTrue(any.allows(unknown))
         for (region in ProductionRegion.entries) {
@@ -46,6 +42,5 @@ class ProductionRegionTest {
         val both = any.toggleRegion(ProductionRegion.NORTH_AMERICA).toggleRegion(ProductionRegion.SOUTH_AMERICA)
         assertTrue(both.allows(shared))
         assertFalse(both.copy(yearTo = 2023).allows(shared))
-        assertEquals(ProductionRegion.NORTH_AMERICA, ProductionCountries.region("США"))
     }
 }

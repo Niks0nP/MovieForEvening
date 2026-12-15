@@ -45,11 +45,11 @@ internal class EveningViewModel(
     private var returnHome = false
     var page by mutableStateOf(Page.HOME)
         private set
-    var configured by mutableStateOf(catalog.configured)
+    var online by mutableStateOf(catalog.online)
         private set
     var history by mutableStateOf(catalog.history())
         private set
-    var selection by mutableStateOf(Selection())
+    var selection by mutableStateOf(Selection(filters = MovieFilters.defaults(online)))
         private set
     var moodChoice by mutableStateOf<MoodChoice?>(null)
         private set
@@ -63,7 +63,7 @@ internal class EveningViewModel(
         private set
     var solo by mutableStateOf(false)
         private set
-    var demo by mutableStateOf(true)
+    var demo by mutableStateOf(false)
         private set
     var movies by mutableStateOf(emptyList<Movie>())
         private set
@@ -90,12 +90,15 @@ internal class EveningViewModel(
         page = Page.CATALOG
     }
 
-    fun configure(token: String): Boolean = runCatching {
-        catalog.configure(token)
-        configured = catalog.configured
+    fun selectCatalog(useOnline: Boolean) {
+        if (online != useOnline) {
+            catalog.online = useOnline
+            online = useOnline
+            selection = if (online) selection.forOnlineCatalog()
+                else selection.copy(filters = selection.filters.copy(minKp = MovieFilters.defaults(false).minKp))
+        }
         page = beforeSettings
-        true
-    }.getOrDefault(false)
+    }
 
     fun collection() { page = Page.HISTORY }
 
@@ -176,6 +179,7 @@ internal class EveningViewModel(
         page in listOf(Page.DECK, Page.FINISHING, Page.MATCH, Page.RECAP)
 
     fun start() {
+        val mood = if (page == Page.MOODS) moodChoice?.mood else null
         val filters = when (page) {
             Page.FILTERS -> selection
             Page.MOODS -> moodChoice?.selection ?: return
@@ -200,7 +204,7 @@ internal class EveningViewModel(
                 if (filters == null) {
                     rooms.join(session, pin, ip, ::update)
                 } else {
-                    val pool = catalog.newPool(filters)
+                    val pool = catalog.newPool(filters, mood)
                     val batch = pool.nextBatch() ?: throw CatalogError(CatalogIssue.EMPTY)
                     if (solo) {
                         soloPool = pool

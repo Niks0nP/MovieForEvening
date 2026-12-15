@@ -6,7 +6,6 @@ import com.niks0n.movieforevening.testing.defaults
 import com.niks0n.movieforevening.testing.russian
 import com.niks0n.movieforevening.testing.stringLookup
 import com.niks0n.movieforevening.testing.testCatalog
-import java.net.URLDecoder
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -47,21 +46,22 @@ class MoodPresetsTest {
         assertTrue(regular.any { presets.choose(it).selection == choice.selection })
     }
 
-    @Test fun bothLanguagesUseTheSameCatalogQueryAndLimits() {
+    @Test fun onlineMoodsSendOnlyMoodLanguageAndPaging() {
         val english = MoodPresets(stringLookup(defaults))
-        for (mood in regular) {
+        for (mood in Mood.entries) {
             val selection = presets.choose(mood).selection
-            assertEquals(selection, english.choose(mood).selection)
-            val query = URLDecoder.decode(PoiskKinoCatalog.urlFor(selection), "UTF-8").substringAfter('?').split('&')
-            assertTrue("type=movie" in query)
-            assertTrue("rating.kp=6.5-10" in query)
-            assertTrue("movieLength=65-${selection.maxMinutes}" in query)
-            assertEquals(selection.genres.map { "genres.name=${it.lowercase()}" },
-                query.filter { it.startsWith("genres.name=") })
+            if (mood != Mood.SURPRISE) assertEquals(selection, english.choose(mood).selection)
+            for (language in listOf("en", "ru")) {
+                val query = CloudflareCatalog(stringLookup(defaults), language, mood).request(selection, "next")
+                assertEquals(setOf("mood", "language", "limit", "cursor"), query.keySet())
+                assertEquals(language, query["language"].asString)
+                assertEquals(mood.name.lowercase(), query["mood"].asString)
+                assertEquals("next", query["cursor"].asString)
+            }
         }
     }
 
-    @Test fun conflictingGenresAreRejectedEvenOnLaterOnlinePages() = runBlocking {
+    @Test fun demoRulesRejectConflictingGenresEvenOnLaterPages() = runBlocking {
         val movie = testCatalog.movies.first { it.id == "sample:hotel" }
         val selection = presets.choose(Mood.RELAX).selection
         assertFalse(selection.allows(movie.copy(type = ContentType.SERIES)))

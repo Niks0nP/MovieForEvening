@@ -50,7 +50,11 @@ internal fun FilmFace(movie: Movie, demo: Boolean, modifier: Modifier) {
             .padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(AppIcons.MovieFilter, null, Modifier.size(16.dp), tint = Lime)
             Spacer(Modifier.width(6.dp))
-            val source = stringResource(if (demo) R.string.demo else R.string.catalog_provider)
+            val source = stringResource(when {
+                demo -> R.string.demo
+                movie.testData -> R.string.server_test
+                else -> R.string.catalog_provider
+            })
             val label = if (movie.kind == ContentType.MOVIE) source else {
                 stringResource(R.string.card_source, source, stringResource(movie.kind.label))
             }

@@ -18,13 +18,14 @@ import com.niks0n.movieforevening.ui.theme.caption
 private val grossOptions = listOf(10L, 50L, 100L, 500L, 1000L).map { it * 1_000_000 }
 
 @Composable
-internal fun ContentTypeOptions(draft: MovieFilters, onChange: (MovieFilters) -> Unit) {
+internal fun ContentTypeOptions(draft: MovieFilters, online: Boolean, onChange: (MovieFilters) -> Unit) {
     SectionTitle(stringResource(R.string.content_type))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         Choice(stringResource(R.string.type_any), draft.contentType == null, horizontalPadding = 9.dp) {
             onChange(draft.copy(contentType = null))
         }
         ContentType.entries.forEach { type ->
+            if (online && type.episodic) return@forEach
             Choice(stringResource(type.label), draft.contentType == type, horizontalPadding = 9.dp) {
                 onChange(draft.copy(contentType = type))
             }

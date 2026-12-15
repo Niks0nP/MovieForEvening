@@ -1,6 +1,7 @@
 package com.niks0n.movieforevening.testing
 
 import com.niks0n.movieforevening.R
+import com.niks0n.movieforevening.data.catalog.CloudflareCatalog
 import com.niks0n.movieforevening.data.catalog.SampleCatalog
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
@@ -28,3 +29,4 @@ internal fun stringLookup(strings: Map<String, String>): (Int) -> String {
 internal fun catalog(strings: Map<String, String>) = SampleCatalog(stringLookup(strings))
 
 internal val testCatalog = catalog(defaults + russian)
+internal val serverCatalog = CloudflareCatalog(stringLookup(defaults), "ru")

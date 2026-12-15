@@ -47,7 +47,7 @@ import com.niks0n.movieforevening.ui.theme.headline
 
 @Composable
 internal fun HomeScreen(
-    configured: Boolean,
+    online: Boolean,
     onSaved: () -> Unit,
     onSettings: () -> Unit,
     onCreate: () -> Unit,
@@ -57,7 +57,7 @@ internal fun HomeScreen(
 ) {
     BoxWithConstraints(modifier) {
         val compact = maxHeight < 670.dp
-        val showDemo = maxWidth >= 310.dp && !configured
+        val showDemo = maxWidth >= 310.dp && !online
         val posterHeight = (maxHeight * if (compact) .285f else .33f).coerceIn(145.dp, 280.dp)
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight)

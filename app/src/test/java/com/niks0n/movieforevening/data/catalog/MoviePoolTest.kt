@@ -3,6 +3,7 @@ package com.niks0n.movieforevening.data.catalog
 import com.niks0n.movieforevening.model.ContentType
 import com.niks0n.movieforevening.model.MovieBatch
 import com.niks0n.movieforevening.model.Selection
+import com.niks0n.movieforevening.testing.serverCatalog
 import com.niks0n.movieforevening.testing.testCatalog
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -34,10 +35,12 @@ class MoviePoolTest {
 
     @Test fun cursorIsEncodedWithoutChangingFilters() {
         val selection = Selection(setOf("Комедия", "Драма"), 120)
-        val first = PoiskKinoCatalog.urlFor(selection)
-        assertFalse(first.contains("next="))
-        assertEquals("$first&next=a%2Bb%2F%3D", PoiskKinoCatalog.urlFor(selection, "a+b/="))
-        assertNull(PoiskKinoCatalog.parse("""{"docs":[],"hasNext":false,"next":"tail"}""").next)
+        val first = serverCatalog.request(selection, null)
+        assertFalse(first.has("cursor"))
+        first.addProperty("cursor", "a+b/=")
+        assertEquals(first, serverCatalog.request(selection, "a+b/="))
+        val last = """{"movies":[],"hasMore":false,"nextCursor":"tail"}"""
+        assertNull(CloudflareResponse.parse(last.reader()).next)
     }
 
     @Test fun duplicatesFilteredPagesRetryAndCursorCycles() = runBlocking {

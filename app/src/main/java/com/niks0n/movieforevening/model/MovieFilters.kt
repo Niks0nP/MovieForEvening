@@ -4,7 +4,7 @@ enum class YearError { OUT_OF_RANGE, REVERSED }
 
 data class MovieFilters(
     val contentType: ContentType? = ContentType.MOVIE,
-    val minKp: Double? = 6.5,
+    val minKp: Double? = null,
     val minImdb: Double? = null,
     val yearFrom: Int? = null,
     val yearTo: Int? = null,
@@ -37,4 +37,8 @@ data class MovieFilters(
         (yearTo == null || movie.year <= yearTo) &&
         (maxAge == null || movie.ageRating != null && movie.ageRating <= maxAge) &&
         (minGrossUsd == null || movie.grossUsd != null && movie.grossUsd >= minGrossUsd)
+
+    companion object {
+        fun defaults(online: Boolean) = if (online) MovieFilters() else MovieFilters(minKp = 6.5)
+    }
 }

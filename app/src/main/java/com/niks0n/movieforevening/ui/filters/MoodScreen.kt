@@ -44,7 +44,7 @@ import com.niks0n.movieforevening.ui.theme.control
 internal fun MoodScreen(
     choice: MoodChoice?,
     solo: Boolean,
-    configured: Boolean,
+    online: Boolean,
     onChoose: (Mood) -> Unit,
     onSettings: () -> Unit,
     onBack: () -> Unit,
@@ -55,7 +55,7 @@ internal fun MoodScreen(
         title = stringResource(R.string.mood_title),
         selection = choice?.selection,
         solo = solo,
-        configured = configured,
+        online = online,
         onSettings = onSettings,
         onBack = onBack,
         onStart = onStart,

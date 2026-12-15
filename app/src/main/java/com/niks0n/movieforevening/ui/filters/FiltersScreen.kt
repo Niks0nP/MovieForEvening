@@ -32,7 +32,7 @@ import com.niks0n.movieforevening.ui.theme.control
 internal fun FiltersScreen(
     selection: Selection,
     solo: Boolean,
-    configured: Boolean,
+    online: Boolean,
     onSelectionChange: (Selection) -> Unit,
     onMoods: () -> Unit,
     onMoreFilters: () -> Unit,
@@ -45,7 +45,7 @@ internal fun FiltersScreen(
         title = stringResource(if (solo) R.string.solo else R.string.new_room),
         selection = selection,
         solo = solo,
-        configured = configured,
+        online = online,
         onSettings = onSettings,
         onBack = onBack,
         onStart = onStart,
@@ -57,7 +57,7 @@ internal fun FiltersScreen(
         Spacer(Modifier.height(8.dp))
         MoreFiltersRow(selection.filters, onMoreFilters)
         GenreOptions(selection, compact, onSelectionChange)
-        DurationOptions(selection, compact, onSelectionChange)
+        DurationOptions(selection, compact, online, onSelectionChange)
     }
 }
 

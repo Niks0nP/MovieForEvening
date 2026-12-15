@@ -1,0 +1,62 @@
+package com.niks0n.movieforevening.ui
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.platform.app.InstrumentationRegistry
+import com.niks0n.movieforevening.MainActivity
+import com.niks0n.movieforevening.R
+import com.niks0n.movieforevening.data.local.LocalStore
+import com.niks0n.movieforevening.testing.CatalogRule
+import com.niks0n.movieforevening.testing.text
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Rule
+import org.junit.Test
+
+class CatalogModeTest {
+    @get:Rule(order = 0) val catalog = CatalogRule()
+    @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
+
+    private fun item(id: Int) = compose.onNodeWithText(text(id))
+
+    @Test fun startWithoutSetupLoadsFirstServerDeck() {
+        assumeTrue(InstrumentationRegistry.getArguments().getString("glyanemLive") == "true")
+        item(R.string.choose_solo).performScrollTo().performClick()
+        item(R.string.catalog_online_status).assertIsDisplayed()
+        item(R.string.start_picking).performClick()
+        val first = text(R.string.deck_position, 1, 40)
+        compose.waitUntil(25_000) {
+            compose.onAllNodesWithText(first).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(first).assertIsDisplayed()
+        compose.onNodeWithContentDescription(text(R.string.details)).performClick()
+        item(R.string.got_it).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test fun onlineIsDefaultAndManualChoiceIsSaved() {
+        val store = LocalStore(compose.activity)
+        assertTrue(store.online)
+        compose.onNodeWithContentDescription(text(R.string.catalog_settings)).performClick()
+        item(R.string.catalog_online_status).assertIsSelected()
+        item(R.string.demo_catalog).performClick()
+        item(R.string.choose_solo).performScrollTo().performClick()
+        assertFalse(store.online)
+        compose.onNodeWithText(text(R.string.demo_preview, 20, 25)).performClick()
+        item(R.string.demo_catalog).assertIsSelected()
+        item(R.string.catalog_online_status).performClick()
+        item(R.string.catalog_online_status).assertIsDisplayed()
+        assertTrue(store.online)
+        item(R.string.more_filters).performScrollTo().performClick()
+        item(R.string.type_movie).assertIsSelected()
+        item(R.string.type_series).assertDoesNotExist()
+        item(R.string.kinopoisk).assertDoesNotExist()
+        item(R.string.imdb).assertExists()
+    }
+}
