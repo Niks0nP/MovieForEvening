@@ -12,7 +12,9 @@ import com.niks0n.movieforevening.model.Selection
 
 internal class SampleCatalog(text: (Int) -> String) : MovieCatalog {
     // A fixed demo snapshot. Scores and worldwide grosses are rounded for offline use.
-    val movies = listOf(
+    val movies by lazy { buildMovies(text) }
+
+    private fun buildMovies(text: (Int) -> String) = listOf(
         Movie("sample:space", text(R.string.sample_space_title), 2014, 169,
             listOf(text(R.string.api_genre_scifi), text(R.string.api_genre_drama)),
             text(R.string.sample_space_description), art = "space",
@@ -137,10 +139,11 @@ internal class SampleCatalog(text: (Int) -> String) : MovieCatalog {
             productionRegions = setOf(ASIA), rating = 8.0, imdbRating = 8.5, ageRating = 18,
             grossUsd = 262_000_000L),
     )
-    private val byId = movies.associateBy { it.id }
+    private val byId by lazy { movies.associateBy { it.id } }
 
     // Re-resolve saved and shared demo cards on the viewing device.
-    fun localized(movie: Movie): Movie = byId[movie.id] ?: movie
+    fun localized(movie: Movie): Movie =
+        if (movie.id.startsWith("sample:")) byId[movie.id] ?: movie else movie
 
     override suspend fun load(selection: Selection, cursor: String?) = CatalogPage(movies.filter(selection::allows))
 }

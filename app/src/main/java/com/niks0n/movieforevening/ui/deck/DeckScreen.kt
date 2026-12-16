@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.niks0n.movieforevening.R
@@ -81,7 +82,7 @@ internal fun DeckScreen(
 @Composable
 private fun DeckProgress(index: Int, total: Int) {
     val progress = animateFloatAsState((index + 1f) / total, tween(240, easing = Settle), label = "Deck progress")
-    Canvas(Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 13.dp).height(5.dp)) {
+    Canvas(Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 13.dp).height(5.dp).graphicsLayer()) {
         val segments = if (total <= 10) total else 1
         val gap = 5.dp.toPx()
         val width = (size.width - gap * (segments - 1)) / segments

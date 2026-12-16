@@ -26,16 +26,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import coil3.imageLoader
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.ui.navigation.Page
 import com.niks0n.movieforevening.ui.navigation.PageTransitions
 import com.niks0n.movieforevening.ui.result.MatchScreen
 import com.niks0n.movieforevening.ui.text.UserMessage
 import com.niks0n.movieforevening.ui.theme.Ink
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 internal fun EveningApp(vm: EveningViewModel) {
     val context = LocalContext.current
+    // Initialize Coil while the catalog is in flight, before the first poster is composed.
+    if (vm.page == Page.LOADING && (vm.online || !vm.solo)) {
+        LaunchedEffect(context) {
+            withContext(Dispatchers.IO) { context.applicationContext.imageLoader }
+        }
+    }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
         if (allowed) vm.start() else vm.fail(UserMessage(R.string.error_local_permission))
     }

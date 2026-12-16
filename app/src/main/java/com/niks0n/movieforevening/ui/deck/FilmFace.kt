@@ -46,7 +46,7 @@ import com.niks0n.movieforevening.ui.theme.headline
 @Composable
 internal fun FilmFace(movie: Movie, demo: Boolean, modifier: Modifier) {
     Box(modifier) {
-        Artwork(movie, Modifier.fillMaxSize())
+        Artwork(movie, Modifier.fillMaxSize(), preview = true)
         Row(Modifier.padding(16.dp).padding(end = if (movie.ageRating == null) 0.dp else 58.dp)
             .background(Ink.copy(.74f), CircleShape)
             .padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {

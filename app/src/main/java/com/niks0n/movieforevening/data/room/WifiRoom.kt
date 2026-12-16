@@ -17,12 +17,13 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
 
 @Suppress("DEPRECATION")
 internal class WifiRoom(context: Context) {
-    private val connectivity = context.getSystemService(ConnectivityManager::class.java)
-    private val nsd = context.getSystemService(NsdManager::class.java)
-    private val random = SecureRandom()
+    private val connectivity by lazy { context.getSystemService(ConnectivityManager::class.java) }
+    private val nsd by lazy { context.getSystemService(NsdManager::class.java) }
+    private val random by lazy { SecureRandom() }
 
     private fun wifi(): Pair<Network, Inet4Address> {
         val wifi = connectivity.allNetworks.firstOrNull {
@@ -83,7 +84,7 @@ internal class WifiRoom(context: Context) {
         val target = if (ip.isNotEmpty()) {
             privateAddress(ip) ?: throw RoomError(RoomIssue.CHECK_ADDRESS)
         } else {
-            withTimeoutOrNull(7500) { discover(code) }
+            withTimeoutOrNull(7500.milliseconds) { discover(code) }
                 ?: throw RoomError(RoomIssue.ROOM_NOT_FOUND)
         }
         val socket = session.track(Socket())

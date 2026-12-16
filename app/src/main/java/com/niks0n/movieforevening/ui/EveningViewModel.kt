@@ -30,8 +30,10 @@ import com.niks0n.movieforevening.ui.recap.NextBatch
 import com.niks0n.movieforevening.ui.text.UserMessage
 import com.niks0n.movieforevening.ui.text.message
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 internal class EveningViewModel(
     private val catalog: MovieRepository,
@@ -48,8 +50,11 @@ internal class EveningViewModel(
         private set
     var online by mutableStateOf(catalog.online)
         private set
-    var history by mutableStateOf(catalog.history())
+    var history by mutableStateOf(emptyList<Movie>())
         private set
+    private val historyLoad = viewModelScope.launch {
+        history = withContext(Dispatchers.IO) { catalog.history() }
+    }
     var selection by mutableStateOf(Selection(filters = MovieFilters.defaults(online)))
         private set
     var moodChoice by mutableStateOf<MoodChoice?>(null)
@@ -206,6 +211,8 @@ internal class EveningViewModel(
         val ip = address.trim()
         running = viewModelScope.launch {
             try {
+                // A first vote must never overwrite saved picks that are still being decoded.
+                historyLoad.join()
                 if (filters == null) {
                     rooms.join(session, pin, ip, ::update)
                 } else {

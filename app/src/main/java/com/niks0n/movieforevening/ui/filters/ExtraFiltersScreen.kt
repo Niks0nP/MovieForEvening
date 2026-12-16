@@ -67,9 +67,8 @@ internal fun ExtraFiltersScreen(
             Column { AgeOptions(draft, onChange) }
             if (!draft.seriesOnly) Column { GrossOptions(draft, onChange) }
         }
-        val preview = selection.copy(filters = draft)
-        val samples = LocalMovieText.current.samples.movies
-        val count = if (online) null else samples.count(preview::allows)
+        val samples = if (online) emptyList() else LocalMovieText.current.samples.movies
+        val count = if (online) null else samples.count(selection.copy(filters = draft)::allows)
         val note = when {
             error != null -> stringResource(R.string.check_year)
             count == null -> null

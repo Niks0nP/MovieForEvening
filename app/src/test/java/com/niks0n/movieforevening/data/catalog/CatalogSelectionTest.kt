@@ -11,6 +11,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CatalogSelectionTest {
+    @Test fun onlineCardsDoNotReadDemoResources() {
+        val samples = SampleCatalog { error("Unexpected demo resource lookup") }
+        val movie = Movie("tmdb:123", "Example", 2024, 95, listOf("Drama"), "Description")
+        assertEquals(movie, samples.localized(movie))
+    }
+
     @Test fun filtersAndQuery() {
         val filter = Selection(setOf("Комедия"), 100)
         val query = serverCatalog.request(filter, null)

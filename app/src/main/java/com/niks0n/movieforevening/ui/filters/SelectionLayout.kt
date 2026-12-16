@@ -52,8 +52,7 @@ internal fun SelectionLayout(
     modifier: Modifier = Modifier,
     content: @Composable (height: Dp) -> Unit,
 ) {
-    val samples = LocalMovieText.current.samples.movies
-    val count = if (online) null else selection?.let { samples.count(it::allows) }
+    val count = if (online || selection == null) null else LocalMovieText.current.samples.movies.count(selection::allows)
     BoxWithConstraints(modifier) {
         val height = maxHeight
         val compact = height < CompactSelectionHeight

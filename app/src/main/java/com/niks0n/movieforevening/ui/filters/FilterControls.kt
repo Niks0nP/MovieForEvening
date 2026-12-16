@@ -1,8 +1,7 @@
 package com.niks0n.movieforevening.ui.filters
 
-import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -10,12 +9,16 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -36,13 +39,15 @@ internal fun Choice(
     label: String, selected: Boolean, modifier: Modifier = Modifier,
     horizontalPadding: Dp = 15.dp, click: () -> Unit,
 ) {
-    val fill by animateColorAsState(if (selected) Lilac else Tile, tween(180), label = "Filter fill")
-    val text by animateColorAsState(if (selected) Ink else Paper, tween(180), label = "Filter text")
+    // Both colors read the same progress during drawing, without recomposing the chip each frame.
+    val progress by animateFloatAsState(if (selected) 1f else 0f, tween(180), label = "Filter selection")
     Box(modifier.heightIn(min = 46.dp).clip(CircleShape).selectable(selected, onClick = click)
-        .padding(vertical = 3.dp).background(fill, CircleShape).padding(horizontal = horizontalPadding, vertical = 10.dp),
+        .padding(vertical = 3.dp).drawBehind {
+            drawRoundRect(lerp(Tile, Lilac, progress), cornerRadius = CornerRadius(size.minDimension / 2))
+        }.padding(horizontal = horizontalPadding, vertical = 10.dp),
         contentAlignment = Alignment.Center) {
-        Text(label, color = text, style = control.copy(fontSize = 15.sp, lineHeight = 20.sp),
-            textAlign = TextAlign.Center)
+        BasicText(label, color = { lerp(Paper, Ink, progress) },
+            style = control.copy(fontSize = 15.sp, lineHeight = 20.sp, textAlign = TextAlign.Center))
     }
 }
 

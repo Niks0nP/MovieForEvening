@@ -24,6 +24,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -44,8 +45,10 @@ import kotlin.math.abs
 import kotlinx.coroutines.launch
 
 private val CardShape = RoundedCornerShape(32.dp)
-// Reuse the static poster, gradients and text while their parent moves; feedback stays live.
-private val FaceLayer = Modifier.fillMaxSize().graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+// Rasterize the rounded corners together with the static poster before the card rotates.
+private val FaceLayer = Modifier.fillMaxSize()
+    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+    .clip(CardShape)
 private val SwipeOut = CubicBezierEasing(.26f, .52f, .52f, 1f)
 
 @Composable
@@ -109,8 +112,6 @@ internal fun ColumnScope.SwipeableCards(
                     onClick = openDetails,
                 ) else Modifier.clearAndSetSemantics { }
                 Box(Modifier.fillMaxSize().graphicsLayer {
-                    shape = CardShape
-                    clip = true
                     if (front) {
                         translationX = offset
                         rotationZ = 11 * offset / width
@@ -120,6 +121,9 @@ internal fun ColumnScope.SwipeableCards(
                         scaleX = .935f + .065f * lifted
                         scaleY = scaleX
                         translationY = 12.dp.toPx() * (1f - lifted)
+                        // Keep loading the preview. Only paint it when it can peek out from behind the front.
+                        val covered = lifted == 0f && size.height * (1f - scaleY) / 2f >= translationY
+                        alpha = if (covered) 0f else 1f
                     }
                 }.then(input)) {
                     FilmFace(film, demo, FaceLayer)
@@ -130,7 +134,7 @@ internal fun ColumnScope.SwipeableCards(
                         Box(Modifier.matchParentSize().graphicsLayer {
                             compositingStrategy = CompositingStrategy.ModulateAlpha
                             alpha = .42f * (1f - (abs(offset) / width).coerceAtMost(1f))
-                        }.background(Ink))
+                        }.background(Ink, CardShape))
                     }
                 }
             }
@@ -147,7 +151,7 @@ private fun VoteFeedback(displacement: () -> Float) {
             compositingStrategy = CompositingStrategy.ModulateAlpha
             val amount = displacement() * if (like) 1 else -1
             alpha = (amount / .23f).coerceIn(0f, 1f)
-        }.background(color.copy(.18f)), contentAlignment = Alignment.Center) {
+        }.background(color.copy(.18f), CardShape), contentAlignment = Alignment.Center) {
             Symbol(if (like) AppIcons.Heart else AppIcons.Cross, color)
         }
     }

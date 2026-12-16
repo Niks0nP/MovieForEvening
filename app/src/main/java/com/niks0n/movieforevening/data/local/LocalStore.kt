@@ -13,13 +13,16 @@ import kotlinx.coroutines.launch
 
 internal class LocalStore(context: Context) {
     private val preferences = context.getSharedPreferences("glyanem", Context.MODE_PRIVATE)
-    private val gson = Gson()
+    private val gson by lazy { Gson() }
 
     // A recreated activity can read the latest selection even before serialization finishes.
-    fun history() = pendingHistory.get() ?: runCatching {
-        gson.fromJson(preferences.getString("history", "[]"), Array<Movie>::class.java)
-            .filter(Movie::isValid)
-    }.getOrDefault(emptyList())
+    fun history(): List<Movie> {
+        pendingHistory.get()?.let { return it }
+        return runCatching {
+            val saved = preferences.getString("history", null) ?: return emptyList()
+            gson.fromJson(saved, Array<Movie>::class.java).filter(Movie::isValid)
+        }.getOrDefault(emptyList())
+    }
 
     fun saveHistory(movies: List<Movie>) {
         val snapshot = movies.take(50)

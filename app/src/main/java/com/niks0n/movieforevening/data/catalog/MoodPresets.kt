@@ -8,9 +8,7 @@ import com.niks0n.movieforevening.model.Selection
 
 /** Local demo previews and decks. The online catalog applies its own mood rules. */
 internal class MoodPresets(text: (Int) -> String) {
-    private val presets: Map<Mood, Selection>
-
-    init {
+    private val presets by lazy {
         val comedy = text(R.string.api_genre_comedy)
         val drama = text(R.string.api_genre_drama)
         val mystery = text(R.string.api_genre_mystery)
@@ -22,7 +20,7 @@ internal class MoodPresets(text: (Int) -> String) {
         val family = text(R.string.api_genre_family)
         val intense = setOf(horror, thriller, war, crime)
 
-        presets = mapOf(
+        mapOf(
             Mood.LAUGH to Selection(
                 genres = setOf(comedy),
                 maxMinutes = 135,

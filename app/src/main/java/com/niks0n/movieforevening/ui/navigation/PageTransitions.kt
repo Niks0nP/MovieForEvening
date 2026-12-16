@@ -86,7 +86,10 @@ internal fun PageTransitions(
         transitionSpec = { navigationMotion() },
         contentAlignment = Alignment.TopCenter
     ) { screen ->
-        Box(Modifier.fillMaxSize().background(Ink).then(if (screen == page) Modifier else outgoing),
+        // The root Surface already fills the window. Only moving pages need their own background.
+        val backdrop = if (motion.currentState != motion.targetState || motion.isRunning)
+            Modifier.background(Ink) else Modifier
+        Box(Modifier.fillMaxSize().then(backdrop).then(if (screen == page) Modifier else outgoing),
             contentAlignment = Alignment.TopCenter) {
             content(screen)
         }

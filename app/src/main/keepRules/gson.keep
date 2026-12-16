@@ -1,0 +1,15 @@
+# Gson reads these fields reflectively. Their names are shared with the API,
+# previous installations and other app versions on the same Wi-Fi network.
+-keepattributes Signature,InnerClasses,EnclosingMethod
+-keep class com.niks0n.movieforevening.data.catalog.CloudflareResponse$Page { <fields>; }
+-keep class com.niks0n.movieforevening.data.catalog.CloudflareResponse$Card { <fields>; }
+-keep class com.niks0n.movieforevening.data.room.Packet { <fields>; }
+-keep class com.niks0n.movieforevening.model.Movie { <fields>; }
+-keep class com.niks0n.movieforevening.model.SeriesInfo { <fields>; }
+
+# Enum names are also part of catalog requests, responses and room messages.
+-keep enum com.niks0n.movieforevening.model.ContentType { *; }
+-keep enum com.niks0n.movieforevening.model.ProductionRegion { *; }
+-keep enum com.niks0n.movieforevening.model.SeriesStatus { *; }
+-keep enum com.niks0n.movieforevening.model.Mood { *; }
+-keep enum com.niks0n.movieforevening.data.catalog.CatalogIssue { *; }

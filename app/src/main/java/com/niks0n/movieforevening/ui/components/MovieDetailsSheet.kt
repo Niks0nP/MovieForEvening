@@ -1,6 +1,7 @@
 package com.niks0n.movieforevening.ui.components
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,9 +15,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.paneTitle
@@ -66,12 +68,13 @@ internal fun MovieDetails(movie: Movie, dismiss: () -> Unit) {
         sheetContent = { MovieDetailsContent(movie, close) },
     ) {
         Spacer(
-            Modifier.fillMaxSize().drawBehind {
-                if (sheet.hasExpandedState && size.height > 0) {
+            Modifier.fillMaxSize().graphicsLayer {
+                compositingStrategy = CompositingStrategy.ModulateAlpha
+                alpha = if (sheet.hasExpandedState && size.height > 0) {
                     val revealed = (size.height - sheet.requireOffset()) / size.height
-                    drawRect(Color.Black, alpha = (revealed * .5f).coerceIn(0f, .34f))
-                }
-            }.clickable(
+                    (revealed * .5f).coerceIn(0f, .34f)
+                } else 0f
+            }.background(Color.Black).clickable(
                 interactionSource = null,
                 indication = null,
                 onClickLabel = stringResource(R.string.close_details),

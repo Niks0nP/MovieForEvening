@@ -13,19 +13,32 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import coil3.compose.AsyncImage
+import coil3.imageLoader
+import coil3.memory.MemoryCache
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
 import com.niks0n.movieforevening.model.Movie
 import com.niks0n.movieforevening.ui.theme.Raised
 
 @Composable
-internal fun Artwork(movie: Movie, modifier: Modifier, thumbnail: Boolean = false) {
+internal fun Artwork(movie: Movie, modifier: Modifier, thumbnail: Boolean = false, preview: Boolean = false) {
     val url = movie.poster
     var failed by remember(url) { mutableStateOf(false) }
     Box(modifier.background(Raised)) {
         if (url != null && !failed) {
-            // Coil sizes the request to this slot. Don't draw a second poster behind it.
+            val context = LocalContext.current
+            val request = remember(context, url, thumbnail, preview) {
+                // Reuse a full poster after voting instead of downloading a second copy for the recap.
+                val data = if (thumbnail && context.imageLoader.memoryCache?.get(MemoryCache.Key(url)) == null)
+                    thumbnailUrl(url) else url
+                ImageRequest.Builder(context).data(data).apply {
+                    if (preview) diskCachePolicy(CachePolicy.READ_ONLY)
+                }.build()
+            }
             AsyncImage(
-                model = url,
+                model = request,
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
@@ -42,3 +55,9 @@ internal fun Artwork(movie: Movie, modifier: Modifier, thumbnail: Boolean = fals
         }
     }
 }
+
+private const val FullPoster = "https://image.tmdb.org/t/p/w500/"
+
+internal fun thumbnailUrl(url: String): String =
+    if (url.startsWith(FullPoster)) "https://image.tmdb.org/t/p/w185/" + url.removePrefix(FullPoster)
+    else url

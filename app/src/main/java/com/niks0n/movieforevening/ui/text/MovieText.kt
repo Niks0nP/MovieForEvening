@@ -23,7 +23,8 @@ internal class MovieText(resources: Resources) {
     private val english = locale.language == Locale.ENGLISH.language
 
     // Stable genre keys are shared by the offline catalog, the API response and saved cards.
-    private val genres = mapOf(
+    private val genres by lazy { genreNames(resources) }
+    private fun genreNames(resources: Resources) = mapOf(
         resources.getString(R.string.api_genre_comedy).lowercase() to resources.getString(R.string.genre_comedy),
         resources.getString(R.string.api_genre_scifi).lowercase() to resources.getString(R.string.genre_scifi),
         resources.getString(R.string.api_genre_drama).lowercase() to resources.getString(R.string.genre_drama),
