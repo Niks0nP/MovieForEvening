@@ -34,7 +34,7 @@ import com.niks0n.movieforevening.ui.components.Hint
 import com.niks0n.movieforevening.ui.components.Settle
 import com.niks0n.movieforevening.ui.components.Symbol
 import com.niks0n.movieforevening.ui.components.Title
-import com.niks0n.movieforevening.ui.theme.Lilac
+import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.headline
 
 @Composable
@@ -46,7 +46,7 @@ internal fun JoinRoomScreen(
     onConnect: () -> Unit,
 ) {
     var manual by remember { mutableStateOf(address.isNotEmpty()) }
-    Symbol(AppIcons.Dialpad, Lilac)
+    Symbol(AppIcons.Dialpad, appColors.secondary)
     Title(stringResource(R.string.enter_code))
     Hint(stringResource(R.string.room_code_hint))
     Spacer(Modifier.height(26.dp))

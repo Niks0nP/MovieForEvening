@@ -22,11 +22,10 @@ import androidx.compose.ui.unit.dp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.Selection
 import com.niks0n.movieforevening.ui.components.AppIcons
-import com.niks0n.movieforevening.ui.theme.Lilac
-import com.niks0n.movieforevening.ui.theme.Lime
-import com.niks0n.movieforevening.ui.theme.Muted
+import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
 import com.niks0n.movieforevening.ui.theme.control
+import com.niks0n.movieforevening.ui.theme.limeTint
 
 @Composable
 internal fun FiltersScreen(
@@ -64,10 +63,10 @@ internal fun FiltersScreen(
 @Composable
 private fun FilterIntro(solo: Boolean, compact: Boolean) {
     Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(if (solo) AppIcons.BookmarkBorder else AppIcons.Wifi, null, Modifier.size(22.dp), tint = Lilac)
+        Icon(if (solo) AppIcons.BookmarkBorder else AppIcons.Wifi, null, Modifier.size(22.dp), tint = appColors.secondary)
         Spacer(Modifier.width(10.dp))
         Text(stringResource(if (solo) R.string.likes_saved else R.string.same_wifi),
-            color = Muted, style = caption)
+            color = appColors.onSurfaceVariant, style = caption)
     }
     Spacer(Modifier.height(if (compact) 10.dp else 16.dp))
 }
@@ -75,13 +74,13 @@ private fun FilterIntro(solo: Boolean, compact: Boolean) {
 @Composable
 private fun MoodButton(onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Lime.copy(.1f))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(appColors.limeTint)
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(AppIcons.Sparkles, null, tint = Lime)
+        Icon(AppIcons.Sparkles, null, tint = appColors.primary)
         Text(stringResource(R.string.pick_by_mood), Modifier.weight(1f).padding(horizontal = 12.dp),
-            style = control, color = Lime)
-        Icon(AppIcons.ChevronRight, null, tint = Lime, modifier = Modifier.size(20.dp))
+            style = control, color = appColors.primary)
+        Icon(AppIcons.ChevronRight, null, tint = appColors.primary, modifier = Modifier.size(20.dp))
     }
 }

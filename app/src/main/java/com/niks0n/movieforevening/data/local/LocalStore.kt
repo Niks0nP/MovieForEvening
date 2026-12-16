@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.core.content.edit
 import com.google.gson.Gson
 import com.niks0n.movieforevening.model.Movie
+import com.niks0n.movieforevening.model.ThemeMode
 import java.security.KeyStore
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CoroutineScope
@@ -54,6 +55,13 @@ internal class LocalStore(context: Context) {
             }
         }
     }
+
+    var themeMode: ThemeMode
+        get() {
+            val saved = preferences.getString("themeMode", null)
+            return ThemeMode.entries.firstOrNull { it.key == saved } ?: ThemeMode.SYSTEM
+        }
+        set(value) { preferences.edit { putString("themeMode", value.key) } }
 
     var online: Boolean
         get() = preferences.getBoolean("onlineCatalog", true)

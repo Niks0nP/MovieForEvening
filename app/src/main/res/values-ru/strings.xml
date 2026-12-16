@@ -21,7 +21,11 @@
 
     <!-- Catalog -->
     <string name="catalog">Каталог</string>
-    <string name="catalog_settings">Настройки каталога</string>
+    <string name="catalog_settings">Настройки</string>
+    <string name="appearance">Оформление</string>
+    <string name="theme_system">Системная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
     <string name="demo">Демо</string>
     <string name="catalog_provider">Онлайн</string>
     <string name="server_test">Онлайн · тест</string>

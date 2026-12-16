@@ -32,13 +32,10 @@ import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.Mood
 import com.niks0n.movieforevening.model.MoodChoice
 import com.niks0n.movieforevening.ui.components.AppIcons
-import com.niks0n.movieforevening.ui.theme.Ink
-import com.niks0n.movieforevening.ui.theme.Lime
-import com.niks0n.movieforevening.ui.theme.Muted
-import com.niks0n.movieforevening.ui.theme.Paper
-import com.niks0n.movieforevening.ui.theme.Tile
+import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
 import com.niks0n.movieforevening.ui.theme.control
+import com.niks0n.movieforevening.ui.theme.limeTint
 
 @Composable
 internal fun MoodScreen(
@@ -68,7 +65,7 @@ internal fun MoodScreen(
             else -> 6.dp
         }
         Text(stringResource(R.string.mood_hint), Modifier.padding(bottom = if (spacious) 16.dp else 6.dp),
-            color = Muted, style = caption)
+            color = appColors.onSurfaceVariant, style = caption)
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(if (spacious) 8.dp else 4.dp)) {
             Mood.entries.forEach { mood ->
                 MoodRow(mood, choice?.mood == mood, rowPadding) { onChoose(mood) }
@@ -81,8 +78,8 @@ internal fun MoodScreen(
 private fun MoodRow(mood: Mood, selected: Boolean, verticalPadding: Dp, onClick: () -> Unit) {
     val labels = mood.labels
     val shape = RoundedCornerShape(20.dp)
-    val fill by animateColorAsState(if (selected) Lime.copy(.12f) else Tile, tween(180), label = "Mood fill")
-    val accent by animateColorAsState(if (selected) Lime else Color.Transparent, tween(180), label = "Mood border")
+    val fill by animateColorAsState(if (selected) appColors.limeTint else appColors.surfaceContainer, tween(180), label = "Mood fill")
+    val accent by animateColorAsState(if (selected) appColors.primary else Color.Transparent, tween(180), label = "Mood border")
     Row(
         Modifier.fillMaxWidth().clip(shape).background(fill).border(1.5.dp, accent, shape)
             .selectable(selected, role = Role.RadioButton, onClick = onClick)
@@ -91,15 +88,15 @@ private fun MoodRow(mood: Mood, selected: Boolean, verticalPadding: Dp, onClick:
     ) {
         Text(stringResource(labels.icon), fontSize = 25.sp, lineHeight = 32.sp)
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Text(stringResource(labels.title), color = if (selected) Lime else Paper, style = control)
-            Text(stringResource(labels.hint), color = Muted, style = caption)
+            Text(stringResource(labels.title), color = if (selected) appColors.primary else appColors.onSurface, style = control)
+            Text(stringResource(labels.hint), color = appColors.onSurfaceVariant, style = caption)
         }
         Box(
             Modifier.size(22.dp).background(accent, CircleShape)
-                .border(1.5.dp, if (selected) Lime else Muted.copy(.5f), CircleShape),
+                .border(1.5.dp, if (selected) appColors.primary else appColors.onSurfaceVariant.copy(.5f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            if (selected) Icon(AppIcons.Check, null, Modifier.size(16.dp), tint = Ink)
+            if (selected) Icon(AppIcons.Check, null, Modifier.size(16.dp), tint = appColors.onPrimary)
         }
     }
 }

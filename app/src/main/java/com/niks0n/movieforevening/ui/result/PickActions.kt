@@ -13,14 +13,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.ui.components.Action
-import com.niks0n.movieforevening.ui.theme.Lilac
-import com.niks0n.movieforevening.ui.theme.Paper
+import com.niks0n.movieforevening.ui.theme.appColors
 
 @Composable
 internal fun PickActions(lastCard: Boolean, onContinue: () -> Unit, details: () -> Unit, finish: () -> Unit) {
     Action(stringResource(if (lastCard) R.string.view_results else R.string.continue_picking), click = onContinue)
     FlowRow(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-        TextButton(details) { Text(stringResource(R.string.details), color = Lilac, fontSize = 16.sp) }
-        TextButton(finish) { Text(stringResource(R.string.finish_picking), color = Paper, fontSize = 16.sp) }
+        TextButton(details) { Text(stringResource(R.string.details), color = appColors.secondary, fontSize = 16.sp) }
+        TextButton(finish) { Text(stringResource(R.string.finish_picking), color = appColors.onSurface, fontSize = 16.sp) }
     }
 }

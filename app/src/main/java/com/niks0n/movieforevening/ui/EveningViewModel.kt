@@ -24,6 +24,7 @@ import com.niks0n.movieforevening.model.MovieBatch
 import com.niks0n.movieforevening.model.ContentType
 import com.niks0n.movieforevening.model.MovieFilters
 import com.niks0n.movieforevening.model.Selection
+import com.niks0n.movieforevening.model.ThemeMode
 import com.niks0n.movieforevening.ui.navigation.Page
 import com.niks0n.movieforevening.ui.navigation.resultPage
 import com.niks0n.movieforevening.ui.recap.NextBatch
@@ -47,6 +48,8 @@ internal class EveningViewModel(
     private var closing = false
     private var returnHome = false
     var page by mutableStateOf(Page.HOME)
+        private set
+    var themeMode by mutableStateOf(catalog.themeMode)
         private set
     var online by mutableStateOf(catalog.online)
         private set
@@ -94,6 +97,11 @@ internal class EveningViewModel(
     fun settings() {
         beforeSettings = page
         page = Page.CATALOG
+    }
+
+    fun selectTheme(mode: ThemeMode) {
+        catalog.themeMode = mode
+        themeMode = mode
     }
 
     fun selectCatalog(useOnline: Boolean) {

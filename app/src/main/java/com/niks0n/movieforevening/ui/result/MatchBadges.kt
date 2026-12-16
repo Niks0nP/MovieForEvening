@@ -34,6 +34,8 @@ import com.niks0n.movieforevening.ui.theme.GlyanemFont
 import com.niks0n.movieforevening.ui.theme.Ink
 import com.niks0n.movieforevening.ui.theme.Lilac
 import com.niks0n.movieforevening.ui.theme.Lime
+import com.niks0n.movieforevening.ui.theme.appColors
+import com.niks0n.movieforevening.ui.theme.isLight
 
 @Composable
 internal fun MatchTitle(time: State<Float>, compact: Boolean) {
@@ -41,6 +43,9 @@ internal fun MatchTitle(time: State<Float>, compact: Boolean) {
         val density = LocalDensity.current
         val em = minOf(maxWidth * .223f, if (compact) 62.dp else 88.dp)
         val type = with(density) { em.toSp() }
+        val light = appColors.isLight
+        val gradient = if (light) listOf(Color(0xFF8757D4), appColors.secondary, Color(0xFF422473))
+            else listOf(Color(0xFFF9FFDA), Lime, Color(0xFFADEA50))
         Text(
             stringResource(R.string.match_title),
             modifier = Modifier.semantics { heading() }.graphicsLayer {
@@ -55,8 +60,8 @@ internal fun MatchTitle(time: State<Float>, compact: Boolean) {
             style = TextStyle(
                 fontFamily = GlyanemFont, fontWeight = FontWeight(1000), fontStyle = FontStyle.Italic,
                 fontSize = type, lineHeight = type * 1.08f, letterSpacing = type * -.055f,
-                brush = Brush.verticalGradient(listOf(Color(0xFFF9FFDA), Lime, Color(0xFFADEA50))),
-                shadow = Shadow(Color(0xFF8559D9), Offset(0f, with(density) { 3.dp.toPx() }), 1f)
+                brush = Brush.verticalGradient(gradient),
+                shadow = Shadow(if (light) Lilac else Color(0xFF8559D9), Offset(0f, with(density) { 3.dp.toPx() }), 1f)
             )
         )
     }

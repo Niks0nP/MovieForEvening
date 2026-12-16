@@ -33,7 +33,7 @@ import com.niks0n.movieforevening.ui.navigation.PageTransitions
 import com.niks0n.movieforevening.ui.result.MatchScreen
 import com.niks0n.movieforevening.ui.result.rememberMatchSound
 import com.niks0n.movieforevening.ui.text.UserMessage
-import com.niks0n.movieforevening.ui.theme.Ink
+import com.niks0n.movieforevening.ui.theme.appColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -74,7 +74,7 @@ internal fun EveningApp(vm: EveningViewModel) {
         )
     }
     LaunchedEffect(confirmExit) { if (!confirmExit) leave = false }
-    Surface(color = Ink, modifier = Modifier.fillMaxSize()) {
+    Surface(color = appColors.background, modifier = Modifier.fillMaxSize()) {
         val preview = if (confirmExit || vm.page in listOf(Page.LOADING, Page.WAITING)) null else vm.backTarget()
         PageTransitions(vm.page, preview, back) { page ->
             if (page == Page.MATCH) {

@@ -28,20 +28,15 @@ import androidx.compose.ui.unit.dp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.ui.components.AppIcons
 import com.niks0n.movieforevening.ui.components.pressScale
-import com.niks0n.movieforevening.ui.theme.Coral
-import com.niks0n.movieforevening.ui.theme.Ink
-import com.niks0n.movieforevening.ui.theme.Lilac
-import com.niks0n.movieforevening.ui.theme.Lime
-import com.niks0n.movieforevening.ui.theme.Muted
-import com.niks0n.movieforevening.ui.theme.Tile
+import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
 
 @Composable
 internal fun VoteActions(onVote: (Boolean) -> Unit, onDetails: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 12.dp)) {
-        VoteButton(stringResource(R.string.skip), AppIcons.Cross, Coral, Ink) { onVote(false) }
-        VoteButton(stringResource(R.string.details), AppIcons.Info, Tile, Lilac, small = true) { onDetails() }
-        VoteButton(stringResource(R.string.like), AppIcons.Heart, Lime, Ink) { onVote(true) }
+        VoteButton(stringResource(R.string.skip), AppIcons.Cross, appColors.errorContainer, appColors.onErrorContainer) { onVote(false) }
+        VoteButton(stringResource(R.string.details), AppIcons.Info, appColors.surfaceContainer, appColors.secondary, small = true) { onDetails() }
+        VoteButton(stringResource(R.string.like), AppIcons.Heart, appColors.primaryContainer, appColors.onPrimaryContainer) { onVote(true) }
     }
 }
 
@@ -59,6 +54,6 @@ private fun RowScope.VoteButton(
             }
         }
         Text(label, Modifier.clearAndSetSemantics { }.padding(top = 6.dp),
-            style = caption.copy(fontWeight = FontWeight.Bold), color = Muted, textAlign = TextAlign.Center)
+            style = caption.copy(fontWeight = FontWeight.Bold), color = appColors.onSurfaceVariant, textAlign = TextAlign.Center)
     }
 }

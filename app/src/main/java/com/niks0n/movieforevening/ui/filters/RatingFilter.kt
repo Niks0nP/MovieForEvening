@@ -21,22 +21,18 @@ import androidx.compose.ui.unit.dp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.MovieFilters
 import com.niks0n.movieforevening.ui.text.LocalMovieText
-import com.niks0n.movieforevening.ui.theme.Ink
-import com.niks0n.movieforevening.ui.theme.Lilac
-import com.niks0n.movieforevening.ui.theme.Muted
-import com.niks0n.movieforevening.ui.theme.Raised
-import com.niks0n.movieforevening.ui.theme.Tile
+import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.control
 import kotlin.math.roundToInt
 
 @Composable
 internal fun RatingOptions(draft: MovieFilters, online: Boolean, onChange: (MovieFilters) -> Unit) {
     SectionTitle(stringResource(R.string.minimum_rating))
-    Column(Modifier.fillMaxWidth().background(Tile, RoundedCornerShape(24.dp))
+    Column(Modifier.fillMaxWidth().background(appColors.surfaceContainer, RoundedCornerShape(24.dp))
         .padding(horizontal = 16.dp, vertical = 10.dp)) {
         if (!online) {
             RatingControl(stringResource(R.string.kinopoisk), draft.minKp) { onChange(draft.copy(minKp = it)) }
-            HorizontalDivider(color = Raised)
+            HorizontalDivider(color = appColors.outlineVariant)
         }
         RatingControl(stringResource(R.string.imdb), draft.minImdb) { onChange(draft.copy(minImdb = it)) }
     }
@@ -49,7 +45,7 @@ private fun RatingControl(name: String, rating: Double?, onRating: (Double?) -> 
         ?: stringResource(R.string.rating_any)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(name, Modifier.weight(1f), style = control)
-        Text(value, style = control, color = Lilac)
+        Text(value, style = control, color = appColors.secondary)
     }
     Slider(
         value = rating?.toFloat() ?: 0f, valueRange = 0f..10f, steps = 19,
@@ -58,7 +54,7 @@ private fun RatingControl(name: String, rating: Double?, onRating: (Double?) -> 
             contentDescription = label
             stateDescription = value
         },
-        colors = SliderDefaults.colors(thumbColor = Lilac, activeTrackColor = Lilac,
-            inactiveTrackColor = Raised, activeTickColor = Ink.copy(.35f), inactiveTickColor = Muted.copy(.4f))
+        colors = SliderDefaults.colors(thumbColor = appColors.secondary, activeTrackColor = appColors.secondary,
+            inactiveTrackColor = appColors.outlineVariant, activeTickColor = appColors.onSecondary.copy(.35f), inactiveTickColor = appColors.onSurfaceVariant.copy(.4f))
     )
 }

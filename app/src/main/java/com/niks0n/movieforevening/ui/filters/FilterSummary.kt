@@ -22,10 +22,10 @@ import com.niks0n.movieforevening.ui.components.AppIcons
 import com.niks0n.movieforevening.ui.text.LocalMovieText
 import com.niks0n.movieforevening.ui.text.displayName
 import com.niks0n.movieforevening.ui.text.label
-import com.niks0n.movieforevening.ui.theme.Lilac
-import com.niks0n.movieforevening.ui.theme.Paper
+import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
 import com.niks0n.movieforevening.ui.theme.control
+import com.niks0n.movieforevening.ui.theme.lilacTint
 
 @Composable
 internal fun Long.grossThreshold() = if (this == 1_000_000_000L) stringResource(R.string.gross_billion)
@@ -53,14 +53,14 @@ private fun MovieFilters.summary(): String {
 
 @Composable
 internal fun MoreFiltersRow(filters: MovieFilters, edit: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Lilac.copy(.12f))
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(appColors.lilacTint)
         .clickable(onClick = edit).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Icon(AppIcons.Tune, null, tint = Lilac)
+        Icon(AppIcons.Tune, null, tint = appColors.secondary)
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Text(stringResource(R.string.more_filters), style = control, color = Lilac)
-            Text(filters.summary(), style = caption, color = Paper)
+            Text(stringResource(R.string.more_filters), style = control, color = appColors.secondary)
+            Text(filters.summary(), style = caption, color = appColors.onSurface)
         }
-        Icon(AppIcons.ChevronRight, null, tint = Lilac, modifier = Modifier.size(20.dp))
+        Icon(AppIcons.ChevronRight, null, tint = appColors.secondary, modifier = Modifier.size(20.dp))
     }
 }

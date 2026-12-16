@@ -129,7 +129,7 @@ private fun SecondaryPage(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         val title = when (page) {
-            Page.CATALOG -> R.string.catalog
+            Page.CATALOG -> R.string.catalog_settings
             Page.JOIN -> R.string.join_room
             Page.WAITING -> R.string.your_room
             else -> R.string.app_name
@@ -137,7 +137,7 @@ private fun SecondaryPage(
         TopBar(stringResource(title), back)
         Spacer(Modifier.height(18.dp))
         when (page) {
-            Page.CATALOG -> CatalogScreen(vm.online, vm::selectCatalog)
+            Page.CATALOG -> CatalogScreen(vm.online, vm::selectCatalog, vm.themeMode, vm::selectTheme)
             Page.JOIN -> JoinRoomScreen(vm.code, vm.address, vm::updateCode, vm::updateAddress, start)
             Page.WAITING -> remember { vm.invite }?.let { WaitingScreen(it) }
             Page.ERROR -> ErrorContent(vm.error, vm::back)

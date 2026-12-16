@@ -20,13 +20,14 @@ import coil3.memory.MemoryCache
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import com.niks0n.movieforevening.model.Movie
-import com.niks0n.movieforevening.ui.theme.Raised
+import com.niks0n.movieforevening.ui.theme.Ink
+import com.niks0n.movieforevening.ui.theme.appColors
 
 @Composable
 internal fun Artwork(movie: Movie, modifier: Modifier, thumbnail: Boolean = false, preview: Boolean = false) {
     val url = movie.poster
     var failed by remember(url) { mutableStateOf(false) }
-    Box(modifier.background(Raised)) {
+    Box(modifier.background(if (preview) Ink else appColors.outlineVariant)) {
         if (url != null && !failed) {
             val context = LocalContext.current
             val request = remember(context, url, thumbnail, preview) {

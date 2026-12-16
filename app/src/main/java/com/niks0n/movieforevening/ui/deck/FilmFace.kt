@@ -62,14 +62,14 @@ internal fun FilmFace(movie: Movie, demo: Boolean, modifier: Modifier) {
                 movie.kind == ContentType.MOVIE -> source
                 else -> stringResource(R.string.card_source, source, stringResource(movie.kind.label))
             }
-            Text(label, style = caption.copy(fontWeight = FontWeight.Bold))
+            Text(label, color = Paper, style = caption.copy(fontWeight = FontWeight.Bold))
         }
         movie.ageRating?.let { age ->
             Text(
                 stringResource(R.string.age_value, age),
                 Modifier.align(Alignment.TopEnd).padding(16.dp).background(Ink.copy(.74f), CircleShape)
                     .padding(horizontal = 12.dp, vertical = 7.dp),
-                style = caption.copy(fontWeight = FontWeight.ExtraBold),
+                color = Paper, style = caption.copy(fontWeight = FontWeight.ExtraBold),
             )
         }
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Brush.verticalGradient(
@@ -79,7 +79,7 @@ internal fun FilmFace(movie: Movie, demo: Boolean, modifier: Modifier) {
                 style = control.copy(fontSize = 15.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(6.dp))
             Text(LocalMovieText.current.title(movie), style = headline.copy(fontSize = 32.sp, lineHeight = 34.sp),
-                maxLines = 3, overflow = TextOverflow.Ellipsis)
+                color = Paper, maxLines = 3, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(10.dp))
             Text(movie.facts(withRating = false), style = caption.copy(fontSize = 15.sp), color = Paper.copy(.9f))
             movie.series?.let { info ->

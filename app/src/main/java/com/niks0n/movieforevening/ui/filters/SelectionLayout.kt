@@ -33,9 +33,7 @@ import com.niks0n.movieforevening.ui.components.Action
 import com.niks0n.movieforevening.ui.components.AppIcons
 import com.niks0n.movieforevening.ui.components.TopBar
 import com.niks0n.movieforevening.ui.text.LocalMovieText
-import com.niks0n.movieforevening.ui.theme.Coral
-import com.niks0n.movieforevening.ui.theme.Lilac
-import com.niks0n.movieforevening.ui.theme.Muted
+import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
 
 internal val CompactSelectionHeight = 660.dp
@@ -87,9 +85,9 @@ private fun CatalogStatus(online: Boolean, count: Int?, onSettings: () -> Unit) 
         .padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         Icon(if (online) AppIcons.CloudDone else AppIcons.MovieFilter, null,
-            Modifier.size(18.dp), tint = if (empty) Coral else Lilac)
-        Text(note, style = caption, color = if (empty) Coral else Muted, textAlign = TextAlign.Center,
+            Modifier.size(18.dp), tint = if (empty) appColors.error else appColors.secondary)
+        Text(note, style = caption, color = if (empty) appColors.error else appColors.onSurfaceVariant, textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 7.dp).weight(1f, fill = false))
-        Icon(AppIcons.ChevronRight, null, tint = Muted, modifier = Modifier.size(16.dp))
+        Icon(AppIcons.ChevronRight, null, tint = appColors.onSurfaceVariant, modifier = Modifier.size(16.dp))
     }
 }

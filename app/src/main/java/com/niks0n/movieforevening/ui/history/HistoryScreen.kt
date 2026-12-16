@@ -28,7 +28,7 @@ import com.niks0n.movieforevening.ui.components.RoundIcon
 import com.niks0n.movieforevening.ui.components.Title
 import com.niks0n.movieforevening.ui.components.TopBar
 import com.niks0n.movieforevening.ui.components.behindDetails
-import com.niks0n.movieforevening.ui.theme.Lime
+import com.niks0n.movieforevening.ui.theme.appColors
 
 @Composable
 internal fun HistoryScreen(
@@ -51,7 +51,7 @@ internal fun HistoryScreen(
                 contentPadding = PaddingValues(vertical = 12.dp)) {
                 items(history, key = Movie::id) { movie ->
                     FilmRow(movie, Modifier.animateItem(), { selected = movie }) {
-                        RoundIcon(AppIcons.Bookmark, stringResource(R.string.unsave), Lime) { onForget(movie) }
+                        RoundIcon(AppIcons.Bookmark, stringResource(R.string.unsave), appColors.primary) { onForget(movie) }
                     }
                 }
             }

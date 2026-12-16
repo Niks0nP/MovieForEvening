@@ -25,11 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.niks0n.movieforevening.ui.theme.Ink
-import com.niks0n.movieforevening.ui.theme.Lilac
-import com.niks0n.movieforevening.ui.theme.Muted
-import com.niks0n.movieforevening.ui.theme.Paper
-import com.niks0n.movieforevening.ui.theme.Tile
+import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
 import com.niks0n.movieforevening.ui.theme.control
 import com.niks0n.movieforevening.ui.theme.subheading
@@ -39,14 +35,15 @@ internal fun Choice(
     label: String, selected: Boolean, modifier: Modifier = Modifier,
     horizontalPadding: Dp = 15.dp, click: () -> Unit,
 ) {
+    val colors = appColors
     // Both colors read the same progress during drawing, without recomposing the chip each frame.
     val progress by animateFloatAsState(if (selected) 1f else 0f, tween(180), label = "Filter selection")
     Box(modifier.heightIn(min = 46.dp).clip(CircleShape).selectable(selected, onClick = click)
         .padding(vertical = 3.dp).drawBehind {
-            drawRoundRect(lerp(Tile, Lilac, progress), cornerRadius = CornerRadius(size.minDimension / 2))
+            drawRoundRect(lerp(colors.surfaceContainer, colors.secondaryContainer, progress), cornerRadius = CornerRadius(size.minDimension / 2))
         }.padding(horizontal = horizontalPadding, vertical = 10.dp),
         contentAlignment = Alignment.Center) {
-        BasicText(label, color = { lerp(Paper, Ink, progress) },
+        BasicText(label, color = { lerp(colors.onSurface, colors.onSecondaryContainer, progress) },
             style = control.copy(fontSize = 15.sp, lineHeight = 20.sp, textAlign = TextAlign.Center))
     }
 }
@@ -54,6 +51,6 @@ internal fun Choice(
 @Composable
 internal fun SectionTitle(title: String, hint: String? = null) {
     Text(title, Modifier.semantics { heading() }, style = subheading)
-    if (hint != null) Text(hint, Modifier.padding(top = 3.dp), style = caption, color = Muted)
+    if (hint != null) Text(hint, Modifier.padding(top = 3.dp), style = caption, color = appColors.onSurfaceVariant)
     Spacer(Modifier.height(7.dp))
 }

@@ -57,12 +57,11 @@ import com.niks0n.movieforevening.ui.components.Settle
 import com.niks0n.movieforevening.ui.components.behindDetails
 import com.niks0n.movieforevening.ui.text.LocalMovieText
 import com.niks0n.movieforevening.ui.text.facts
-import com.niks0n.movieforevening.ui.theme.Lilac
-import com.niks0n.movieforevening.ui.theme.Muted
+import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.headline
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
 
 private const val RevealMillis = 1850f
 private const val MatchChimeMillis = 135L
@@ -99,7 +98,7 @@ internal fun MatchScreen(
     }
 
     var detail by remember { mutableStateOf(false) }
-    Box(Modifier.fillMaxSize().matchBackdrop().behindDetails(detail), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().matchBackdrop(appColors).behindDetails(detail), contentAlignment = Alignment.Center) {
         BoxWithConstraints(Modifier.safeDrawingPadding().widthIn(max = 530.dp).fillMaxSize()) {
             val compact = maxHeight < 700.dp
             // Leave room for both action rows, even on a short phone.
@@ -142,10 +141,10 @@ internal fun MatchScreen(
                         style = headline.copy(fontSize = if (compact) 25.sp else 29.sp, lineHeight = 32.sp),
                         textAlign = TextAlign.Center)
                     Spacer(Modifier.height(6.dp))
-                    Text(movie.facts(), fontSize = 15.sp, color = Muted, textAlign = TextAlign.Center)
+                    Text(movie.facts(), fontSize = 15.sp, color = appColors.onSurfaceVariant, textAlign = TextAlign.Center)
                     Row(Modifier.padding(top = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(AppIcons.Bookmark, null, Modifier.size(16.dp), tint = Lilac)
-                        Text(stringResource(R.string.saved_status), Modifier.padding(start = 5.dp), color = Lilac, fontSize = 14.sp)
+                        Icon(AppIcons.Bookmark, null, Modifier.size(16.dp), tint = appColors.secondary)
+                        Text(stringResource(R.string.saved_status), Modifier.padding(start = 5.dp), color = appColors.secondary, fontSize = 14.sp)
                     }
                 }
                 Spacer(Modifier.weight(1.25f))

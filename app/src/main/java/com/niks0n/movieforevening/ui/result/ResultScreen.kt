@@ -44,11 +44,8 @@ import com.niks0n.movieforevening.ui.components.TopBar
 import com.niks0n.movieforevening.ui.components.behindDetails
 import com.niks0n.movieforevening.ui.text.LocalMovieText
 import com.niks0n.movieforevening.ui.text.facts
-import com.niks0n.movieforevening.ui.theme.Ink
-import com.niks0n.movieforevening.ui.theme.Lilac
-import com.niks0n.movieforevening.ui.theme.Lime
-import com.niks0n.movieforevening.ui.theme.Muted
 import com.niks0n.movieforevening.ui.theme.Paper
+import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
 import com.niks0n.movieforevening.ui.theme.subheading
 
@@ -72,17 +69,17 @@ internal fun ResultScreen(
             val shape = RoundedCornerShape(22.dp)
             Box(Modifier.padding(top = 20.dp, bottom = 31.dp).width(poster).aspectRatio(.68f),
                 contentAlignment = Alignment.BottomCenter) {
-                Box(Modifier.matchParentSize().rotate(-6f).background(Lilac, shape))
+                Box(Modifier.matchParentSize().rotate(-6f).background(appColors.secondaryContainer, shape))
                 Artwork(film, Modifier.fillMaxSize().clip(shape).border(2.dp, Paper, shape)
                     .clickable(onClickLabel = stringResource(R.string.details)) { detail = true })
                 Icon(AppIcons.Heart, null, Modifier.offset(y = 18.dp).size(44.dp)
-                    .background(Lime, CircleShape).padding(10.dp), tint = Ink)
+                    .background(appColors.primaryContainer, CircleShape).padding(10.dp), tint = appColors.onPrimaryContainer)
             }
             Text(LocalMovieText.current.title(film), style = if (compact) subheading else MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center)
-            Text(film.facts(), style = MaterialTheme.typography.bodyMedium, color = Muted,
+            Text(film.facts(), style = MaterialTheme.typography.bodyMedium, color = appColors.onSurfaceVariant,
                 modifier = Modifier.padding(vertical = 6.dp))
-            Text(stringResource(R.string.saved_status), color = Lilac, style = caption)
+            Text(stringResource(R.string.saved_status), color = appColors.secondary, style = caption)
             Spacer(Modifier.weight(1.3f))
             Spacer(Modifier.height(18.dp))
             PickActions(lastCard, onContinue, { detail = true }, onFinish)

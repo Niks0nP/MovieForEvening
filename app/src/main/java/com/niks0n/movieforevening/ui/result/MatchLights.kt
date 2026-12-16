@@ -2,6 +2,7 @@ package com.niks0n.movieforevening.ui.result
 
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
@@ -18,9 +19,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.dp
 import com.niks0n.movieforevening.ui.components.Settle
-import com.niks0n.movieforevening.ui.theme.Ink
 import com.niks0n.movieforevening.ui.theme.Lilac
 import com.niks0n.movieforevening.ui.theme.Lime
+import com.niks0n.movieforevening.ui.theme.appColors
+import com.niks0n.movieforevening.ui.theme.isLight
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -29,13 +31,15 @@ private val Mint = Color(0xFFA8FFD6)
 private val Violet = Color(0xFFA378FF)
 private val WhiteLight = Color(0xFFFFFFF6)
 
-internal fun Modifier.matchBackdrop() = drawWithCache {
+internal fun Modifier.matchBackdrop(colors: ColorScheme) = drawWithCache {
+    val light = colors.isLight
     val purple = Brush.radialGradient(
-        listOf(Color(0xFF362251), Color(0xFF1E182F), Ink),
+        if (light) listOf(Color(0xFFE4D5FF), Color(0xFFF6EFFF), colors.background)
+        else listOf(Color(0xFF362251), Color(0xFF1E182F), colors.background),
         center = Offset(size.width * .28f, size.height * .34f), radius = size.height * .58f
     )
     val green = Brush.radialGradient(
-        listOf(Lime.copy(.15f), Color.Transparent),
+        listOf(Lime.copy(if (light) .27f else .15f), Color.Transparent),
         center = Offset(size.width * .92f, size.height * .48f), radius = size.minDimension * .65f
     )
     onDrawBehind {
@@ -47,6 +51,7 @@ internal fun Modifier.matchBackdrop() = drawWithCache {
 // Cached separately from the moving light so the halo never needs a per-frame blur.
 @Composable
 internal fun BoxScope.PosterGlow(time: State<Float>) {
+    val colors = appColors
     Spacer(Modifier.matchParentSize().drawWithCache {
         val rim = Brush.linearGradient(
             0f to Lilac, .28f to Violet, .53f to Mint, .74f to Lime, 1f to WhiteLight,
@@ -73,7 +78,7 @@ internal fun BoxScope.PosterGlow(time: State<Float>) {
             val burst = Settle.transform(t.phase(95, 1350))
             val energy = sin(t.phase(100, 1460) * PI).toFloat().coerceAtLeast(0f)
             dust.forEachIndexed { i, ray ->
-                val color = when (i % 3) { 0 -> Lilac; 1 -> Lime; else -> WhiteLight }
+                val color = when (i % 3) { 0 -> colors.secondary; 1 -> colors.primary; else -> WhiteLight }
                 val pos = center + ray * (.58f + .42f * burst)
                 val intensity = (.35f + .65f * energy) * t.phase(95, 390)
                 if (i % 5 == 0) {
@@ -88,6 +93,7 @@ internal fun BoxScope.PosterGlow(time: State<Float>) {
 
 @Composable
 internal fun BoxScope.FrameLights(time: State<Float>) {
+    val colors = appColors
     Spacer(Modifier.matchParentSize().drawWithCache {
         val r = 23.dp.toPx()
         val frame = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, r, r)) }
@@ -122,7 +128,7 @@ internal fun BoxScope.FrameLights(time: State<Float>) {
                 glint(spark, point, (12 + pulse * 8).dp.toPx(), WhiteLight, alpha)
             }
             twinkles.forEachIndexed { i, (pos, radius) ->
-                glint(spark, pos, radius * (1f + .42f * pulse), if (i == 0) Lilac else Lime, alpha)
+                glint(spark, pos, radius * (1f + .42f * pulse), if (i == 0) colors.secondary else colors.primary, alpha)
             }
         }
     })

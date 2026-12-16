@@ -19,8 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.MovieFilters
 import com.niks0n.movieforevening.model.YearError
-import com.niks0n.movieforevening.ui.theme.Coral
-import com.niks0n.movieforevening.ui.theme.Muted
+import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
 import com.niks0n.movieforevening.ui.theme.control
 
@@ -41,7 +40,7 @@ internal fun YearOptions(draft: MovieFilters, currentYear: Int, error: YearError
         YearError.REVERSED -> stringResource(R.string.year_reversed)
     }
     Text(yearHint,
-        Modifier.padding(top = 7.dp), style = caption, color = if (error == null) Muted else Coral)
+        Modifier.padding(top = 7.dp), style = caption, color = if (error == null) appColors.onSurfaceVariant else appColors.error)
 }
 
 @Composable

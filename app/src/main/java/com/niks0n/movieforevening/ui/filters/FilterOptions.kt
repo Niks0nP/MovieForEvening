@@ -18,7 +18,7 @@ import com.niks0n.movieforevening.model.Selection
 import com.niks0n.movieforevening.ui.components.SectionLabel
 import com.niks0n.movieforevening.ui.text.LocalMovieText
 import com.niks0n.movieforevening.ui.text.durationText
-import com.niks0n.movieforevening.ui.theme.Muted
+import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
 
 @Composable
@@ -31,7 +31,7 @@ internal fun GenreOptions(selection: Selection, compact: Boolean, onChange: (Sel
     SectionLabel(stringResource(R.string.genre_question), compact)
     Text(
         stringResource(if (selection.genres.size > 1) R.string.genre_match_any else R.string.genre_hint),
-        Modifier.fillMaxWidth().padding(bottom = if (compact) 4.dp else 10.dp), style = caption, color = Muted
+        Modifier.fillMaxWidth().padding(bottom = if (compact) 4.dp else 10.dp), style = caption, color = appColors.onSurfaceVariant
     )
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         Choice(stringResource(R.string.genre_any), selection.genres.isEmpty()) { onChange(selection.toggleGenre(null)) }
@@ -53,7 +53,7 @@ internal fun DurationOptions(selection: Selection, compact: Boolean, onChange: (
     }
     SectionLabel(stringResource(R.string.time_question), compact)
     if (selection.filters.includesEpisodes) {
-        Text(stringResource(R.string.series_time_hint), Modifier.padding(bottom = 6.dp), style = caption, color = Muted)
+        Text(stringResource(R.string.series_time_hint), Modifier.padding(bottom = 6.dp), style = caption, color = appColors.onSurfaceVariant)
     }
     times.chunked(2).forEach { pair ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

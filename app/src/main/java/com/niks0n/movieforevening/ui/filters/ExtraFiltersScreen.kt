@@ -25,9 +25,7 @@ import com.niks0n.movieforevening.ui.components.Action
 import com.niks0n.movieforevening.ui.components.AppIcons
 import com.niks0n.movieforevening.ui.components.TopBar
 import com.niks0n.movieforevening.ui.text.LocalMovieText
-import com.niks0n.movieforevening.ui.theme.Coral
-import com.niks0n.movieforevening.ui.theme.Lilac
-import com.niks0n.movieforevening.ui.theme.Muted
+import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
 import com.niks0n.movieforevening.ui.theme.control
 import java.time.Year
@@ -54,7 +52,7 @@ internal fun ExtraFiltersScreen(
                 focus.clearFocus()
                 onChange(MovieFilters.defaults(online))
                 scope.launch { scroll.animateScrollTo(0) }
-            }) { Text(stringResource(R.string.reset), style = control.copy(fontSize = 15.sp), color = Lilac) }
+            }) { Text(stringResource(R.string.reset), style = control.copy(fontSize = 15.sp), color = appColors.secondary) }
         }
         Column(
             Modifier.weight(1f).verticalScroll(scroll).padding(top = 12.dp, bottom = 16.dp),
@@ -77,7 +75,7 @@ internal fun ExtraFiltersScreen(
         }
         if (note != null) {
             Text(note, Modifier.fillMaxWidth().padding(top = 8.dp), style = caption,
-                textAlign = TextAlign.Center, color = if (error != null || count == 0) Coral else Muted)
+                textAlign = TextAlign.Center, color = if (error != null || count == 0) appColors.error else appColors.onSurfaceVariant)
         }
         Spacer(Modifier.height(10.dp))
         Action(stringResource(R.string.apply), AppIcons.Check, enabled = error == null) {

@@ -34,9 +34,9 @@ import com.niks0n.movieforevening.ui.components.MovieDetails
 import com.niks0n.movieforevening.ui.components.Settle
 import com.niks0n.movieforevening.ui.components.TopBar
 import com.niks0n.movieforevening.ui.components.behindDetails
-import com.niks0n.movieforevening.ui.theme.Lilac
-import com.niks0n.movieforevening.ui.theme.Raised
+import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.control
+import com.niks0n.movieforevening.ui.theme.lilacTint
 
 @Composable
 internal fun DeckScreen(
@@ -60,8 +60,8 @@ internal fun DeckScreen(
         val short = maxHeight < 525.dp
         Column(if (short) Modifier.verticalScroll(rememberScrollState()).height(570.dp) else Modifier.fillMaxSize()) {
             TopBar(stringResource(if (solo) R.string.solo else R.string.together), onBack) {
-                Text(stringResource(R.string.deck_position, index + 1, movies.size), style = control, color = Lilac,
-                    modifier = Modifier.background(Lilac.copy(.11f), CircleShape)
+                Text(stringResource(R.string.deck_position, index + 1, movies.size), style = control, color = appColors.secondary,
+                    modifier = Modifier.background(appColors.lilacTint, CircleShape)
                         .padding(vertical = 7.dp, horizontal = 14.dp))
             }
             DeckProgress(index, movies.size)
@@ -82,6 +82,7 @@ internal fun DeckScreen(
 @Composable
 private fun DeckProgress(index: Int, total: Int) {
     val progress = animateFloatAsState((index + 1f) / total, tween(240, easing = Settle), label = "Deck progress")
+    val colors = appColors
     Canvas(Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 13.dp).height(5.dp).graphicsLayer()) {
         val segments = if (total <= 10) total else 1
         val gap = 5.dp.toPx()
@@ -89,9 +90,9 @@ private fun DeckProgress(index: Int, total: Int) {
         repeat(segments) { i ->
             val start = Offset(i * (width + gap), 0f)
             val radius = CornerRadius(size.height / 2)
-            drawRoundRect(Raised, start, size.copy(width = width), radius)
+            drawRoundRect(colors.outlineVariant, start, size.copy(width = width), radius)
             val filled = (progress.value * segments - i).coerceIn(0f, 1f)
-            if (filled > 0) drawRoundRect(Lilac, start, size.copy(width = width * filled), radius)
+            if (filled > 0) drawRoundRect(colors.secondary, start, size.copy(width = width * filled), radius)
         }
     }
 }

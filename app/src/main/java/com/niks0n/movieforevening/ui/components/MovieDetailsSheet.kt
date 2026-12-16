@@ -26,8 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.Movie
-import com.niks0n.movieforevening.ui.theme.Paper
-import com.niks0n.movieforevening.ui.theme.Tile
+import com.niks0n.movieforevening.ui.theme.appColors
 import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -60,8 +59,8 @@ internal fun MovieDetails(movie: Movie, dismiss: () -> Unit) {
         modifier = Modifier.fillMaxSize().safeDrawingPadding().semantics { paneTitle = title },
         scaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = sheet),
         containerColor = Color.Transparent,
-        sheetContainerColor = Tile,
-        sheetContentColor = Paper,
+        sheetContainerColor = appColors.surface,
+        sheetContentColor = appColors.onSurface,
         sheetPeekHeight = 0.dp,
         sheetSwipeEnabled = sheet.isVisible,
         sheetShadowElevation = 0.dp,

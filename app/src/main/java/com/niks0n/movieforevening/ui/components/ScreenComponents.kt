@@ -30,11 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.niks0n.movieforevening.R
-import com.niks0n.movieforevening.ui.theme.Ink
-import com.niks0n.movieforevening.ui.theme.Lime
-import com.niks0n.movieforevening.ui.theme.Muted
-import com.niks0n.movieforevening.ui.theme.Paper
-import com.niks0n.movieforevening.ui.theme.Tile
+import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.control
 import com.niks0n.movieforevening.ui.theme.headline
 import com.niks0n.movieforevening.ui.theme.subheading
@@ -50,16 +46,16 @@ internal fun TopBar(label: String, back: () -> Unit, trailing: @Composable () ->
 }
 
 @Composable
-internal fun RoundIcon(icon: ImageVector, label: String, tint: Color = Paper, click: () -> Unit) {
+internal fun RoundIcon(icon: ImageVector, label: String, tint: Color = appColors.onSurface, click: () -> Unit) {
     val source = remember { MutableInteractionSource() }
-    IconButton(click, Modifier.size(48.dp).pressScale(source, .87f).background(Tile, CircleShape),
+    IconButton(click, Modifier.size(48.dp).pressScale(source, .87f).background(appColors.surfaceContainer, CircleShape),
         interactionSource = source) {
         Icon(icon, label, tint = tint, modifier = Modifier.size(23.dp))
     }
 }
 
 @Composable
-internal fun Symbol(icon: ImageVector, tint: Color = Lime) {
+internal fun Symbol(icon: ImageVector, tint: Color = appColors.primary) {
     Box(Modifier.size(78.dp).background(tint.copy(.12f), CircleShape), contentAlignment = Alignment.Center) {
         Icon(icon, null, tint = tint, modifier = Modifier.size(38.dp))
     }
@@ -72,7 +68,7 @@ internal fun Title(text: String) {
 
 @Composable
 internal fun Hint(text: String, center: Boolean = true) {
-    Text(text, style = MaterialTheme.typography.bodyMedium, color = Muted,
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = appColors.onSurfaceVariant,
         textAlign = if (center) TextAlign.Center else TextAlign.Start)
 }
 
@@ -81,8 +77,8 @@ internal fun Action(text: String, icon: ImageVector? = null, main: Boolean = tru
     val source = remember { MutableInteractionSource() }
     Button(onClick = click, enabled = enabled, shape = CircleShape, interactionSource = source,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 13.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = if (main) Lime else Tile,
-            contentColor = if (main) Ink else Paper),
+        colors = ButtonDefaults.buttonColors(containerColor = if (main) appColors.primaryContainer else appColors.surfaceContainer,
+            contentColor = if (main) appColors.onPrimaryContainer else appColors.onSurface),
         modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp).pressScale(source)) {
         if (icon != null) {
             Icon(icon, null, Modifier.size(23.dp))

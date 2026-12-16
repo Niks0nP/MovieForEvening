@@ -10,11 +10,11 @@ import androidx.compose.ui.unit.dp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.ui.text.UserMessage
 import com.niks0n.movieforevening.ui.text.localized
-import com.niks0n.movieforevening.ui.theme.Coral
+import com.niks0n.movieforevening.ui.theme.appColors
 
 @Composable
 internal fun ErrorContent(error: UserMessage, onBack: () -> Unit) {
-    Symbol(AppIcons.ErrorOutline, Coral)
+    Symbol(AppIcons.ErrorOutline, appColors.error)
     Title(stringResource(R.string.something_wrong))
     Hint(error.localized())
     Spacer(Modifier.height(32.dp))

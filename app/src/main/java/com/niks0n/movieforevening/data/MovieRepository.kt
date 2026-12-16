@@ -13,6 +13,8 @@ internal class MovieRepository(
     private val samples: SampleCatalog,
     private val server: (Mood?) -> MovieCatalog,
 ) {
+    var themeMode by store::themeMode
+
     var online: Boolean
         get() = store.online
         set(value) { store.online = value }

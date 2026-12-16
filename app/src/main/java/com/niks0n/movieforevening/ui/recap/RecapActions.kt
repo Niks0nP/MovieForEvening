@@ -22,8 +22,7 @@ import com.niks0n.movieforevening.ui.components.Action
 import com.niks0n.movieforevening.ui.components.AppIcons
 import com.niks0n.movieforevening.ui.text.UserMessage
 import com.niks0n.movieforevening.ui.text.localized
-import com.niks0n.movieforevening.ui.theme.Coral
-import com.niks0n.movieforevening.ui.theme.Muted
+import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
 
 @Composable
@@ -46,7 +45,7 @@ internal fun RecapActions(
         horizontalAlignment = Alignment.CenterHorizontally) {
         if (note != null) {
             Text(note, Modifier.padding(bottom = 14.dp), style = caption,
-                color = if (error != null) Coral else Muted, textAlign = TextAlign.Center)
+                color = if (error != null) appColors.error else appColors.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         when (state) {
             NextBatch.AVAILABLE, NextBatch.PEER_READY ->

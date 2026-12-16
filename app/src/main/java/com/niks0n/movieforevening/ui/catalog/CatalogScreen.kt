@@ -23,21 +23,26 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.niks0n.movieforevening.R
+import com.niks0n.movieforevening.model.ThemeMode
 import com.niks0n.movieforevening.ui.components.AppIcons
+import com.niks0n.movieforevening.ui.components.SectionLabel
 import com.niks0n.movieforevening.ui.text.LocalMovieText
-import com.niks0n.movieforevening.ui.theme.Lilac
-import com.niks0n.movieforevening.ui.theme.Lime
-import com.niks0n.movieforevening.ui.theme.Muted
-import com.niks0n.movieforevening.ui.theme.Paper
-import com.niks0n.movieforevening.ui.theme.Tile
+import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
 import com.niks0n.movieforevening.ui.theme.control
+import com.niks0n.movieforevening.ui.theme.lilacTint
 
 @Composable
-internal fun CatalogScreen(online: Boolean, onSelect: (Boolean) -> Unit) {
+internal fun CatalogScreen(
+    online: Boolean, onSelect: (Boolean) -> Unit,
+    themeMode: ThemeMode, onThemeChange: (ThemeMode) -> Unit,
+) {
     val count = LocalMovieText.current.samples.movies.size
+    SectionLabel(stringResource(R.string.appearance), compact = true)
+    ThemePicker(themeMode, onThemeChange)
+    SectionLabel(stringResource(R.string.catalog))
     Column(
-        Modifier.fillMaxWidth().selectableGroup().padding(top = 12.dp),
+        Modifier.fillMaxWidth().selectableGroup(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         CatalogOption(
@@ -56,18 +61,18 @@ private fun CatalogOption(icon: ImageVector, title: String, hint: String, select
     val shape = RoundedCornerShape(22.dp)
     Row(
         Modifier.fillMaxWidth().clip(shape)
-            .background(if (selected) Lilac.copy(alpha = .12f) else Tile)
-            .border(1.dp, if (selected) Lilac else Tile, shape)
+            .background(if (selected) appColors.lilacTint else appColors.surfaceContainer)
+            .border(1.dp, if (selected) appColors.secondary else appColors.surfaceContainer, shape)
             .selectable(selected, role = Role.RadioButton, onClick = onClick)
             .padding(18.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, Modifier.size(24.dp), tint = if (selected) Lilac else Muted)
+        Icon(icon, null, Modifier.size(24.dp), tint = if (selected) appColors.secondary else appColors.onSurfaceVariant)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = control, color = Paper)
-            Text(hint, style = caption, color = Muted)
+            Text(title, style = control, color = appColors.onSurface)
+            Text(hint, style = caption, color = appColors.onSurfaceVariant)
         }
-        if (selected) Icon(AppIcons.Check, null, Modifier.size(20.dp), tint = Lime)
+        if (selected) Icon(AppIcons.Check, null, Modifier.size(20.dp), tint = appColors.primary)
     }
 }

@@ -11,8 +11,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.niks0n.movieforevening.R
@@ -24,9 +24,7 @@ import com.niks0n.movieforevening.ui.text.genreNames
 import com.niks0n.movieforevening.ui.text.label
 import com.niks0n.movieforevening.ui.text.scores
 import com.niks0n.movieforevening.ui.text.statusText
-import com.niks0n.movieforevening.ui.theme.Lilac
-import com.niks0n.movieforevening.ui.theme.Lime
-import com.niks0n.movieforevening.ui.theme.Muted
+import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
 import com.niks0n.movieforevening.ui.theme.control
 import com.niks0n.movieforevening.ui.theme.headline
@@ -40,13 +38,13 @@ internal fun MovieDetailsContent(movie: Movie, close: () -> Unit) {
         Text(text.title(movie), style = headline)
         Text(listOfNotNull(stringResource(movie.kind.label), movie.facts(withRating = false),
             movie.ageRating?.let { stringResource(R.string.age_value, it) })
-            .joinToString(stringResource(R.string.meta_separator)), style = control.copy(fontSize = 16.sp), color = Lime)
+            .joinToString(stringResource(R.string.meta_separator)), style = control.copy(fontSize = 16.sp), color = appColors.primary)
         movie.series?.let { info ->
             val status = listOfNotNull(
                 if (info.miniSeries) stringResource(R.string.mini_series) else null, info.statusText(),
             ).joinToString(stringResource(R.string.meta_separator))
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(status, style = control, color = Lilac)
+                Text(status, style = control, color = appColors.secondary)
                 Text(listOf(
                     pluralStringResource(R.plurals.season_count, info.seasons, info.seasons),
                     pluralStringResource(R.plurals.episode_count, info.episodes, info.episodes),
@@ -55,15 +53,15 @@ internal fun MovieDetailsContent(movie: Movie, close: () -> Unit) {
         }
         val regions = movie.productionRegions.orEmpty().map { it.displayName() }
         if (regions.isNotEmpty()) {
-            Text(regions.joinToString(stringResource(R.string.meta_separator)), style = caption, color = Muted)
+            Text(regions.joinToString(stringResource(R.string.meta_separator)), style = caption, color = appColors.onSurfaceVariant)
         }
         val scores = movie.scores()
         if (scores.isNotEmpty()) Text(scores, style = control)
         movie.grossUsd?.let { amount ->
             val value = remember(text.locale, amount) { NumberFormat.getIntegerInstance(text.locale).format(amount) }
-            Text(stringResource(R.string.worldwide_gross, value), style = caption, color = Muted)
+            Text(stringResource(R.string.worldwide_gross, value), style = caption, color = appColors.onSurfaceVariant)
         }
-        Text(movie.genreNames(), style = control.copy(fontSize = 16.sp), color = Lilac)
+        Text(movie.genreNames(), style = control.copy(fontSize = 16.sp), color = appColors.secondary)
         val description = text.description(movie)
         Text(
             description.ifBlank { stringResource(R.string.missing_description) },
@@ -71,7 +69,7 @@ internal fun MovieDetailsContent(movie: Movie, close: () -> Unit) {
             lineHeight = 24.sp,
         )
         if (movie.id.startsWith("sample:")) {
-            Text(stringResource(R.string.estimated_figures), style = caption, color = Muted)
+            Text(stringResource(R.string.estimated_figures), style = caption, color = appColors.onSurfaceVariant)
         }
         Action(stringResource(R.string.got_it), click = close)
     }

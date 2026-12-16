@@ -33,11 +33,11 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.niks0n.movieforevening.ui.components.Settle
-import com.niks0n.movieforevening.ui.theme.Ink
+import com.niks0n.movieforevening.ui.theme.appColors
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
 
 /** Both pages stay composed while moving. Only the current destination may receive input. */
 private val outgoing = Modifier.clearAndSetSemantics { }.pointerInput(Unit) {
@@ -88,7 +88,7 @@ internal fun PageTransitions(
     ) { screen ->
         // The root Surface already fills the window. Only moving pages need their own background.
         val backdrop = if (motion.currentState != motion.targetState || motion.isRunning)
-            Modifier.background(Ink) else Modifier
+            Modifier.background(appColors.background) else Modifier
         Box(Modifier.fillMaxSize().then(backdrop).then(if (screen == page) Modifier else outgoing),
             contentAlignment = Alignment.TopCenter) {
             content(screen)

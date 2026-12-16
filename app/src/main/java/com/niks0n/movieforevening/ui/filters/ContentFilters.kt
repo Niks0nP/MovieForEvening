@@ -12,7 +12,7 @@ import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.ContentType
 import com.niks0n.movieforevening.model.MovieFilters
 import com.niks0n.movieforevening.ui.text.label
-import com.niks0n.movieforevening.ui.theme.Muted
+import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
 
 private val grossOptions = listOf(10L, 50L, 100L, 500L, 1000L).map { it * 1_000_000 }
@@ -66,6 +66,6 @@ internal fun GrossOptions(draft: MovieFilters, onChange: (MovieFilters) -> Unit)
     }
     if (draft.minGrossUsd != null) {
         Text(stringResource(R.string.missing_gross_hint),
-            Modifier.padding(top = 6.dp), color = Muted, style = caption)
+            Modifier.padding(top = 6.dp), color = appColors.onSurfaceVariant, style = caption)
     }
 }

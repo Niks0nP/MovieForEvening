@@ -40,8 +40,7 @@ import com.niks0n.movieforevening.ui.components.CinemaDuo
 import com.niks0n.movieforevening.ui.components.Hint
 import com.niks0n.movieforevening.ui.components.RoundIcon
 import com.niks0n.movieforevening.ui.components.pressScale
-import com.niks0n.movieforevening.ui.theme.Lilac
-import com.niks0n.movieforevening.ui.theme.Tile
+import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.control
 import com.niks0n.movieforevening.ui.theme.headline
 
@@ -75,14 +74,14 @@ internal fun HomeScreen(
                 Spacer(Modifier.width(8.dp))
                 val source = remember { MutableInteractionSource() }
                 Row(
-                    Modifier.heightIn(min = 48.dp).pressScale(source).background(Tile, CircleShape)
+                    Modifier.heightIn(min = 48.dp).pressScale(source).background(appColors.surfaceContainer, CircleShape)
                         .clickable(interactionSource = source, indication = null,
                             onClickLabel = stringResource(R.string.catalog_settings), onClick = onSettings)
                         .padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (showDemo) {
-                        Text(stringResource(R.string.demo), style = MaterialTheme.typography.labelMedium, color = Lilac)
+                        Text(stringResource(R.string.demo), style = MaterialTheme.typography.labelMedium, color = appColors.secondary)
                         Spacer(Modifier.width(8.dp))
                     }
                     Icon(AppIcons.Tune, stringResource(R.string.catalog_settings), Modifier.size(22.dp))
@@ -102,9 +101,9 @@ internal fun HomeScreen(
             Spacer(Modifier.height(10.dp))
             Action(stringResource(R.string.join_by_code), AppIcons.Dialpad, false, click = onJoin)
             TextButton(onSolo, Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(top = 4.dp)) {
-                Icon(AppIcons.Person, null, Modifier.size(20.dp), tint = Lilac)
+                Icon(AppIcons.Person, null, Modifier.size(20.dp), tint = appColors.secondary)
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.choose_solo), style = control.copy(fontSize = 16.sp), color = Lilac)
+                Text(stringResource(R.string.choose_solo), style = control.copy(fontSize = 16.sp), color = appColors.secondary)
             }
         }
     }

@@ -1,18 +1,16 @@
 package com.niks0n.movieforevening.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.unit.dp
 
-private val colors = darkColorScheme(
-    primary = Lime, onPrimary = Ink, secondary = Lilac, onSecondary = Ink, background = Ink,
-    surface = Tile, onSurface = Paper, onBackground = Paper, error = Coral,
-    onSurfaceVariant = Muted, outline = Muted, surfaceContainer = Tile, surfaceContainerHigh = Raised,
-    secondaryContainer = Lilac, onSecondaryContainer = Ink, outlineVariant = Raised
-)
+internal val appColors: ColorScheme
+    @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme
 
 private val shapes = Shapes(
     extraSmall = RoundedCornerShape(10.dp), small = RoundedCornerShape(14.dp),
@@ -21,6 +19,9 @@ private val shapes = Shapes(
 )
 
 @Composable
-fun MovieForEveningTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = colors, typography = GlyanemType, shapes = shapes, content = content)
+fun MovieForEveningTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = if (darkTheme) DarkColors else LightColors,
+        typography = GlyanemType, shapes = shapes, content = content,
+    )
 }
