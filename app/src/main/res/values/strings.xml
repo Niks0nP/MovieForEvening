@@ -29,7 +29,7 @@
     <string name="demo_empty">No matches in the demo</string>
     <string name="demo_preview">Demo · %1$d of %2$d</string>
     <string name="demo_catalog">Demo catalog</string>
-    <string name="online_catalog_hint">Movies load over the internet. The server currently uses fictional movies with sample ratings and box office figures.</string>
+    <string name="online_catalog_hint">Movie details and posters from TMDB, ratings from IMDb. Requires an internet connection.</string>
     <plurals name="demo_catalog_hint">
         <item quantity="one">Browse %1$d title offline. Demo ratings and box office figures are approximate.</item>
         <item quantity="other">Browse %1$d titles offline. Demo ratings and box office figures are approximate.</item>
@@ -84,6 +84,7 @@
     <string name="time_question">How much time do you have?</string>
     <string name="series_time_hint">For series, the time limit is per episode</string>
     <string name="time_limit">Up to %1$s</string>
+    <string name="time_any">Any duration</string>
     <string name="duration_minutes">%1$d min</string>
     <string name="duration_hours">%1$d hr</string>
     <string name="duration_hours_minutes">%1$d hr %2$d min</string>

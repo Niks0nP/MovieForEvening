@@ -16,27 +16,42 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 
-/** Optional contract checks against the public Worker and its 144 fictional test cards. */
+/** Optional contract checks against the public Worker and its real catalog. */
 class CloudflareLiveTest {
     @Before fun enabled() {
         assumeTrue(System.getenv("GLYANEM_LIVE_TEST") == "1")
     }
 
-    @Test fun serverPagesRemainOnlineEvenForTestData() = runBlocking {
-        val pool = MoviePool(serverCatalog, Selection(filters = MovieFilters(contentType = null)))
+    @Test fun twoServerPagesContainDifferentRealCards() = runBlocking {
+        val pool = MoviePool(serverCatalog, Selection())
         assertFalse(pool.demo)
         val seen = mutableSetOf<String>()
-        val sizes = mutableListOf<Int>()
-        while (true) {
-            val batch = pool.nextBatch() ?: break
-            sizes += batch.movies.size
+        repeat(2) {
+            val batch = pool.nextBatch()!!
+            assertEquals(ONLINE_BATCH_SIZE, batch.movies.size)
             for (movie in batch.movies) {
-                assertTrue(movie.testData && movie.isValid() && seen.add(movie.id))
-                assertTrue(movie.title != movie.englishTitle)
+                assertTrue(movie.id.startsWith("tmdb:") && !movie.testData && movie.isValid())
+                assertTrue(seen.add(movie.id))
+                assertTrue(movie.poster?.startsWith("https://image.tmdb.org/") == true)
+                assertTrue(movie.description.isNotBlank())
+                assertNotNull(movie.imdbRating)
             }
-            assertEquals(seen.size < 144, batch.hasMore)
         }
-        assertEquals(listOf(40, 40, 40, 24), sizes)
+        assertEquals(80, seen.size)
+    }
+
+    @Test fun unrestrictedPoolShowsAllSourceIdsOnce() = runBlocking {
+        val selection = Selection(maxMinutes = Selection.ANY_DURATION, filters = MovieFilters(contentType = null))
+        val pool = MoviePool(serverCatalog, selection)
+        val expected = System.getenv("GLYANEM_EXPECTED_MOVIES")?.toInt() ?: 2000
+        val ids = mutableSetOf<String>()
+        while (true) {
+            val page = pool.nextBatch() ?: break
+            for (movie in page.movies) assertTrue(ids.add(movie.id))
+            assertTrue(ids.size <= expected)
+            assertEquals(ids.size < expected, page.hasMore)
+        }
+        assertEquals(expected, ids.size)
     }
 
     @Test fun defaultAndCombinedFiltersWork() = runBlocking {

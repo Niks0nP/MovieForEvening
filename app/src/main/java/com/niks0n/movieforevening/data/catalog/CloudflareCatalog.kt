@@ -3,12 +3,13 @@ package com.niks0n.movieforevening.data.catalog
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.niks0n.movieforevening.R
-import com.niks0n.movieforevening.model.ContentType
 import com.niks0n.movieforevening.model.Mood
 import com.niks0n.movieforevening.model.Selection
+import java.net.ConnectException
 import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /** One instance per pool so a language change never invalidates its cursor. */
@@ -50,7 +51,7 @@ internal class CloudflareCatalog(
             add("regions", regions)
         }
         filters.contentType?.let { addProperty("contentType", it.apiValue) }
-        addProperty("minMinutes", if (filters.contentType == ContentType.MOVIE) selection.minMovieMinutes else 1)
+        addProperty("minMinutes", selection.minMovieMinutes)
         addProperty("maxMinutes", selection.maxMinutes)
         filters.minImdb?.let { addProperty("minImdb", it) }
         filters.yearFrom?.let { addProperty("yearFrom", it) }
@@ -61,6 +62,16 @@ internal class CloudflareCatalog(
 
     override suspend fun load(selection: Selection, cursor: String?): CatalogPage = withContext(Dispatchers.IO) {
         val payload = request(selection, cursor).toString().toByteArray(Charsets.UTF_8)
+        try {
+            fetch(payload)
+        } catch (_: ConnectException) {
+            // Wi-Fi can briefly have no route after wake-up. Retry only connection setup, once.
+            delay(450)
+            fetch(payload)
+        }
+    }
+
+    private fun fetch(payload: ByteArray): CatalogPage {
         val connection = URL("$BASE_URL/$endpoint").openConnection() as HttpsURLConnection
         try {
             connection.connectTimeout = 8_000
@@ -73,7 +84,7 @@ internal class CloudflareCatalog(
             connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
             connection.setFixedLengthStreamingMode(payload.size)
             connection.outputStream.use { it.write(payload) }
-            when (val status = connection.responseCode) {
+            return when (val status = connection.responseCode) {
                 200 -> connection.inputStream.bufferedReader(Charsets.UTF_8).use { CloudflareResponse.parse(it) }
                 429 -> throw CatalogError(CatalogIssue.QUOTA)
                 else -> throw CatalogError(CatalogIssue.HTTP, status)

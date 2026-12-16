@@ -37,7 +37,27 @@ class CatalogModeTest {
         }
         compose.onNodeWithText(first).assertIsDisplayed()
         compose.onNodeWithContentDescription(text(R.string.details)).performClick()
-        item(R.string.got_it).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.imdb), substring = true).assertExists()
+        item(R.string.got_it).performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithContentDescription(text(R.string.skip)).performClick()
+        compose.onNodeWithText(text(R.string.deck_position, 2, 40)).assertIsDisplayed()
+    }
+
+    @Test fun liveMoodIgnoresManualRegionAndShowsRealMovies() {
+        assumeTrue(InstrumentationRegistry.getArguments().getString("glyanemLive") == "true")
+        item(R.string.choose_solo).performScrollTo().performClick()
+        item(R.string.more_filters).performScrollTo().performClick()
+        item(R.string.region_russia).performScrollTo().performClick()
+        item(R.string.apply).performClick()
+        item(R.string.pick_by_mood).performScrollTo().performClick()
+        item(R.string.mood_cry).performScrollTo().performClick()
+        item(R.string.start_picking).performClick()
+        val first = text(R.string.deck_position, 1, 40)
+        compose.waitUntil(25_000) {
+            compose.onAllNodesWithText(first).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(first).assertIsDisplayed()
+        item(R.string.server_test).assertDoesNotExist()
     }
 
     @Test fun onlineIsDefaultAndManualChoiceIsSaved() {
@@ -58,5 +78,8 @@ class CatalogModeTest {
         item(R.string.type_series).assertDoesNotExist()
         item(R.string.kinopoisk).assertDoesNotExist()
         item(R.string.imdb).assertExists()
+        item(R.string.type_any).performScrollTo().performClick()
+        item(R.string.apply).performClick()
+        item(R.string.time_any).performScrollTo().performClick().assertIsSelected()
     }
 }

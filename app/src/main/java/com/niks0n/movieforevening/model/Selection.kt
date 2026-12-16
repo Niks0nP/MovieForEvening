@@ -12,7 +12,9 @@ data class Selection(
         else -> genres + genre
     })
 
-    val minMovieMinutes get() = if (maxMinutes < 65) 1 else 65
+    // Only the feature-film presets have a lower bound. Keep it identical in the request and on device.
+    val minMovieMinutes get() =
+        if (filters.contentType == ContentType.MOVIE && maxMinutes in 65 until ANY_DURATION) 65 else 1
 
     // Keep shared choices when switching sources, without carrying demo-only constraints online.
     fun forOnlineCatalog() = copy(
@@ -30,4 +32,8 @@ data class Selection(
 
     private fun Movie.hasAnyGenre(names: Set<String>) =
         genres.any { genre -> names.any { it.equals(genre, ignoreCase = true) } }
+
+    companion object {
+        const val ANY_DURATION = 1500 // Maximum runtime supported by the catalog and Movie.isValid.
+    }
 }

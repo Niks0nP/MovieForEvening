@@ -49,7 +49,7 @@ internal fun DurationOptions(selection: Selection, compact: Boolean, online: Boo
             add(30)
             add(60)
         }
-        addAll(listOf(100, 120, 150, 240))
+        addAll(listOf(100, 120, 150, 240, Selection.ANY_DURATION))
     }
     SectionLabel(stringResource(R.string.time_question), compact)
     if (!online && selection.filters.includesEpisodes) {
@@ -58,7 +58,8 @@ internal fun DurationOptions(selection: Selection, compact: Boolean, online: Boo
     times.chunked(2).forEach { pair ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (minutes in pair) {
-                val label = stringResource(R.string.time_limit, durationText(minutes))
+                val label = if (minutes == Selection.ANY_DURATION) stringResource(R.string.time_any)
+                    else stringResource(R.string.time_limit, durationText(minutes))
                 Choice(label, selection.maxMinutes == minutes, Modifier.weight(1f)) {
                     onChange(selection.copy(maxMinutes = minutes))
                 }

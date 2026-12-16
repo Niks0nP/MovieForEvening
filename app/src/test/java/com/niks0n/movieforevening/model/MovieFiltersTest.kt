@@ -112,6 +112,21 @@ class MovieFiltersTest {
         assertEquals(ContentType.MOVIE, old.kind)
     }
 
+    @Test fun anyTypeAndUnrestrictedRuntimeMatchTheServerBounds() {
+        val short = movie.copy(minutes = 58)
+        val longFilm = movie.copy(minutes = 367)
+        val anyType = Selection(filters = MovieFilters(contentType = null))
+        assertTrue(anyType.allows(short))
+        assertFalse(anyType.allows(longFilm))
+        assertEquals(1, serverCatalog.request(anyType, null)["minMinutes"].asInt)
+        assertFalse(Selection().allows(short))
+        assertFalse(Selection().allows(longFilm))
+        val anyLength = Selection(maxMinutes = Selection.ANY_DURATION)
+        assertTrue(anyLength.allows(short) && anyLength.allows(longFilm))
+        assertEquals(1, serverCatalog.request(anyLength, null)["minMinutes"].asInt)
+        assertEquals(1500, serverCatalog.request(anyLength, null)["maxMinutes"].asInt)
+    }
+
     @Test fun demoSupportsEachTypeAndBothAnimeDurations() = runBlocking {
         for (type in ContentType.entries) {
             val titles = testCatalog.load(Selection(filters = MovieFilters(contentType = type)), null).movies

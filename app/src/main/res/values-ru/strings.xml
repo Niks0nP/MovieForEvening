@@ -29,7 +29,7 @@
     <string name="demo_empty">В демо нет подходящих карточек</string>
     <string name="demo_preview">Демо · найдено %1$d из %2$d</string>
     <string name="demo_catalog">Демо-подборка</string>
-    <string name="online_catalog_hint">Фильмы загружаются с сервера через интернет. Пока в каталоге вымышленные фильмы с тестовыми оценками и сборами.</string>
+    <string name="online_catalog_hint">Описания и постеры с TMDB, рейтинги IMDb. Для подбора нужен интернет.</string>
     <plurals name="demo_catalog_hint">
         <item quantity="one">Без интернета доступна %1$d карточка. Оценки и сборы в демо примерные.</item>
         <item quantity="few">Без интернета доступны %1$d карточки. Оценки и сборы в демо примерные.</item>
@@ -86,6 +86,7 @@
     <string name="time_question">Сколько есть времени?</string>
     <string name="series_time_hint">Для сериалов учитываем одну серию</string>
     <string name="time_limit">До %1$s</string>
+    <string name="time_any">Любая длительность</string>
     <string name="duration_minutes">%1$d мин</string>
     <string name="duration_hours">%1$d ч</string>
     <string name="duration_hours_minutes">%1$d ч %2$d мин</string>
