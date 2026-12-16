@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.niks0n.movieforevening.R
@@ -22,6 +23,7 @@ import com.niks0n.movieforevening.ui.text.facts
 import com.niks0n.movieforevening.ui.text.genreNames
 import com.niks0n.movieforevening.ui.text.label
 import com.niks0n.movieforevening.ui.text.scores
+import com.niks0n.movieforevening.ui.text.statusText
 import com.niks0n.movieforevening.ui.theme.Lilac
 import com.niks0n.movieforevening.ui.theme.Lime
 import com.niks0n.movieforevening.ui.theme.Muted
@@ -39,6 +41,18 @@ internal fun MovieDetailsContent(movie: Movie, close: () -> Unit) {
         Text(listOfNotNull(stringResource(movie.kind.label), movie.facts(withRating = false),
             movie.ageRating?.let { stringResource(R.string.age_value, it) })
             .joinToString(stringResource(R.string.meta_separator)), style = control.copy(fontSize = 16.sp), color = Lime)
+        movie.series?.let { info ->
+            val status = listOfNotNull(
+                if (info.miniSeries) stringResource(R.string.mini_series) else null, info.statusText(),
+            ).joinToString(stringResource(R.string.meta_separator))
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(status, style = control, color = Lilac)
+                Text(listOf(
+                    pluralStringResource(R.plurals.season_count, info.seasons, info.seasons),
+                    pluralStringResource(R.plurals.episode_count, info.episodes, info.episodes),
+                ).joinToString(stringResource(R.string.meta_separator)), style = control)
+            }
+        }
         val regions = movie.productionRegions.orEmpty().map { it.displayName() }
         if (regions.isNotEmpty()) {
             Text(regions.joinToString(stringResource(R.string.meta_separator)), style = caption, color = Muted)

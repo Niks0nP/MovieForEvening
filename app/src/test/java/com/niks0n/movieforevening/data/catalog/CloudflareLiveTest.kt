@@ -4,10 +4,14 @@ import com.niks0n.movieforevening.model.Mood
 import com.niks0n.movieforevening.model.MovieFilters
 import com.niks0n.movieforevening.model.ProductionRegion
 import com.niks0n.movieforevening.model.Selection
+import com.niks0n.movieforevening.model.ContentType
+import com.niks0n.movieforevening.model.SeriesStatus
 import com.niks0n.movieforevening.testing.defaults
 import com.niks0n.movieforevening.testing.serverCatalog
 import com.niks0n.movieforevening.testing.stringLookup
 import kotlinx.coroutines.runBlocking
+import com.google.gson.JsonParser
+import java.net.URL
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -43,7 +47,13 @@ class CloudflareLiveTest {
     @Test fun unrestrictedPoolShowsAllSourceIdsOnce() = runBlocking {
         val selection = Selection(maxMinutes = Selection.ANY_DURATION, filters = MovieFilters(contentType = null))
         val pool = MoviePool(serverCatalog, selection)
-        val expected = System.getenv("GLYANEM_EXPECTED_MOVIES")?.toInt() ?: 2000
+        val expected = System.getenv("GLYANEM_EXPECTED_MOVIES")?.toInt()
+            ?: URL("${CloudflareCatalog.BASE_URL}/stats").openConnection().apply {
+                connectTimeout = 8_000
+                readTimeout = 14_000
+            }.getInputStream().bufferedReader().use {
+                JsonParser.parseReader(it).asJsonObject.getAsJsonObject("stats").get("catalogTotal").asInt
+            }
         val ids = mutableSetOf<String>()
         while (true) {
             val page = pool.nextBatch() ?: break
@@ -51,7 +61,20 @@ class CloudflareLiveTest {
             assertTrue(ids.size <= expected)
             assertEquals(ids.size < expected, page.hasMore)
         }
+        assertTrue(ids.isNotEmpty())
         assertEquals(expected, ids.size)
+    }
+
+    @Test fun liveSeriesHaveMetadataAndRespectFilters() = runBlocking {
+        for (type in ContentType.entries.filter { it.episodic }) {
+            val selection = Selection(filters = MovieFilters(contentType = type))
+            val shows = serverCatalog.load(selection, null).movies
+            assertTrue(shows.isNotEmpty())
+            assertTrue(shows.all { it.id.startsWith("tmdb:tv:") && it.series != null && selection.allows(it) })
+        }
+        val filters = MovieFilters(contentType = null, completedOnly = true, miniSeriesOnly = true)
+        val limited = serverCatalog.load(Selection(filters = filters), null).movies
+        assertTrue(limited.isNotEmpty() && limited.all { filters.allows(it) && it.series?.status == SeriesStatus.ENDED })
     }
 
     @Test fun defaultAndCombinedFiltersWork() = runBlocking {

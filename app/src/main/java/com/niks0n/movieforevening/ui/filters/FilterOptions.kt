@@ -43,7 +43,7 @@ internal fun GenreOptions(selection: Selection, compact: Boolean, onChange: (Sel
 }
 
 @Composable
-internal fun DurationOptions(selection: Selection, compact: Boolean, online: Boolean, onChange: (Selection) -> Unit) {
+internal fun DurationOptions(selection: Selection, compact: Boolean, onChange: (Selection) -> Unit) {
     val times = buildList {
         if (selection.filters.contentType != ContentType.MOVIE || selection.maxMinutes < 100) {
             add(30)
@@ -52,7 +52,7 @@ internal fun DurationOptions(selection: Selection, compact: Boolean, online: Boo
         addAll(listOf(100, 120, 150, 240, Selection.ANY_DURATION))
     }
     SectionLabel(stringResource(R.string.time_question), compact)
-    if (!online && selection.filters.includesEpisodes) {
+    if (selection.filters.includesEpisodes) {
         Text(stringResource(R.string.series_time_hint), Modifier.padding(bottom = 6.dp), style = caption, color = Muted)
     }
     times.chunked(2).forEach { pair ->

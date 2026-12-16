@@ -22,12 +22,21 @@ internal fun ContentTypeOptions(draft: MovieFilters, online: Boolean, onChange: 
     SectionTitle(stringResource(R.string.content_type))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         Choice(stringResource(R.string.type_any), draft.contentType == null, horizontalPadding = 9.dp) {
-            onChange(draft.copy(contentType = null))
+            onChange(draft.selectType(null))
         }
         ContentType.entries.forEach { type ->
-            if (online && type.episodic) return@forEach
             Choice(stringResource(type.label), draft.contentType == type, horizontalPadding = 9.dp) {
-                onChange(draft.copy(contentType = type))
+                onChange(draft.selectType(type))
+            }
+        }
+    }
+    if (online && draft.includesEpisodes) {
+        FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            Choice(stringResource(R.string.completed_only), draft.completedOnly) {
+                onChange(draft.copy(completedOnly = !draft.completedOnly, minGrossUsd = null))
+            }
+            Choice(stringResource(R.string.mini_series_only), draft.miniSeriesOnly) {
+                onChange(draft.copy(miniSeriesOnly = !draft.miniSeriesOnly, minGrossUsd = null))
             }
         }
     }

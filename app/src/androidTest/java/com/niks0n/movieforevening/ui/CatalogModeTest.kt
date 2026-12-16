@@ -26,6 +26,24 @@ class CatalogModeTest {
 
     private fun item(id: Int) = compose.onNodeWithText(text(id))
 
+    @Test fun liveCompletedSeriesShowsItsDetails() {
+        assumeTrue(InstrumentationRegistry.getArguments().getString("glyanemLive") == "true")
+        item(R.string.choose_solo).performScrollTo().performClick()
+        item(R.string.more_filters).performScrollTo().performClick()
+        item(R.string.type_series).performScrollTo().performClick()
+        item(R.string.completed_only).performScrollTo().performClick()
+        item(R.string.mini_series_only).performScrollTo().performClick()
+        item(R.string.apply).performClick()
+        item(R.string.start_picking).performClick()
+        val status = text(R.string.series_ended)
+        compose.waitUntil(25_000) {
+            compose.onAllNodesWithText(status, substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithContentDescription(text(R.string.details)).performClick()
+        compose.onNodeWithText(text(R.string.mini_series), substring = true).performScrollTo().assertIsDisplayed()
+        item(R.string.got_it).performScrollTo().performClick()
+    }
+
     @Test fun startWithoutSetupLoadsFirstServerDeck() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("glyanemLive") == "true")
         item(R.string.choose_solo).performScrollTo().performClick()
@@ -75,7 +93,12 @@ class CatalogModeTest {
         assertTrue(store.online)
         item(R.string.more_filters).performScrollTo().performClick()
         item(R.string.type_movie).assertIsSelected()
-        item(R.string.type_series).assertDoesNotExist()
+        item(R.string.type_series).performScrollTo().performClick()
+        item(R.string.completed_only).performScrollTo().performClick().assertIsSelected()
+        item(R.string.type_animated_series).assertExists()
+        item(R.string.type_anime_series).assertExists()
+        item(R.string.type_movie).performScrollTo().performClick()
+        item(R.string.completed_only).assertDoesNotExist()
         item(R.string.kinopoisk).assertDoesNotExist()
         item(R.string.imdb).assertExists()
         item(R.string.type_any).performScrollTo().performClick()

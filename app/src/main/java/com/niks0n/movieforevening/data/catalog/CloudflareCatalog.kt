@@ -11,6 +11,7 @@ import javax.net.ssl.HttpsURLConnection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlin.time.Duration.Companion.milliseconds
 
 /** One instance per pool so a language change never invalidates its cursor. */
 internal class CloudflareCatalog(
@@ -51,6 +52,9 @@ internal class CloudflareCatalog(
             add("regions", regions)
         }
         filters.contentType?.let { addProperty("contentType", it.apiValue) }
+        if (filters.contentType == null) addProperty("includeSeries", true)
+        if (filters.completedOnly) addProperty("completedOnly", true)
+        if (filters.miniSeriesOnly) addProperty("miniSeriesOnly", true)
         addProperty("minMinutes", selection.minMovieMinutes)
         addProperty("maxMinutes", selection.maxMinutes)
         filters.minImdb?.let { addProperty("minImdb", it) }
@@ -66,7 +70,7 @@ internal class CloudflareCatalog(
             fetch(payload)
         } catch (_: ConnectException) {
             // Wi-Fi can briefly have no route after wake-up. Retry only connection setup, once.
-            delay(450)
+            delay(450.milliseconds)
             fetch(payload)
         }
     }
@@ -94,7 +98,7 @@ internal class CloudflareCatalog(
         }
     }
 
-    private companion object {
+    internal companion object {
         const val BASE_URL = "https://glyanem-api.nikita-niko40.workers.dev/v1"
     }
 }

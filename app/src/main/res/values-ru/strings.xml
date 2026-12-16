@@ -104,6 +104,29 @@
     <string name="type_cartoon">Мультфильм</string>
     <string name="type_animated_series">Мультсериал</string>
     <string name="type_anime">Аниме</string>
+    <string name="type_anime_series">Аниме-сериал</string>
+    <string name="genre_soap">Мыльная опера</string>
+    <string name="completed_only">Только завершённые сериалы</string>
+    <string name="mini_series_only">Только мини-сериалы</string>
+    <string name="mini_series">Мини-сериал</string>
+    <string name="series_start_year">Год начала показа</string>
+    <string name="series_ended">Завершён</string>
+    <string name="series_canceled">Отменён</string>
+    <string name="series_ongoing">Продолжается</string>
+    <plurals name="season_count">
+        <item quantity="one">%d сезон</item>
+        <item quantity="few">%d сезона</item>
+        <item quantity="many">%d сезонов</item>
+        <item quantity="other">%d сезона</item>
+    </plurals>
+    <plurals name="episode_count">
+        <item quantity="one">%d серия</item>
+        <item quantity="few">%d серии</item>
+        <item quantity="many">%d серий</item>
+        <item quantity="other">%d серии</item>
+    </plurals>
+    <string name="series_compact">%1$d сез. · %2$d сер. · %3$s</string>
+    <string name="estimated_minutes">≈ %1$s</string>
     <string name="minimum_rating">Минимальный рейтинг</string>
     <string name="kinopoisk">Кинопоиск</string>
     <string name="imdb">IMDb</string>

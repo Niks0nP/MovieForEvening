@@ -35,6 +35,8 @@ internal fun Long.grossThreshold() = if (this == 1_000_000_000L) stringResource(
 private fun MovieFilters.summary(): String {
     val text = LocalMovieText.current
     val entries = mutableListOf(stringResource(contentType?.label ?: R.string.type_any))
+    if (completedOnly) entries += stringResource(R.string.completed_only)
+    if (miniSeriesOnly) entries += stringResource(R.string.mini_series_only)
     regions.forEach { entries += it.displayName() }
     minKp?.let { entries += stringResource(R.string.summary_kp, text.threshold(it)) }
     minImdb?.let { entries += stringResource(R.string.summary_imdb, text.threshold(it)) }

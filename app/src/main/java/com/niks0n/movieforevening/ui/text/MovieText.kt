@@ -54,6 +54,7 @@ internal class MovieText(resources: Resources) {
         resources.getString(R.string.api_genre_game).lowercase() to resources.getString(R.string.genre_game),
         resources.getString(R.string.api_genre_talk).lowercase() to resources.getString(R.string.genre_talk),
         resources.getString(R.string.api_genre_reality).lowercase() to resources.getString(R.string.genre_reality),
+        resources.getString(R.string.api_genre_soap).lowercase() to resources.getString(R.string.genre_soap),
         resources.getString(R.string.api_genre_ceremony).lowercase() to resources.getString(R.string.genre_ceremony),
         resources.getString(R.string.api_genre_adult).lowercase() to resources.getString(R.string.genre_adult),
     )
@@ -83,6 +84,7 @@ internal val ContentType.label: Int
         ContentType.CARTOON -> R.string.type_cartoon
         ContentType.ANIMATED_SERIES -> R.string.type_animated_series
         ContentType.ANIME -> R.string.type_anime
+        ContentType.ANIME_SERIES -> R.string.type_anime_series
     }
 
 @Composable

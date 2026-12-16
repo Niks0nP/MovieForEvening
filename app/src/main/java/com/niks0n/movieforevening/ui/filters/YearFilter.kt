@@ -26,7 +26,7 @@ import com.niks0n.movieforevening.ui.theme.control
 
 @Composable
 internal fun YearOptions(draft: MovieFilters, currentYear: Int, error: YearError?, onChange: (MovieFilters) -> Unit) {
-    SectionTitle(stringResource(R.string.release_year))
+    SectionTitle(stringResource(if (draft.seriesOnly) R.string.series_start_year else R.string.release_year))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         YearField(stringResource(R.string.year_from), draft.yearFrom, 1880, Modifier.weight(1f), false) {
             onChange(draft.copy(yearFrom = it))

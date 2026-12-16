@@ -18,9 +18,11 @@ data class Movie(
     val englishTitle: String? = null,
     val productionRegions: Set<ProductionRegion>? = null,
     val testData: Boolean = false,
+    val series: SeriesInfo? = null,
 ) {
     // Older entries in the saved list have no type and were always films.
-    val kind get() = type ?: ContentType.MOVIE
+    val kind get() = if (type == ContentType.ANIME && isSeries) ContentType.ANIME_SERIES
+        else type ?: ContentType.MOVIE
     val episodic get() = isSeries || kind.episodic
 
     fun isValid(): Boolean = runCatching {
@@ -31,6 +33,21 @@ data class Movie(
             (poster == null || (poster.length < 2048 && poster.startsWith("https://"))) &&
             (rating == null || rating in 0.0..10.0) &&
             (imdbRating == null || imdbRating in 0.0..10.0) &&
-            (ageRating == null || ageRating in 0..21) && (grossUsd == null || grossUsd >= 0)
+            (ageRating == null || ageRating in 0..21) && (grossUsd == null || grossUsd >= 0) &&
+            (series == null || episodic && series.isValid(year))
     }.getOrDefault(false)
+}
+
+enum class SeriesStatus { ONGOING, ENDED, CANCELED }
+
+data class SeriesInfo(
+    val seasons: Int,
+    val episodes: Int,
+    val status: SeriesStatus,
+    val endYear: Int? = null,
+    val miniSeries: Boolean = false,
+    val estimatedRuntime: Boolean = false,
+) {
+    fun isValid(start: Int) = seasons > 0 && episodes > 0 && status in SeriesStatus.entries &&
+        (endYear == null || status != SeriesStatus.ONGOING && endYear in start..2100)
 }

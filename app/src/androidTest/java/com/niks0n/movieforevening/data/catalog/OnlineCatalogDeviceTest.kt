@@ -10,6 +10,8 @@ import com.niks0n.movieforevening.model.MovieFilters
 import com.niks0n.movieforevening.model.ProductionRegion
 import com.niks0n.movieforevening.model.Selection
 import kotlinx.coroutines.runBlocking
+import com.google.gson.JsonParser
+import java.net.URL
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,6 +20,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 /** Reads the live Worker on the device. Does not vote, create rooms or modify saved picks. */
 class OnlineCatalogDeviceTest {
@@ -42,7 +45,13 @@ class OnlineCatalogDeviceTest {
     }
 
     @Test fun unfilteredCatalogReachesEveryCardOnce() = runBlocking {
-        val expected = InstrumentationRegistry.getArguments().getString("catalogSize")?.toInt() ?: 2000
+        val expected = InstrumentationRegistry.getArguments().getString("catalogSize")?.toInt()
+            ?: URL("${CloudflareCatalog.BASE_URL}/stats").openConnection().apply {
+                connectTimeout = 8_000
+                readTimeout = 14_000
+            }.getInputStream().bufferedReader().use {
+                JsonParser.parseReader(it).asJsonObject.getAsJsonObject("stats").get("catalogTotal").asInt
+            }
         val choice = Selection(maxMinutes = Selection.ANY_DURATION, filters = MovieFilters(contentType = null))
         val catalog = CloudflareCatalog(context::getString, "ru")
         val ids = mutableSetOf<String>()
@@ -59,13 +68,13 @@ class OnlineCatalogDeviceTest {
             assertEquals(ids.size < expected, page.hasMore)
         }
         assertEquals(expected, ids.size)
-        assertEquals(setOf(ContentType.MOVIE, ContentType.CARTOON, ContentType.ANIME), kinds)
+        assertEquals(ContentType.entries.toSet(), kinds)
     }
 
     @Test fun posterDownloadsAndDecodesWithTheAppImageLoader() = runBlocking {
         val page = CloudflareCatalog(context::getString, "ru").load(Selection(), null)
         val loader = SingletonImageLoader.get(context)
-        val loaded = withTimeout(30_000) {
+        val loaded = withTimeout(30_000.milliseconds) {
             page.movies.take(3).any { movie ->
                 val request = ImageRequest.Builder(context).data(movie.poster).size(320, 480).build()
                 val result = loader.execute(request)

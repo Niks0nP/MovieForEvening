@@ -21,6 +21,7 @@ import com.niks0n.movieforevening.model.Mood
 import com.niks0n.movieforevening.model.MoodChoice
 import com.niks0n.movieforevening.model.Movie
 import com.niks0n.movieforevening.model.MovieBatch
+import com.niks0n.movieforevening.model.ContentType
 import com.niks0n.movieforevening.model.MovieFilters
 import com.niks0n.movieforevening.model.Selection
 import com.niks0n.movieforevening.ui.navigation.Page
@@ -95,7 +96,9 @@ internal class EveningViewModel(
             catalog.online = useOnline
             online = useOnline
             selection = if (online) selection.forOnlineCatalog()
-                else selection.copy(filters = selection.filters.copy(minKp = MovieFilters.defaults(false).minKp))
+                else selection.copy(filters = selection.filters.copy(
+                    minKp = MovieFilters.defaults(false).minKp, completedOnly = false, miniSeriesOnly = false,
+                ))
         }
         page = beforeSettings
     }
@@ -143,7 +146,9 @@ internal class EveningViewModel(
 
     fun applyFilters() {
         if (page != Page.EXTRA_FILTERS || filterDraft.yearError(java.time.Year.now().value) != null) return
-        selection = selection.copy(filters = filterDraft)
+        val resetTime = filterDraft.contentType == ContentType.MOVIE &&
+            selection.filters.contentType != filterDraft.contentType && selection.maxMinutes < 65
+        selection = selection.copy(filters = filterDraft, maxMinutes = if (resetTime) 240 else selection.maxMinutes)
         page = Page.FILTERS
     }
 

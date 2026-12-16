@@ -5,6 +5,7 @@ import com.google.gson.JsonParseException
 import com.niks0n.movieforevening.model.ContentType
 import com.niks0n.movieforevening.model.Movie
 import com.niks0n.movieforevening.model.ProductionRegion
+import com.niks0n.movieforevening.model.SeriesInfo
 import java.io.Reader
 
 internal object CloudflareResponse {
@@ -31,9 +32,11 @@ internal object CloudflareResponse {
         val imdbRating: Double?,
         val ageRating: Int?,
         val grossUsd: Long?,
+        val series: SeriesInfo?,
     ) {
         fun movie(testData: Boolean): Movie? {
             val kind = type?.let(ContentType::fromApi) ?: return null
+            if (kind.episodic != (series != null)) return null
             val regions = productionRegions.orEmpty().mapNotNull { name ->
                 ProductionRegion.entries.find { it.name == name }
             }.toSet()
@@ -50,6 +53,8 @@ internal object CloudflareResponse {
                 ageRating = ageRating,
                 grossUsd = grossUsd,
                 type = kind,
+                isSeries = kind.episodic,
+                series = series,
                 productionRegions = regions.ifEmpty { null },
                 testData = testData,
             ).takeIf(Movie::isValid)

@@ -17,13 +17,7 @@ data class Selection(
         if (filters.contentType == ContentType.MOVIE && maxMinutes in 65 until ANY_DURATION) 65 else 1
 
     // Keep shared choices when switching sources, without carrying demo-only constraints online.
-    fun forOnlineCatalog() = copy(
-        filters = filters.copy(
-            minKp = null,
-            contentType = if (filters.contentType?.episodic == true) ContentType.MOVIE else filters.contentType,
-        ),
-        maxMinutes = if (filters.contentType?.episodic == true && maxMinutes < 65) 240 else maxMinutes,
-    )
+    fun forOnlineCatalog() = copy(filters = filters.copy(minKp = null))
 
     fun allows(movie: Movie) = movie.minutes <= maxMinutes && filters.allows(movie) &&
         (movie.kind != ContentType.MOVIE || movie.minutes >= minMovieMinutes) &&

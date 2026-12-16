@@ -57,7 +57,7 @@ internal fun FiltersScreen(
         Spacer(Modifier.height(8.dp))
         MoreFiltersRow(selection.filters, onMoreFilters)
         GenreOptions(selection, compact, onSelectionChange)
-        DurationOptions(selection, compact, online, onSelectionChange)
+        DurationOptions(selection, compact, onSelectionChange)
     }
 }
 

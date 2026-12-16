@@ -114,7 +114,7 @@ internal class SampleCatalog(text: (Int) -> String) : MovieCatalog {
             listOf(text(R.string.api_genre_drama), text(R.string.api_genre_adventure), text(R.string.api_genre_fantasy)),
             text(R.string.sample_journey_description), art = "journey",
             productionRegions = setOf(ASIA),
-            type = ContentType.ANIME, isSeries = true, rating = 8.7, imdbRating = 8.9, ageRating = 16),
+            type = ContentType.ANIME_SERIES, isSeries = true, rating = 8.7, imdbRating = 8.9, ageRating = 16),
         Movie("sample:brother", text(R.string.sample_brother_title), 1997, 96,
             listOf(text(R.string.api_genre_crime), text(R.string.api_genre_drama)),
             text(R.string.sample_brother_description), art = "brother",

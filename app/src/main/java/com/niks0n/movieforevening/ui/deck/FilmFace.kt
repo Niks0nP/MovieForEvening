@@ -34,6 +34,7 @@ import com.niks0n.movieforevening.ui.text.facts
 import com.niks0n.movieforevening.ui.text.genreNames
 import com.niks0n.movieforevening.ui.text.label
 import com.niks0n.movieforevening.ui.text.scores
+import com.niks0n.movieforevening.ui.text.statusText
 import com.niks0n.movieforevening.ui.theme.Ink
 import com.niks0n.movieforevening.ui.theme.Lilac
 import com.niks0n.movieforevening.ui.theme.Lime
@@ -46,7 +47,8 @@ import com.niks0n.movieforevening.ui.theme.headline
 internal fun FilmFace(movie: Movie, demo: Boolean, modifier: Modifier) {
     Box(modifier) {
         Artwork(movie, Modifier.fillMaxSize())
-        Row(Modifier.padding(16.dp).background(Ink.copy(.74f), CircleShape)
+        Row(Modifier.padding(16.dp).padding(end = if (movie.ageRating == null) 0.dp else 58.dp)
+            .background(Ink.copy(.74f), CircleShape)
             .padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(AppIcons.MovieFilter, null, Modifier.size(16.dp), tint = Lime)
             Spacer(Modifier.width(6.dp))
@@ -55,8 +57,10 @@ internal fun FilmFace(movie: Movie, demo: Boolean, modifier: Modifier) {
                 movie.testData -> R.string.server_test
                 else -> R.string.catalog_provider
             })
-            val label = if (movie.kind == ContentType.MOVIE) source else {
-                stringResource(R.string.card_source, source, stringResource(movie.kind.label))
+            val label = when {
+                movie.episodic -> stringResource(movie.kind.label)
+                movie.kind == ContentType.MOVIE -> source
+                else -> stringResource(R.string.card_source, source, stringResource(movie.kind.label))
             }
             Text(label, style = caption.copy(fontWeight = FontWeight.Bold))
         }
@@ -78,6 +82,11 @@ internal fun FilmFace(movie: Movie, demo: Boolean, modifier: Modifier) {
                 maxLines = 3, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(10.dp))
             Text(movie.facts(withRating = false), style = caption.copy(fontSize = 15.sp), color = Paper.copy(.9f))
+            movie.series?.let { info ->
+                Spacer(Modifier.height(5.dp))
+                Text(stringResource(R.string.series_compact, info.seasons, info.episodes, info.statusText()),
+                    style = caption, color = Paper.copy(.9f))
+            }
             val scores = movie.scores()
             if (scores.isNotEmpty()) {
                 Spacer(Modifier.height(5.dp))

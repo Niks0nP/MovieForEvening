@@ -102,6 +102,26 @@
     <string name="type_cartoon">Animated film</string>
     <string name="type_animated_series">Animated series</string>
     <string name="type_anime">Anime</string>
+    <string name="type_anime_series">Anime series</string>
+    <string name="api_genre_soap" translatable="false">Мыльная опера</string>
+    <string name="genre_soap">Soap opera</string>
+    <string name="completed_only">Completed series only</string>
+    <string name="mini_series_only">Miniseries only</string>
+    <string name="mini_series">Miniseries</string>
+    <string name="series_start_year">First aired</string>
+    <string name="series_ended">Ended</string>
+    <string name="series_canceled">Canceled</string>
+    <string name="series_ongoing">Ongoing</string>
+    <plurals name="season_count">
+        <item quantity="one">%d season</item>
+        <item quantity="other">%d seasons</item>
+    </plurals>
+    <plurals name="episode_count">
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episodes</item>
+    </plurals>
+    <string name="series_compact">%1$d S · %2$d Ep · %3$s</string>
+    <string name="estimated_minutes">≈ %1$s</string>
     <string name="minimum_rating">Minimum rating</string>
     <string name="kinopoisk">Kinopoisk</string>
     <string name="imdb">IMDb</string>

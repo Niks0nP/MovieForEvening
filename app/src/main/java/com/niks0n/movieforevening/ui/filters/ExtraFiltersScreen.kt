@@ -65,7 +65,7 @@ internal fun ExtraFiltersScreen(
             Column { RatingOptions(draft, online, onChange) }
             Column { YearOptions(draft, currentYear, error, onChange) }
             Column { AgeOptions(draft, onChange) }
-            Column { GrossOptions(draft, onChange) }
+            if (!draft.seriesOnly) Column { GrossOptions(draft, onChange) }
         }
         val preview = selection.copy(filters = draft)
         val samples = LocalMovieText.current.samples.movies
