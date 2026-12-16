@@ -60,14 +60,24 @@ import com.niks0n.movieforevening.ui.text.facts
 import com.niks0n.movieforevening.ui.theme.Lilac
 import com.niks0n.movieforevening.ui.theme.Muted
 import com.niks0n.movieforevening.ui.theme.headline
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val RevealMillis = 1850f
+private const val MatchChimeMillis = 135L
 internal val Pop = CubicBezierEasing(.18f, 1.36f, .32f, 1f)
 
 internal fun Float.phase(from: Int, to: Int): Float = ((this - from) / (to - from)).coerceIn(0f, 1f)
 
 @Composable
-internal fun MatchScreen(movie: Movie, lastCard: Boolean, onContinue: () -> Unit, finish: () -> Unit) {
+internal fun MatchScreen(
+    movie: Movie,
+    lastCard: Boolean,
+    onContinue: () -> Unit,
+    playMatchSound: () -> Unit,
+    finish: () -> Unit,
+) {
     var shown by rememberSaveable(movie.id) { mutableStateOf(false) }
     val timeline = remember(movie.id) {
         Animatable(if (shown || !ValueAnimator.areAnimatorsEnabled()) RevealMillis else 0f)
@@ -76,7 +86,12 @@ internal fun MatchScreen(movie: Movie, lastCard: Boolean, onContinue: () -> Unit
     LaunchedEffect(movie.id) {
         if (!shown) {
             shown = true
-            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+            playMatchSound()
+            // The higher note in match_confirm.wav lands after the opening click.
+            launch {
+                delay(MatchChimeMillis.milliseconds)
+                haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+            }
             if (timeline.value == 0f) {
                 timeline.animateTo(RevealMillis, tween(RevealMillis.toInt(), easing = LinearEasing))
             }

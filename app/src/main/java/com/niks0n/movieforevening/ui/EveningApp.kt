@@ -31,6 +31,7 @@ import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.ui.navigation.Page
 import com.niks0n.movieforevening.ui.navigation.PageTransitions
 import com.niks0n.movieforevening.ui.result.MatchScreen
+import com.niks0n.movieforevening.ui.result.rememberMatchSound
 import com.niks0n.movieforevening.ui.text.UserMessage
 import com.niks0n.movieforevening.ui.theme.Ink
 import kotlinx.coroutines.Dispatchers
@@ -61,6 +62,7 @@ internal fun EveningApp(vm: EveningViewModel) {
     }
     var leave by remember { mutableStateOf(false) }
     val confirmExit = vm.inRoom
+    val playMatchSound = rememberMatchSound(inRoom = vm.inRoom)
     val back: () -> Unit = { if (confirmExit) leave = true else vm.back() }
     if (leave && confirmExit) {
         AlertDialog(
@@ -78,7 +80,7 @@ internal fun EveningApp(vm: EveningViewModel) {
             if (page == Page.MATCH) {
                 vm.result?.let { film ->
                     key(film.id) {
-                        MatchScreen(film, vm.lastCard, vm::continueSelection) { vm.endSelection() }
+                        MatchScreen(film, vm.lastCard, vm::continueSelection, playMatchSound) { vm.endSelection() }
                     }
                 }
             } else {
