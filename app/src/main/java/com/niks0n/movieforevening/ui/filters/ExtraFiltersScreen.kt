@@ -33,29 +33,43 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun ExtraFiltersScreen(
+    modifier: Modifier = Modifier,
     selection: Selection,
     draft: MovieFilters,
     online: Boolean,
     onChange: (MovieFilters) -> Unit,
     onBack: () -> Unit,
     onApply: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val currentYear = Year.now().value
     val error = draft.yearError(currentYear)
     val focus = LocalFocusManager.current
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
+
     Column(modifier) {
-        TopBar(stringResource(R.string.filters), onBack) {
-            TextButton(onClick = {
-                focus.clearFocus()
-                onChange(MovieFilters.defaults(online))
-                scope.launch { scroll.animateScrollTo(0) }
-            }) { Text(stringResource(R.string.reset), style = control.copy(fontSize = 15.sp), color = appColors.secondary) }
+        TopBar(
+            label = stringResource(R.string.filters),
+            back = onBack
+        ) {
+            TextButton(
+                onClick = {
+                    focus.clearFocus()
+                    onChange(MovieFilters.defaults(online))
+                    scope.launch { scroll.animateScrollTo(0) }
+                }) {
+                Text(
+                    text = stringResource(R.string.reset),
+                    style = control.copy(fontSize = 15.sp),
+                    color = appColors.secondary
+                )
+            }
         }
         Column(
-            Modifier.weight(1f).verticalScroll(scroll).padding(top = 12.dp, bottom = 16.dp),
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(scroll)
+                .padding(top = 12.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Column { ContentTypeOptions(draft, online, onChange) }
@@ -65,23 +79,40 @@ internal fun ExtraFiltersScreen(
             Column { AgeOptions(draft, onChange) }
             if (!draft.seriesOnly) Column { GrossOptions(draft, onChange) }
         }
+
         val samples = if (online) emptyList() else LocalMovieText.current.samples.movies
         val count = if (online) null else samples.count(selection.copy(filters = draft)::allows)
+
         val note = when {
             error != null -> stringResource(R.string.check_year)
             count == null -> null
             count == 0 -> stringResource(R.string.demo_no_results)
             else -> stringResource(R.string.demo_results, count, samples.size)
         }
+
         if (note != null) {
-            Text(note, Modifier.fillMaxWidth().padding(top = 8.dp), style = caption,
-                textAlign = TextAlign.Center, color = if (error != null || count == 0) appColors.error else appColors.onSurfaceVariant)
+            Text(
+                text = note,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                style = caption,
+                textAlign = TextAlign.Center,
+                color = if (error != null || count == 0) appColors.error else appColors.onSurfaceVariant
+            )
         }
+
         Spacer(Modifier.height(10.dp))
-        Action(stringResource(R.string.apply), AppIcons.Check, enabled = error == null) {
+
+        Action(
+            text = stringResource(R.string.apply),
+            icon = AppIcons.Check,
+            enabled = error == null
+        ) {
             focus.clearFocus()
             onApply()
         }
+
         Spacer(Modifier.height(12.dp))
     }
 }
