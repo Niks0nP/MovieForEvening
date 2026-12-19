@@ -1,5 +1,6 @@
 package com.niks0n.movieforevening.ui.history
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -8,17 +9,23 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.Movie
+import com.niks0n.movieforevening.ui.components.Action
 import com.niks0n.movieforevening.ui.components.AppIcons
 import com.niks0n.movieforevening.ui.components.CinemaDuo
 import com.niks0n.movieforevening.ui.components.FilmRow
@@ -29,23 +36,33 @@ import com.niks0n.movieforevening.ui.components.Title
 import com.niks0n.movieforevening.ui.components.TopBar
 import com.niks0n.movieforevening.ui.components.behindDetails
 import com.niks0n.movieforevening.ui.theme.appColors
+import com.niks0n.movieforevening.ui.theme.control
 
 @Composable
 internal fun HistoryScreen(
     history: List<Movie>,
-    onForget: (Movie) -> Unit,
+    onForget: (Set<String>) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var selected by remember { mutableStateOf<Movie?>(null) }
+    var details by remember { mutableStateOf<Movie?>(null) }
+    var selectedIds by rememberSaveable { mutableStateOf<Set<String>?>(null) }
+    var pendingRemoval by rememberSaveable { mutableStateOf<Set<String>?>(null) }
+    val selection = selectedIds
+
+    BackHandler(enabled = selection != null) { selectedIds = null }
 
     Column(
-        modifier = modifier.behindDetails(selected != null),
+        modifier = modifier.behindDetails(details != null),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        TopBar(
-            label = stringResource(R.string.saved_titles),
-            back = onBack,
+        HistoryTopBar(
+            count = history.size,
+            selectedCount = selection?.size,
+            onBack = { if (selection == null) onBack() else selectedIds = null },
+            onSelect = { all ->
+                selectedIds = if (all) history.mapTo(mutableSetOf(), Movie::id) else emptySet()
+            },
         )
         if (history.isEmpty()) {
             Spacer(Modifier.weight(1f))
@@ -55,7 +72,9 @@ internal fun HistoryScreen(
             Spacer(Modifier.weight(1.6f))
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 contentPadding = PaddingValues(vertical = 12.dp),
             ) {
@@ -63,17 +82,75 @@ internal fun HistoryScreen(
                     FilmRow(
                         movie = movie,
                         modifier = Modifier.animateItem(),
-                        open = { selected = movie },
+                        selected = selection?.contains(movie.id),
+                        onClick = {
+                            when {
+                                selection == null -> details = movie
+                                movie.id in selection -> selectedIds = selection - movie.id
+                                else -> selectedIds = selection + movie.id
+                            }
+                        },
                     ) {
                         RoundIcon(
                             icon = AppIcons.Bookmark,
                             label = stringResource(R.string.unsave),
                             tint = appColors.primary,
-                        ) { onForget(movie) }
+                        ) { pendingRemoval = setOf(movie.id) }
                     }
                 }
             }
+            if (selection != null) {
+                Spacer(Modifier.height(10.dp))
+                Action(
+                    text = stringResource(R.string.remove_selected),
+                    icon = AppIcons.Trash,
+                    enabled = selection.isNotEmpty(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = appColors.errorContainer,
+                        contentColor = appColors.onErrorContainer,
+                    ),
+                ) { pendingRemoval = selection }
+                Spacer(Modifier.height(12.dp))
+            }
         }
     }
-    selected?.let { MovieDetails(it) { selected = null } }
+    details?.let { MovieDetails(it) { details = null } }
+    pendingRemoval?.let { ids ->
+        pendingRemoval = null
+        selectedIds = null
+        onForget(ids)
+    }
+}
+
+@Composable
+private fun HistoryTopBar(
+    count: Int,
+    selectedCount: Int?,
+    onBack: () -> Unit,
+    onSelect: (all: Boolean) -> Unit,
+) {
+    TopBar(
+        label = if (selectedCount == null) {
+            stringResource(R.string.saved_titles)
+        } else {
+            stringResource(R.string.selected_count, selectedCount, count)
+        },
+        back = onBack,
+    ) {
+        if (selectedCount != null) {
+            val allSelected = selectedCount == count
+            TextButton(onClick = { onSelect(!allSelected) }) {
+                Text(
+                    text = stringResource(if (allSelected) R.string.deselect_all else R.string.select_all),
+                    style = control.copy(fontSize = 15.sp),
+                    color = appColors.secondary,
+                )
+            }
+        } else if (count > 0) {
+            RoundIcon(
+                icon = AppIcons.Trash,
+                label = stringResource(R.string.select_for_removal),
+            ) { onSelect(false) }
+        }
+    }
 }

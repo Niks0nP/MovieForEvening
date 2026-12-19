@@ -189,6 +189,15 @@
     <string name="nothing_saved">Пока пусто</string>
     <string name="saved_hint">Здесь будут ваши совпадения и фильмы, которые вы выбрали для себя.</string>
     <string name="unsave">Убрать из сохранённых</string>
+    <string name="select_for_removal">Выбрать для удаления</string>
+    <string name="selected_count">%1$d из %2$d</string>
+    <string name="select_all">Выбрать все</string>
+    <string name="deselect_all">Снять выбор</string>
+    <string name="remove_selected">Удалить выбранное</string>
+    <string name="remove_from_saved_title">Удалить из сохранённых?</string>
+    <string name="remove_from_saved_count">Выбрано %1$d из %2$d</string>
+    <string name="delete">Удалить</string>
+    <string name="cancel">Отмена</string>
     <string name="match_title">MATCH</string>
 
     <!-- Recap -->

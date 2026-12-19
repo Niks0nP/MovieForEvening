@@ -20,6 +20,7 @@ internal object AppIcons {
     private const val flag = "M5 21V5Q5 3 7 3H17Q19 3 19 5V21L12 16.5Z"
     val BookmarkBorder = icon("save", flag)
     val Bookmark = icon("saved", flag, true)
+    val Trash = icon("delete", "M3 6H21M9 6V4Q9 3 10 3H14Q15 3 15 4V6M5 6L6 19Q6 21 8 21H16Q18 21 18 19L19 6M10 10V17M14 10V17")
     val ChevronRight = icon("open", "M9 6L15 12L9 18")
     val Back = icon("back", "M11 5L4 12L11 19M5 12H20")
     val Pair = icon("pair", "M12 8a4 4 0 1 1-8 0a4 4 0 1 1 8 0M1.5 20v-1q0-5 6.5-5t6.5 5v1M16 4.5q4 .6 4 3.8t-4 3.7M18 14.5q4.5 1 4.5 5.5")

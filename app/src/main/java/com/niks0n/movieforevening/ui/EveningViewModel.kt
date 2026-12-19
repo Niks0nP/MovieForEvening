@@ -118,8 +118,8 @@ internal class EveningViewModel(
 
     fun collection() { page = Page.HISTORY }
 
-    fun forget(movie: Movie) {
-        history = catalog.forget(movie, history)
+    fun forget(movieIds: Set<String>) {
+        history = catalog.forget(movieIds, history)
     }
 
     fun setup(alone: Boolean) {

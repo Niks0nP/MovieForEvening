@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -131,6 +132,10 @@ internal fun Action(
     icon: ImageVector? = null,
     main: Boolean = true,
     enabled: Boolean = true,
+    colors: ButtonColors = ButtonDefaults.buttonColors(
+        containerColor = if (main) appColors.primaryContainer else appColors.surfaceContainer,
+        contentColor = if (main) appColors.onPrimaryContainer else appColors.onSurface,
+    ),
     click: () -> Unit,
 ) {
     val source = remember { MutableInteractionSource() }
@@ -141,10 +146,7 @@ internal fun Action(
         shape = CircleShape,
         interactionSource = source,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 13.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (main) appColors.primaryContainer else appColors.surfaceContainer,
-            contentColor = if (main) appColors.onPrimaryContainer else appColors.onSurface,
-        ),
+        colors = colors,
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 58.dp)

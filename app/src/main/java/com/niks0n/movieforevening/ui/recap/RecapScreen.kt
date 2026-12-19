@@ -154,7 +154,7 @@ internal fun RecapScreen(
                         FilmRow(
                             movie = movie,
                             modifier = Modifier,
-                            open = { selected = movie },
+                            onClick = { selected = movie },
                             compact = true,
                         ) {
                             Icon(

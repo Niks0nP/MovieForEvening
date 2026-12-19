@@ -24,8 +24,8 @@ internal class MovieRepository(
     fun savePick(movie: Movie, history: List<Movie>): List<Movie> =
         (listOf(movie) + history).distinctBy(Movie::id).take(50).also(store::saveHistory)
 
-    fun forget(movie: Movie, history: List<Movie>): List<Movie> =
-        history.filterNot { it.id == movie.id }.also(store::saveHistory)
+    fun forget(movieIds: Set<String>, history: List<Movie>): List<Movie> =
+        history.filterNot { it.id in movieIds }.also(store::saveHistory)
 
     fun newPool(selection: Selection, mood: Mood? = null): MoviePool {
         if (!online) return MoviePool(samples, selection)
