@@ -19,11 +19,28 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    val releaseStore = providers.gradleProperty("glyanem.release.storeFile").orNull
+    val releaseSigning = releaseStore?.let { path ->
+        signingConfigs.create("release") {
+            storeFile = rootProject.file(path)
+            storePassword = providers.gradleProperty("glyanem.release.storePassword").get()
+            keyAlias = providers.gradleProperty("glyanem.release.keyAlias").get()
+            keyPassword = providers.gradleProperty("glyanem.release.keyPassword").get()
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = releaseSigning
             optimization {
                 enable = true
             }
+        }
+        // Use the same optimizations for device tests without requiring a publishing key.
+        create("localRelease") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
         }
     }
     compileOptions {

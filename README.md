@@ -98,6 +98,29 @@ Coil получает постеры через `RetrofitPosterClient`, кэши
 
 Семь эмодзи на экране «По настроению» взяты из [набора Apple iOS 17.4 на Emojipedia](https://emojipedia.org/apple/ios-17.4) и хранятся в `app/src/main/res/drawable-nodpi/mood_*.png`. Изображения © Apple Inc. Перед публикацией приложения проверьте права на распространение этих изображений.
 
+## Сборка для установки на телефон
+
+Для проверки оптимизированной версии выберите вариант `localRelease` в окне Build Variants в Android Studio или выполните в PowerShell
+
+```powershell
+.\gradlew.bat :app:assembleLocalRelease
+```
+
+Файл `app/build/outputs/apk/localRelease/app-localRelease.apk` подписан локальным отладочным ключом Android. Используйте его для проверки на телефоне. Обновление поверх установленной версии требует совпадающей подписи.
+
+## Подпись для публикации
+
+В Android Studio выберите **Build → Generate Signed App Bundle or APK** и укажите ключ приложения. Для автоматической подписи через Gradle можно вместо этого указать параметры в пользовательском файле `%USERPROFILE%\.gradle\gradle.properties` за пределами проекта.
+
+| Параметр | Значение |
+|---|---|
+| `glyanem.release.storeFile` | Полный путь к хранилищу ключа с прямыми косыми чертами |
+| `glyanem.release.storePassword` | Пароль хранилища |
+| `glyanem.release.keyAlias` | Имя ключа |
+| `glyanem.release.keyPassword` | Пароль ключа |
+
+После настройки выполните `.\gradlew.bat :app:assembleRelease` для APK или `.\gradlew.bat :app:bundleRelease` для AAB. Без параметров подписи эти команды создают неподписанные файлы. Android отклоняет установку `app-release-unsigned.apk`.
+
 ## Проверка
 
 Откройте корень проекта в Android Studio с Android SDK 37 и JDK 25. В PowerShell выполните
