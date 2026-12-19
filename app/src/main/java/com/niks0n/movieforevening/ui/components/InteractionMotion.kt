@@ -18,7 +18,7 @@ internal fun Modifier.pressScale(source: MutableInteractionSource, down: Float =
     val scale = animateFloatAsState(
         if (pressed) down else 1f,
         spring(dampingRatio = if (pressed) 1f else .62f, stiffness = 840f),
-        label = "Press"
+        label = "Press",
     )
     return graphicsLayer { scaleX = scale.value; scaleY = scale.value }
 }

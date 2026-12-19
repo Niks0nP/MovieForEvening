@@ -42,35 +42,70 @@ internal fun WaitingScreen(invite: Invitation) {
     Hint(stringResource(R.string.invite_hint))
     Spacer(Modifier.height(24.dp))
     Column(
-        Modifier.widthIn(max = 400.dp).fillMaxWidth().background(colors.secondaryContainer, RoundedCornerShape(28.dp))
+        modifier = Modifier
+            .widthIn(max = 400.dp)
+            .fillMaxWidth()
+            .background(colors.secondaryContainer, RoundedCornerShape(28.dp))
             .padding(vertical = 18.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(stringResource(R.string.room_code), color = colors.onSecondaryContainer.copy(.72f), style = control)
-        Text(invite.code.chunked(3).joinToString(" "), color = colors.onSecondaryContainer,
-            style = headline.copy(fontSize = 46.sp, lineHeight = 58.sp, letterSpacing = 2.sp))
-        Spacer(Modifier.fillMaxWidth().height(36.dp).drawBehind {
-            val r = 11.dp.toPx()
-            val y = size.height / 2
-            drawCircle(colors.background, r, Offset(0f, y))
-            drawCircle(colors.background, r, Offset(size.width, y))
-            drawLine(colors.onSecondaryContainer.copy(.35f), Offset(r * 2, y), Offset(size.width - r * 2, y),
-                strokeWidth = 1.5.dp.toPx(),
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 5.dp.toPx())))
-        })
+        Text(
+            text = stringResource(R.string.room_code),
+            color = colors.onSecondaryContainer.copy(.72f),
+            style = control,
+        )
+        Text(
+            text = invite.code.chunked(3).joinToString(" "),
+            color = colors.onSecondaryContainer,
+            style = headline.copy(fontSize = 46.sp, lineHeight = 58.sp, letterSpacing = 2.sp),
+        )
+        Spacer(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(36.dp)
+                .drawBehind {
+                    val r = 11.dp.toPx()
+                    val y = size.height / 2
+                    drawCircle(colors.background, r, Offset(0f, y))
+                    drawCircle(colors.background, r, Offset(size.width, y))
+                    drawLine(
+                        colors.onSecondaryContainer.copy(.35f),
+                        Offset(r * 2, y),
+                        Offset(size.width - r * 2, y),
+                        strokeWidth = 1.5.dp.toPx(),
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 5.dp.toPx())),
+                    )
+                },
+        )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(AppIcons.Wifi, null, Modifier.size(21.dp), tint = colors.onSecondaryContainer)
+            Icon(
+                imageVector = AppIcons.Wifi,
+                contentDescription = null,
+                modifier = Modifier.size(21.dp),
+                tint = colors.onSecondaryContainer,
+            )
             Spacer(Modifier.width(9.dp))
-            Text(stringResource(R.string.room_address, invite.address), color = colors.onSecondaryContainer, style = control)
+            Text(
+                text = stringResource(R.string.room_address, invite.address),
+                color = colors.onSecondaryContainer,
+                style = control,
+            )
         }
     }
     Spacer(Modifier.height(26.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
         CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
         Spacer(Modifier.width(10.dp))
-        Text(stringResource(R.string.waiting_for_connection), style = control)
+        Text(
+            text = stringResource(R.string.waiting_for_connection),
+            style = control,
+        )
     }
     Spacer(Modifier.height(14.dp))
-    Text(stringResource(R.string.trusted_wifi_hint),
-        style = caption, color = colors.onSurfaceVariant, textAlign = TextAlign.Center)
+    Text(
+        text = stringResource(R.string.trusted_wifi_hint),
+        style = caption,
+        color = colors.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
 }

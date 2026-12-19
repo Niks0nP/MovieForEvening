@@ -32,25 +32,53 @@ import com.niks0n.movieforevening.ui.theme.subheading
 
 @Composable
 internal fun Choice(
-    label: String, selected: Boolean, modifier: Modifier = Modifier,
-    horizontalPadding: Dp = 15.dp, click: () -> Unit,
+    label: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    horizontalPadding: Dp = 15.dp,
+    click: () -> Unit,
 ) {
     val colors = appColors
     // Both colors read the same progress during drawing, without recomposing the chip each frame.
     val progress by animateFloatAsState(if (selected) 1f else 0f, tween(180), label = "Filter selection")
-    Box(modifier.heightIn(min = 46.dp).clip(CircleShape).selectable(selected, onClick = click)
-        .padding(vertical = 3.dp).drawBehind {
-            drawRoundRect(lerp(colors.surfaceContainer, colors.secondaryContainer, progress), cornerRadius = CornerRadius(size.minDimension / 2))
-        }.padding(horizontal = horizontalPadding, vertical = 10.dp),
-        contentAlignment = Alignment.Center) {
-        BasicText(label, color = { lerp(colors.onSurface, colors.onSecondaryContainer, progress) },
-            style = control.copy(fontSize = 15.sp, lineHeight = 20.sp, textAlign = TextAlign.Center))
+
+    Box(
+        modifier = modifier
+            .heightIn(min = 46.dp)
+            .clip(CircleShape)
+            .selectable(selected, onClick = click)
+            .padding(vertical = 3.dp)
+            .drawBehind {
+                drawRoundRect(
+                    lerp(colors.surfaceContainer, colors.secondaryContainer, progress),
+                    cornerRadius = CornerRadius(size.minDimension / 2),
+                )
+            }
+            .padding(horizontal = horizontalPadding, vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(
+            text = label,
+            color = { lerp(colors.onSurface, colors.onSecondaryContainer, progress) },
+            style = control.copy(fontSize = 15.sp, lineHeight = 20.sp, textAlign = TextAlign.Center),
+        )
     }
 }
 
 @Composable
 internal fun SectionTitle(title: String, hint: String? = null) {
-    Text(title, Modifier.semantics { heading() }, style = subheading)
-    if (hint != null) Text(hint, Modifier.padding(top = 3.dp), style = caption, color = appColors.onSurfaceVariant)
+    Text(
+        text = title,
+        modifier = Modifier.semantics { heading() },
+        style = subheading,
+    )
+    if (hint != null) {
+        Text(
+            text = hint,
+            modifier = Modifier.padding(top = 3.dp),
+            style = caption,
+            color = appColors.onSurfaceVariant,
+        )
+    }
     Spacer(Modifier.height(7.dp))
 }

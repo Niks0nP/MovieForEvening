@@ -61,50 +61,119 @@ internal fun RecapScreen(
 ) {
     var selected by remember { mutableStateOf<Movie?>(null) }
     val ended = nextBatch == NextBatch.ENDED
-    BoxWithConstraints(modifier.behindDetails(selected != null)) {
+
+    BoxWithConstraints(
+        modifier = modifier.behindDetails(selected != null),
+    ) {
         val short = maxHeight < 540.dp
         val compact = maxHeight < 650.dp
-        Column(if (short) Modifier.verticalScroll(rememberScrollState()).height(640.dp) else Modifier.fillMaxSize()) {
-            TopBar(stringResource(R.string.evening_recap), onBack)
+
+        Column(
+            modifier = if (short) Modifier
+                .verticalScroll(rememberScrollState())
+                .height(640.dp) else Modifier.fillMaxSize(),
+        ) {
+            TopBar(
+                label = stringResource(R.string.evening_recap),
+                back = onBack,
+            )
             Row(
-                Modifier.fillMaxWidth().padding(vertical = if (compact) 4.dp else 10.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = if (compact) 4.dp else 10.dp)
                     .background(appColors.primaryContainer, RoundedCornerShape(24.dp))
                     .padding(if (compact) 12.dp else 16.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(AppIcons.Check, null, Modifier.size(44.dp).background(appColors.onPrimaryContainer, CircleShape).padding(10.dp), tint = appColors.primaryContainer)
+                Icon(
+                    imageVector = AppIcons.Check,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(44.dp)
+                        .background(appColors.onPrimaryContainer, CircleShape)
+                        .padding(10.dp),
+                    tint = appColors.primaryContainer,
+                )
                 Spacer(Modifier.width(14.dp))
                 Column {
-                    Text(stringResource(if (ended) R.string.session_finished else R.string.deck_finished),
-                        style = subheading.copy(fontSize = 19.sp), color = appColors.onPrimaryContainer)
-                    Text(stringResource(R.string.reviewed_count, reviewed), style = caption, color = appColors.onPrimaryContainer.copy(.72f))
+                    Text(
+                        text = stringResource(if (ended) R.string.session_finished else R.string.deck_finished),
+                        style = subheading.copy(fontSize = 19.sp),
+                        color = appColors.onPrimaryContainer,
+                    )
+                    Text(
+                        text = stringResource(R.string.reviewed_count, reviewed),
+                        style = caption,
+                        color = appColors.onPrimaryContainer.copy(.72f),
+                    )
                 }
             }
             if (picks.isEmpty()) {
-                Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
                     CinemaDuo(Modifier.height(112.dp))
                     Spacer(Modifier.height(16.dp))
-                    Text(stringResource(if (solo) R.string.no_picks else R.string.no_matches), style = subheading)
+                    Text(
+                        text = stringResource(if (solo) R.string.no_picks else R.string.no_matches),
+                        style = subheading,
+                    )
                 }
             } else {
-                Row(Modifier.fillMaxWidth().padding(vertical = if (compact) 6.dp else 11.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(if (solo) R.string.your_picks else R.string.matches), style = subheading)
-                    Text(picks.size.toString(), Modifier.padding(start = 9.dp)
-                        .background(appColors.lilacTint, CircleShape).padding(horizontal = 10.dp, vertical = 3.dp),
-                        fontWeight = FontWeight.ExtraBold, color = appColors.secondary)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = if (compact) 6.dp else 11.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(if (solo) R.string.your_picks else R.string.matches),
+                        style = subheading,
+                    )
+                    Text(
+                        text = picks.size.toString(),
+                        modifier = Modifier
+                            .padding(start = 9.dp)
+                            .background(appColors.lilacTint, CircleShape)
+                            .padding(horizontal = 10.dp, vertical = 3.dp),
+                        fontWeight = FontWeight.ExtraBold,
+                        color = appColors.secondary,
+                    )
                 }
-                LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(vertical = 4.dp)) {
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(vertical = 4.dp),
+                ) {
                     items(picks.asReversed(), key = Movie::id) { movie ->
-                        FilmRow(movie, Modifier, { selected = movie }, compact = true) {
-                            Icon(AppIcons.ChevronRight, null, tint = appColors.secondary)
+                        FilmRow(
+                            movie = movie,
+                            modifier = Modifier,
+                            open = { selected = movie },
+                            compact = true,
+                        ) {
+                            Icon(
+                                imageVector = AppIcons.ChevronRight,
+                                contentDescription = null,
+                                tint = appColors.secondary,
+                            )
                         }
                     }
                 }
             }
-            RecapActions(nextBatch, error, solo, demo, onMore, onFinish)
+            RecapActions(
+                state = nextBatch,
+                error = error,
+                solo = solo,
+                demo = demo,
+                onMore = onMore,
+                onFinish = onFinish,
+            )
         }
     }
     selected?.let { MovieDetails(it) { selected = null } }

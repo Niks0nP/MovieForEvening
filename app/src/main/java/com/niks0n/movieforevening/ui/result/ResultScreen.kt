@@ -59,30 +59,82 @@ internal fun ResultScreen(
     modifier: Modifier = Modifier,
 ) {
     var detail by remember(film.id) { mutableStateOf(false) }
+
     BoxWithConstraints(modifier.behindDetails(detail)) {
         val compact = maxHeight < 670.dp
         val poster = minOf(maxWidth * .6f, ((maxHeight - 355.dp) * .68f).coerceIn(126.dp, 232.dp))
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight)
-            .padding(bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            TopBar(stringResource(R.string.your_pick), onBack)
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
+                .padding(bottom = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            TopBar(
+                label = stringResource(R.string.your_pick),
+                back = onBack,
+            )
             Spacer(Modifier.weight(1f))
             val shape = RoundedCornerShape(22.dp)
-            Box(Modifier.padding(top = 20.dp, bottom = 31.dp).width(poster).aspectRatio(.68f),
-                contentAlignment = Alignment.BottomCenter) {
-                Box(Modifier.matchParentSize().rotate(-6f).background(appColors.secondaryContainer, shape))
-                Artwork(film, Modifier.fillMaxSize().clip(shape).border(2.dp, Paper, shape)
-                    .clickable(onClickLabel = stringResource(R.string.details)) { detail = true })
-                Icon(AppIcons.Heart, null, Modifier.offset(y = 18.dp).size(44.dp)
-                    .background(appColors.primaryContainer, CircleShape).padding(10.dp), tint = appColors.onPrimaryContainer)
+
+            Box(
+                modifier = Modifier
+                    .padding(top = 20.dp, bottom = 31.dp)
+                    .width(poster)
+                    .aspectRatio(.68f),
+                contentAlignment = Alignment.BottomCenter,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .rotate(-6f)
+                        .background(appColors.secondaryContainer, shape),
+                )
+                Artwork(
+                    movie = film,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(shape)
+                        .border(2.dp, Paper, shape)
+                        .clickable(onClickLabel = stringResource(R.string.details)) { detail = true },
+                )
+                Icon(
+                    imageVector = AppIcons.Heart,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .offset(y = 18.dp)
+                        .size(44.dp)
+                        .background(appColors.primaryContainer, CircleShape)
+                        .padding(10.dp),
+                    tint = appColors.onPrimaryContainer,
+                )
             }
-            Text(LocalMovieText.current.title(film), style = if (compact) subheading else MaterialTheme.typography.headlineSmall,
-                textAlign = TextAlign.Center)
-            Text(film.facts(), style = MaterialTheme.typography.bodyMedium, color = appColors.onSurfaceVariant,
-                modifier = Modifier.padding(vertical = 6.dp))
-            Text(stringResource(R.string.saved_status), color = appColors.secondary, style = caption)
+            Text(
+                text = LocalMovieText.current.title(film),
+                style = if (compact) subheading else MaterialTheme.typography.headlineSmall,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = film.facts(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = appColors.onSurfaceVariant,
+                modifier = Modifier.padding(vertical = 6.dp),
+            )
+            Text(
+                text = stringResource(R.string.saved_status),
+                color = appColors.secondary,
+                style = caption,
+            )
             Spacer(Modifier.weight(1.3f))
             Spacer(Modifier.height(18.dp))
-            PickActions(lastCard, onContinue, { detail = true }, onFinish)
+            PickActions(
+                lastCard = lastCard,
+                onContinue = onContinue,
+                details = { detail = true },
+                finish = onFinish,
+            )
         }
     }
     if (detail) MovieDetails(film) { detail = false }

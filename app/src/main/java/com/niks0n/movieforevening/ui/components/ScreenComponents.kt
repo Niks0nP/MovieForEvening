@@ -36,65 +36,155 @@ import com.niks0n.movieforevening.ui.theme.headline
 import com.niks0n.movieforevening.ui.theme.subheading
 
 @Composable
-internal fun TopBar(label: String, back: () -> Unit, trailing: @Composable () -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 66.dp), verticalAlignment = Alignment.CenterVertically) {
-        RoundIcon(AppIcons.Back, stringResource(R.string.back), click = back)
+internal fun TopBar(
+    label: String,
+    back: () -> Unit,
+    trailing: @Composable () -> Unit = {},
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 66.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RoundIcon(
+            icon = AppIcons.Back,
+            label = stringResource(R.string.back),
+            click = back,
+        )
         Spacer(Modifier.width(12.dp))
-        Text(label, Modifier.weight(1f), style = subheading)
+        Text(
+            text = label,
+            modifier = Modifier.weight(1f),
+            style = subheading,
+        )
         trailing()
     }
 }
 
 @Composable
-internal fun RoundIcon(icon: ImageVector, label: String, tint: Color = appColors.onSurface, click: () -> Unit) {
+internal fun RoundIcon(
+    icon: ImageVector,
+    label: String,
+    tint: Color = appColors.onSurface,
+    click: () -> Unit,
+) {
     val source = remember { MutableInteractionSource() }
-    IconButton(click, Modifier.size(48.dp).pressScale(source, .87f).background(appColors.surfaceContainer, CircleShape),
-        interactionSource = source) {
-        Icon(icon, label, tint = tint, modifier = Modifier.size(23.dp))
+
+    IconButton(
+        onClick = click,
+        modifier = Modifier
+            .size(48.dp)
+            .pressScale(source, .87f)
+            .background(appColors.surfaceContainer, CircleShape),
+        interactionSource = source,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = tint,
+            modifier = Modifier.size(23.dp),
+        )
     }
 }
 
 @Composable
 internal fun Symbol(icon: ImageVector, tint: Color = appColors.primary) {
-    Box(Modifier.size(78.dp).background(tint.copy(.12f), CircleShape), contentAlignment = Alignment.Center) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(38.dp))
+    Box(
+        modifier = Modifier
+            .size(78.dp)
+            .background(tint.copy(.12f), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(38.dp),
+        )
     }
 }
 
 @Composable
 internal fun Title(text: String) {
-    Text(text, style = headline, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 22.dp, bottom = 10.dp))
+    Text(
+        text = text,
+        style = headline,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(top = 22.dp, bottom = 10.dp),
+    )
 }
 
 @Composable
 internal fun Hint(text: String, center: Boolean = true) {
-    Text(text, style = MaterialTheme.typography.bodyMedium, color = appColors.onSurfaceVariant,
-        textAlign = if (center) TextAlign.Center else TextAlign.Start)
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = appColors.onSurfaceVariant,
+        textAlign = if (center) TextAlign.Center else TextAlign.Start,
+    )
 }
 
 @Composable
-internal fun Action(text: String, icon: ImageVector? = null, main: Boolean = true, enabled: Boolean = true, click: () -> Unit) {
+internal fun Action(
+    text: String,
+    icon: ImageVector? = null,
+    main: Boolean = true,
+    enabled: Boolean = true,
+    click: () -> Unit,
+) {
     val source = remember { MutableInteractionSource() }
-    Button(onClick = click, enabled = enabled, shape = CircleShape, interactionSource = source,
+
+    Button(
+        onClick = click,
+        enabled = enabled,
+        shape = CircleShape,
+        interactionSource = source,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 13.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = if (main) appColors.primaryContainer else appColors.surfaceContainer,
-            contentColor = if (main) appColors.onPrimaryContainer else appColors.onSurface),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp).pressScale(source)) {
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (main) appColors.primaryContainer else appColors.surfaceContainer,
+            contentColor = if (main) appColors.onPrimaryContainer else appColors.onSurface,
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 58.dp)
+            .pressScale(source),
+    ) {
         if (icon != null) {
-            Icon(icon, null, Modifier.size(23.dp))
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(23.dp),
+            )
             Spacer(Modifier.width(10.dp))
         }
-        Text(text, style = control, textAlign = TextAlign.Center)
+        Text(
+            text = text,
+            style = control,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
 @Composable
 internal fun CinemaDuo(modifier: Modifier) {
-    Image(painterResource(R.drawable.evening_duo), contentDescription = null, modifier = modifier.fillMaxWidth())
+    Image(
+        painter = painterResource(R.drawable.evening_duo),
+        contentDescription = null,
+        modifier = modifier.fillMaxWidth(),
+    )
 }
 
 @Composable
 internal fun SectionLabel(text: String, compact: Boolean = false) {
-    Text(text, Modifier.fillMaxWidth().padding(top = if (compact) 10.dp else 22.dp,
-        bottom = if (compact) 6.dp else 10.dp), style = subheading)
+    Text(
+        text = text,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(
+                top = if (compact) 10.dp else 22.dp,
+                bottom = if (compact) 6.dp else 10.dp,
+            ),
+        style = subheading,
+    )
 }

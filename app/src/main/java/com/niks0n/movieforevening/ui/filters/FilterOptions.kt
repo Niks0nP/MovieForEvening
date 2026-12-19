@@ -22,7 +22,11 @@ import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
 
 @Composable
-internal fun GenreOptions(selection: Selection, compact: Boolean, onChange: (Selection) -> Unit) {
+internal fun GenreOptions(
+    selection: Selection,
+    compact: Boolean,
+    onChange: (Selection) -> Unit,
+) {
     val genreKeys = listOf(
         R.string.api_genre_comedy, R.string.api_genre_scifi, R.string.api_genre_drama,
         R.string.api_genre_romance, R.string.api_genre_mystery, R.string.api_genre_adventure,
@@ -30,20 +34,37 @@ internal fun GenreOptions(selection: Selection, compact: Boolean, onChange: (Sel
     )
     SectionLabel(stringResource(R.string.genre_question), compact)
     Text(
-        stringResource(if (selection.genres.size > 1) R.string.genre_match_any else R.string.genre_hint),
-        Modifier.fillMaxWidth().padding(bottom = if (compact) 4.dp else 10.dp), style = caption, color = appColors.onSurfaceVariant
+        text = stringResource(if (selection.genres.size > 1) R.string.genre_match_any else R.string.genre_hint),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = if (compact) 4.dp else 10.dp),
+        style = caption,
+        color = appColors.onSurfaceVariant,
     )
-    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-        Choice(stringResource(R.string.genre_any), selection.genres.isEmpty()) { onChange(selection.toggleGenre(null)) }
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
+    ) {
+        Choice(
+            label = stringResource(R.string.genre_any),
+            selected = selection.genres.isEmpty(),
+        ) { onChange(selection.toggleGenre(null)) }
         genreKeys.forEach { key ->
             val genre = stringResource(key)
-            Choice(LocalMovieText.current.genre(genre), genre in selection.genres) { onChange(selection.toggleGenre(genre)) }
+            Choice(
+                label = LocalMovieText.current.genre(genre),
+                selected = genre in selection.genres,
+            ) { onChange(selection.toggleGenre(genre)) }
         }
     }
 }
 
 @Composable
-internal fun DurationOptions(selection: Selection, compact: Boolean, onChange: (Selection) -> Unit) {
+internal fun DurationOptions(
+    selection: Selection,
+    compact: Boolean,
+    onChange: (Selection) -> Unit,
+) {
     val times = buildList {
         if (selection.filters.contentType != ContentType.MOVIE || selection.maxMinutes < 100) {
             add(30)
@@ -53,14 +74,26 @@ internal fun DurationOptions(selection: Selection, compact: Boolean, onChange: (
     }
     SectionLabel(stringResource(R.string.time_question), compact)
     if (selection.filters.includesEpisodes) {
-        Text(stringResource(R.string.series_time_hint), Modifier.padding(bottom = 6.dp), style = caption, color = appColors.onSurfaceVariant)
+        Text(
+            text = stringResource(R.string.series_time_hint),
+            modifier = Modifier.padding(bottom = 6.dp),
+            style = caption,
+            color = appColors.onSurfaceVariant,
+        )
     }
     times.chunked(2).forEach { pair ->
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             for (minutes in pair) {
                 val label = if (minutes == Selection.ANY_DURATION) stringResource(R.string.time_any)
                     else stringResource(R.string.time_limit, durationText(minutes))
-                Choice(label, selection.maxMinutes == minutes, Modifier.weight(1f)) {
+                Choice(
+                    label = label,
+                    selected = selection.maxMinutes == minutes,
+                    modifier = Modifier.weight(1f),
+                ) {
                     onChange(selection.copy(maxMinutes = minutes))
                 }
             }

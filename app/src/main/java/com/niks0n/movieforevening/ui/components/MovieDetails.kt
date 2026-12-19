@@ -33,44 +33,87 @@ import java.text.NumberFormat
 @Composable
 internal fun MovieDetailsContent(movie: Movie, close: () -> Unit) {
     val text = LocalMovieText.current
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)
-        .padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp)
+            .padding(bottom = 32.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
         Text(text.title(movie), style = headline)
-        Text(listOfNotNull(stringResource(movie.kind.label), movie.facts(withRating = false),
-            movie.ageRating?.let { stringResource(R.string.age_value, it) })
-            .joinToString(stringResource(R.string.meta_separator)), style = control.copy(fontSize = 16.sp), color = appColors.primary)
+        Text(
+            text = listOfNotNull(
+                stringResource(movie.kind.label),
+                movie.facts(withRating = false),
+                movie.ageRating?.let { stringResource(R.string.age_value, it) },
+            )
+                .joinToString(stringResource(R.string.meta_separator)),
+            style = control.copy(fontSize = 16.sp),
+            color = appColors.primary,
+        )
         movie.series?.let { info ->
             val status = listOfNotNull(
-                if (info.miniSeries) stringResource(R.string.mini_series) else null, info.statusText(),
+                if (info.miniSeries) stringResource(R.string.mini_series) else null,
+                info.statusText(),
             ).joinToString(stringResource(R.string.meta_separator))
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(status, style = control, color = appColors.secondary)
-                Text(listOf(
-                    pluralStringResource(R.plurals.season_count, info.seasons, info.seasons),
-                    pluralStringResource(R.plurals.episode_count, info.episodes, info.episodes),
-                ).joinToString(stringResource(R.string.meta_separator)), style = control)
+                Text(
+                    text = status,
+                    style = control,
+                    color = appColors.secondary,
+                )
+                Text(
+                    text = listOf(
+                        pluralStringResource(R.plurals.season_count, info.seasons, info.seasons),
+                        pluralStringResource(R.plurals.episode_count, info.episodes, info.episodes),
+                    ).joinToString(stringResource(R.string.meta_separator)),
+                    style = control,
+                )
             }
         }
         val regions = movie.productionRegions.orEmpty().map { it.displayName() }
         if (regions.isNotEmpty()) {
-            Text(regions.joinToString(stringResource(R.string.meta_separator)), style = caption, color = appColors.onSurfaceVariant)
+            Text(
+                text = regions.joinToString(stringResource(R.string.meta_separator)),
+                style = caption,
+                color = appColors.onSurfaceVariant,
+            )
         }
         val scores = movie.scores()
         if (scores.isNotEmpty()) Text(scores, style = control)
         movie.grossUsd?.let { amount ->
             val value = remember(text.locale, amount) { NumberFormat.getIntegerInstance(text.locale).format(amount) }
-            Text(stringResource(R.string.worldwide_gross, value), style = caption, color = appColors.onSurfaceVariant)
+
+            Text(
+                text = stringResource(R.string.worldwide_gross, value),
+                style = caption,
+                color = appColors.onSurfaceVariant,
+            )
         }
-        Text(movie.genreNames(), style = control.copy(fontSize = 16.sp), color = appColors.secondary)
-        val description = text.description(movie)
         Text(
-            description.ifBlank { stringResource(R.string.missing_description) },
+            text = movie.genreNames(),
+            style = control.copy(fontSize = 16.sp),
+            color = appColors.secondary,
+        )
+        val description = text.description(movie)
+
+        Text(
+            text = description.ifBlank { stringResource(R.string.missing_description) },
             style = MaterialTheme.typography.bodyMedium,
             lineHeight = 24.sp,
         )
         if (movie.id.startsWith("sample:")) {
-            Text(stringResource(R.string.estimated_figures), style = caption, color = appColors.onSurfaceVariant)
+            Text(
+                text = stringResource(R.string.estimated_figures),
+                style = caption,
+                color = appColors.onSurfaceVariant,
+            )
         }
-        Action(stringResource(R.string.got_it), click = close)
+        Action(
+            text = stringResource(R.string.got_it),
+            click = close,
+        )
     }
 }

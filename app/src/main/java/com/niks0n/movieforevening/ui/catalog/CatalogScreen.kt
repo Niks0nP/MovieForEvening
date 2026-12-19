@@ -34,45 +34,89 @@ import com.niks0n.movieforevening.ui.theme.lilacTint
 
 @Composable
 internal fun CatalogScreen(
-    online: Boolean, onSelect: (Boolean) -> Unit,
-    themeMode: ThemeMode, onThemeChange: (ThemeMode) -> Unit,
+    online: Boolean,
+    onSelect: (Boolean) -> Unit,
+    themeMode: ThemeMode,
+    onThemeChange: (ThemeMode) -> Unit,
 ) {
     val count = LocalMovieText.current.samples.movies.size
     SectionLabel(stringResource(R.string.appearance), compact = true)
     ThemePicker(themeMode, onThemeChange)
     SectionLabel(stringResource(R.string.catalog))
     Column(
-        Modifier.fillMaxWidth().selectableGroup(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectableGroup(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         CatalogOption(
-            AppIcons.CloudDone, stringResource(R.string.catalog_online_status),
-            stringResource(R.string.online_catalog_hint), online,
+            icon = AppIcons.CloudDone,
+            title = stringResource(R.string.catalog_online_status),
+            hint = stringResource(R.string.online_catalog_hint),
+            selected = online,
         ) { onSelect(true) }
         CatalogOption(
-            AppIcons.MovieFilter, stringResource(R.string.demo_catalog),
-            pluralStringResource(R.plurals.demo_catalog_hint, count, count), !online,
+            icon = AppIcons.MovieFilter,
+            title = stringResource(R.string.demo_catalog),
+            hint = pluralStringResource(R.plurals.demo_catalog_hint, count, count),
+            selected = !online,
         ) { onSelect(false) }
     }
 }
 
 @Composable
-private fun CatalogOption(icon: ImageVector, title: String, hint: String, selected: Boolean, onClick: () -> Unit) {
+private fun CatalogOption(
+    icon: ImageVector,
+    title: String,
+    hint: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
     val shape = RoundedCornerShape(22.dp)
+
     Row(
-        Modifier.fillMaxWidth().clip(shape)
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
             .background(if (selected) appColors.lilacTint else appColors.surfaceContainer)
-            .border(1.dp, if (selected) appColors.secondary else appColors.surfaceContainer, shape)
+            .border(
+                1.dp,
+                if (selected) appColors.secondary else appColors.surfaceContainer,
+                shape,
+            )
             .selectable(selected, role = Role.RadioButton, onClick = onClick)
             .padding(18.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, Modifier.size(24.dp), tint = if (selected) appColors.secondary else appColors.onSurfaceVariant)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = control, color = appColors.onSurface)
-            Text(hint, style = caption, color = appColors.onSurfaceVariant)
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(24.dp),
+            tint = if (selected) appColors.secondary else appColors.onSurfaceVariant,
+        )
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = title,
+                style = control,
+                color = appColors.onSurface,
+            )
+            Text(
+                text = hint,
+                style = caption,
+                color = appColors.onSurfaceVariant,
+            )
         }
-        if (selected) Icon(AppIcons.Check, null, Modifier.size(20.dp), tint = appColors.primary)
+        if (selected) {
+            Icon(
+                imageVector = AppIcons.Check,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = appColors.primary,
+            )
+        }
     }
 }

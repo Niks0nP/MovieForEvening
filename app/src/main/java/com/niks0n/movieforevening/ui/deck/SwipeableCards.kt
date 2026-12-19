@@ -46,7 +46,8 @@ import kotlinx.coroutines.launch
 
 private val CardShape = RoundedCornerShape(32.dp)
 // Rasterize the rounded corners together with the static poster before the card rotates.
-private val FaceLayer = Modifier.fillMaxSize()
+private val FaceLayer = Modifier
+    .fillMaxSize()
     .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
     .clip(CardShape)
 private val SwipeOut = CubicBezierEasing(.26f, .52f, .52f, 1f)
@@ -84,57 +85,78 @@ internal fun ColumnScope.SwipeableCards(
             busy = false
         }
     }
-    Box(Modifier.fillMaxWidth().weight(1f).onSizeChanged { width = it.width.coerceAtLeast(1) }.pointerInput(movie.id) {
-        val tracker = VelocityTracker()
-        detectHorizontalDragGestures(
-            onDragStart = { tracker.resetTracking() },
-            onDragCancel = { settle(null) },
-            onDragEnd = {
-                val choice = if (abs(offset) >= width * .23f) offset > 0 else null
-                settle(choice, tracker.calculateVelocity().x)
-            }
-        ) { change, amount ->
-            change.consume()
-            tracker.addPosition(change.uptimeMillis, change.position)
-            if (isActive && !busy) offset += amount
-        }
-    }) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .weight(1f)
+            .onSizeChanged { width = it.width.coerceAtLeast(1) }
+            .pointerInput(movie.id) {
+                val tracker = VelocityTracker()
+                detectHorizontalDragGestures(
+                    onDragStart = { tracker.resetTracking() },
+                    onDragCancel = { settle(null) },
+                    onDragEnd = {
+                        val choice = if (abs(offset) >= width * .23f) offset > 0 else null
+                        settle(choice, tracker.calculateVelocity().x)
+                    }
+                ) { change, amount ->
+                    change.consume()
+                    tracker.addPosition(change.uptimeMillis, change.position)
+                    if (isActive && !busy) offset += amount
+                }
+            },
+    ) {
         // Keep the preview's artwork, text layouts and Coil request when it moves to the front.
         for (depth in 1 downTo 0) {
             val front = depth == 0
             val film = if (front) movie else next ?: continue
             key(film.id) {
-                val input = if (front) Modifier.clickable(
-                    interactionSource = null,
-                    indication = null,
-                    role = Role.Button,
-                    onClickLabel = stringResource(R.string.details),
-                    onClick = openDetails,
-                ) else Modifier.clearAndSetSemantics { }
-                Box(Modifier.fillMaxSize().graphicsLayer {
-                    if (front) {
-                        translationX = offset
-                        rotationZ = 11 * offset / width
-                        translationY = -abs(offset) * .046f
-                    } else {
-                        val lifted = (abs(offset) / width).coerceIn(0f, 1f)
-                        scaleX = .935f + .065f * lifted
-                        scaleY = scaleX
-                        translationY = 12.dp.toPx() * (1f - lifted)
-                        // Keep loading the preview. Only paint it when it can peek out from behind the front.
-                        val covered = lifted == 0f && size.height * (1f - scaleY) / 2f >= translationY
-                        alpha = if (covered) 0f else 1f
-                    }
-                }.then(input)) {
-                    FilmFace(film, demo, FaceLayer)
+                val input = if (front) Modifier
+                    .clickable(
+                        interactionSource = null,
+                        indication = null,
+                        role = Role.Button,
+                        onClickLabel = stringResource(R.string.details),
+                        onClick = openDetails,
+                    ) else Modifier.clearAndSetSemantics { }
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            if (front) {
+                                translationX = offset
+                                rotationZ = 11 * offset / width
+                                translationY = -abs(offset) * .046f
+                            } else {
+                                val lifted = (abs(offset) / width).coerceIn(0f, 1f)
+                                scaleX = .935f + .065f * lifted
+                                scaleY = scaleX
+                                translationY = 12.dp.toPx() * (1f - lifted)
+                                // Keep loading the preview. Only paint it when it can peek out from behind the front.
+                                val covered = lifted == 0f && size.height * (1f - scaleY) / 2f >= translationY
+                                alpha = if (covered) 0f else 1f
+                            }
+                        }
+                        .then(input),
+                ) {
+                    FilmFace(
+                        movie = film,
+                        demo = demo,
+                        modifier = FaceLayer,
+                    )
                     if (front) {
                         VoteFeedback { offset / width }
                     } else {
                         // Dim an opaque card with a tint instead of alpha-blending an offscreen copy.
-                        Box(Modifier.matchParentSize().graphicsLayer {
-                            compositingStrategy = CompositingStrategy.ModulateAlpha
-                            alpha = .42f * (1f - (abs(offset) / width).coerceAtMost(1f))
-                        }.background(Ink, CardShape))
+                        Box(
+                            modifier = Modifier
+                                .matchParentSize()
+                                .graphicsLayer {
+                                    compositingStrategy = CompositingStrategy.ModulateAlpha
+                                    alpha = .42f * (1f - (abs(offset) / width).coerceAtMost(1f))
+                                }
+                                .background(Ink, CardShape),
+                        )
                     }
                 }
             }
@@ -147,11 +169,18 @@ internal fun ColumnScope.SwipeableCards(
 private fun VoteFeedback(displacement: () -> Float) {
     for (like in listOf(false, true)) {
         val color = if (like) Lime else Coral
-        Box(Modifier.fillMaxSize().graphicsLayer {
-            compositingStrategy = CompositingStrategy.ModulateAlpha
-            val amount = displacement() * if (like) 1 else -1
-            alpha = (amount / .23f).coerceIn(0f, 1f)
-        }.background(color.copy(.18f), CardShape), contentAlignment = Alignment.Center) {
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    compositingStrategy = CompositingStrategy.ModulateAlpha
+                    val amount = displacement() * if (like) 1 else -1
+                    alpha = (amount / .23f).coerceIn(0f, 1f)
+                }
+                .background(color.copy(.18f), CardShape),
+            contentAlignment = Alignment.Center,
+        ) {
             Symbol(if (like) AppIcons.Heart else AppIcons.Cross, color)
         }
     }

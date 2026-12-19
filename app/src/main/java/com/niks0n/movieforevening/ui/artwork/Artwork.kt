@@ -24,10 +24,18 @@ import com.niks0n.movieforevening.ui.theme.Ink
 import com.niks0n.movieforevening.ui.theme.appColors
 
 @Composable
-internal fun Artwork(movie: Movie, modifier: Modifier, thumbnail: Boolean = false, preview: Boolean = false) {
+internal fun Artwork(
+    movie: Movie,
+    modifier: Modifier,
+    thumbnail: Boolean = false,
+    preview: Boolean = false,
+) {
     val url = movie.poster
     var failed by remember(url) { mutableStateOf(false) }
-    Box(modifier.background(if (preview) Ink else appColors.outlineVariant)) {
+
+    Box(
+        modifier = modifier.background(if (preview) Ink else appColors.outlineVariant),
+    ) {
         if (url != null && !failed) {
             val context = LocalContext.current
             val request = remember(context, url, thumbnail, preview) {
@@ -51,7 +59,14 @@ internal fun Artwork(movie: Movie, modifier: Modifier, thumbnail: Boolean = fals
                 val image by produceState(PosterCache[poster]) {
                     if (value == null) value = PosterCache.render(poster)
                 }
-                image?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                image?.let {
+                    Image(
+                        bitmap = it,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                    )
+                }
             }
         }
     }

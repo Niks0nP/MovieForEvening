@@ -26,10 +26,18 @@ import com.niks0n.movieforevening.ui.theme.control
 import kotlin.math.roundToInt
 
 @Composable
-internal fun RatingOptions(draft: MovieFilters, online: Boolean, onChange: (MovieFilters) -> Unit) {
+internal fun RatingOptions(
+    draft: MovieFilters,
+    online: Boolean,
+    onChange: (MovieFilters) -> Unit,
+) {
     SectionTitle(stringResource(R.string.minimum_rating))
-    Column(Modifier.fillMaxWidth().background(appColors.surfaceContainer, RoundedCornerShape(24.dp))
-        .padding(horizontal = 16.dp, vertical = 10.dp)) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(appColors.surfaceContainer, RoundedCornerShape(24.dp))
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+    ) {
         if (!online) {
             RatingControl(stringResource(R.string.kinopoisk), draft.minKp) { onChange(draft.copy(minKp = it)) }
             HorizontalDivider(color = appColors.outlineVariant)
@@ -39,22 +47,46 @@ internal fun RatingOptions(draft: MovieFilters, online: Boolean, onChange: (Movi
 }
 
 @Composable
-private fun RatingControl(name: String, rating: Double?, onRating: (Double?) -> Unit) {
+private fun RatingControl(
+    name: String,
+    rating: Double?,
+    onRating: (Double?) -> Unit,
+) {
     val label = stringResource(R.string.minimum_rating_accessibility, name)
     val value = rating?.let { stringResource(R.string.rating_min, LocalMovieText.current.threshold(it)) }
         ?: stringResource(R.string.rating_any)
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(name, Modifier.weight(1f), style = control)
-        Text(value, style = control, color = appColors.secondary)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = name,
+            modifier = Modifier.weight(1f),
+            style = control,
+        )
+        Text(
+            text = value,
+            style = control,
+            color = appColors.secondary,
+        )
     }
     Slider(
-        value = rating?.toFloat() ?: 0f, valueRange = 0f..10f, steps = 19,
+        value = rating?.toFloat() ?: 0f,
+        valueRange = 0f..10f,
+        steps = 19,
         onValueChange = { raw -> onRating(((raw * 2).roundToInt() / 2.0).takeIf { it > 0 }) },
-        modifier = Modifier.fillMaxWidth().semantics {
-            contentDescription = label
-            stateDescription = value
-        },
-        colors = SliderDefaults.colors(thumbColor = appColors.secondary, activeTrackColor = appColors.secondary,
-            inactiveTrackColor = appColors.outlineVariant, activeTickColor = appColors.onSecondary.copy(.35f), inactiveTickColor = appColors.onSurfaceVariant.copy(.4f))
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics {
+                contentDescription = label
+                stateDescription = value
+            },
+        colors = SliderDefaults.colors(
+            thumbColor = appColors.secondary,
+            activeTrackColor = appColors.secondary,
+            inactiveTrackColor = appColors.outlineVariant,
+            activeTickColor = appColors.onSecondary.copy(.35f),
+            inactiveTickColor = appColors.onSurfaceVariant.copy(.4f),
+        ),
     )
 }

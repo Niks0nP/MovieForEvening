@@ -1,16 +1,31 @@
 package com.niks0n.movieforevening.data.catalog
 
+import androidx.annotation.Keep
 import com.google.gson.Gson
 import com.google.gson.JsonParseException
 import com.niks0n.movieforevening.model.ContentType
 import com.niks0n.movieforevening.model.Movie
 import com.niks0n.movieforevening.model.ProductionRegion
 import com.niks0n.movieforevening.model.SeriesInfo
+import okhttp3.ResponseBody
+import retrofit2.Converter
+import retrofit2.Retrofit
 import java.io.Reader
+import java.lang.reflect.Type
 
-internal object CloudflareResponse {
+internal object CloudflareResponse : Converter.Factory() {
     private val gson = Gson()
 
+    override fun responseBodyConverter(
+        type: Type,
+        annotations: Array<out Annotation>,
+        retrofit: Retrofit,
+    ): Converter<ResponseBody, CatalogPage>? {
+        if (type != CatalogPage::class.java) return null
+        return Converter { body -> body.charStream().use(::parse) }
+    }
+
+    @Keep
     private class Page(
         val movies: List<Card?>?,
         val nextCursor: String?,
@@ -18,6 +33,7 @@ internal object CloudflareResponse {
         val demo: Boolean,
     )
 
+    @Keep
     private class Card(
         val id: String?,
         val title: String?,

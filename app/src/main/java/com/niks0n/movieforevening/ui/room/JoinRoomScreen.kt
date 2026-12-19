@@ -50,29 +50,51 @@ internal fun JoinRoomScreen(
     Title(stringResource(R.string.enter_code))
     Hint(stringResource(R.string.room_code_hint))
     Spacer(Modifier.height(26.dp))
-    OutlinedTextField(code, onCodeChange,
-        Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text(stringResource(R.string.six_digits)) },
+    OutlinedTextField(
+        value = code,
+        onValueChange = onCodeChange,
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        placeholder = { Text(stringResource(R.string.six_digits)) },
         textStyle = headline.copy(fontSize = 30.sp, lineHeight = 38.sp, letterSpacing = 5.sp),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-        shape = RoundedCornerShape(20.dp))
-    TextButton({
-        manual = !manual
-        if (!manual) onAddressChange("")
-    }) { Text(stringResource(if (manual) R.string.discover_automatically else R.string.manual_ip)) }
+        shape = RoundedCornerShape(20.dp),
+    )
+    TextButton(
+        onClick = {
+            manual = !manual
+            if (!manual) onAddressChange("")
+        },
+    ) {
+        Text(
+            text = stringResource(if (manual) R.string.discover_automatically else R.string.manual_ip),
+        )
+    }
     AnimatedVisibility(
         visible = manual,
         enter = expandVertically(tween(265, easing = Settle), expandFrom = Alignment.Top) + fadeIn(),
-        exit = shrinkVertically(tween(200), shrinkTowards = Alignment.Top) + fadeOut()
+        exit = shrinkVertically(tween(200), shrinkTowards = Alignment.Top) + fadeOut(),
     ) {
         Column {
-            OutlinedTextField(address, onAddressChange,
-                Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.host_ip)) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), shape = RoundedCornerShape(20.dp))
+            OutlinedTextField(
+                value = address,
+                onValueChange = onAddressChange,
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                label = { Text(stringResource(R.string.host_ip)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                shape = RoundedCornerShape(20.dp),
+            )
             Spacer(Modifier.height(8.dp))
             Hint(stringResource(R.string.manual_ip_hint))
         }
     }
     Spacer(Modifier.height(20.dp))
     val canConnect = code.length == 6 && (!manual || privateAddress(address) != null)
-    Action(stringResource(R.string.connect), enabled = canConnect, click = onConnect)
+
+    Action(
+        text = stringResource(R.string.connect),
+        enabled = canConnect,
+        click = onConnect,
+    )
 }

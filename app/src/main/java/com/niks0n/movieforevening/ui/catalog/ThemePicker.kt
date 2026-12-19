@@ -41,7 +41,12 @@ import com.niks0n.movieforevening.ui.theme.appColors
 
 @Composable
 internal fun ThemePicker(current: ThemeMode, onSelect: (ThemeMode) -> Unit) {
-    Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         ThemeMode.entries.forEach { mode ->
             val selected = mode == current
             val shape = RoundedCornerShape(18.dp)
@@ -51,15 +56,27 @@ internal fun ThemePicker(current: ThemeMode, onSelect: (ThemeMode) -> Unit) {
                 ThemeMode.DARK -> R.string.theme_dark
             }
             Column(
-                Modifier.weight(1f).clip(shape).selectable(selected, role = Role.RadioButton) { onSelect(mode) },
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(shape)
+                    .selectable(selected, role = Role.RadioButton) { onSelect(mode) },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(
-                    Modifier.fillMaxWidth().clip(shape)
-                        .border(if (selected) 2.dp else 1.dp,
-                            if (selected) appColors.secondary else appColors.outlineVariant, shape)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(shape)
+                        .border(
+                            if (selected) 2.dp else 1.dp,
+                            if (selected) appColors.secondary else appColors.outlineVariant,
+                            shape,
+                        ),
                 ) {
-                    Canvas(Modifier.fillMaxWidth().height(78.dp)) {
+                    Canvas(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(78.dp),
+                    ) {
                         when (mode) {
                             ThemeMode.LIGHT -> preview(LightColors)
                             ThemeMode.DARK -> preview(DarkColors)
@@ -69,15 +86,27 @@ internal fun ThemePicker(current: ThemeMode, onSelect: (ThemeMode) -> Unit) {
                             }
                         }
                     }
-                    if (selected) Icon(
-                        AppIcons.Check, null, tint = appColors.onSecondary,
-                        modifier = Modifier.align(Alignment.TopEnd).padding(7.dp).size(20.dp)
-                            .background(appColors.secondary, CircleShape).padding(3.dp),
-                    )
+                    if (selected) {
+                        Icon(
+                            imageVector = AppIcons.Check,
+                            contentDescription = null,
+                            tint = appColors.onSecondary,
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(7.dp)
+                                .size(20.dp)
+                                .background(appColors.secondary, CircleShape)
+                                .padding(3.dp),
+                        )
+                    }
                 }
-                Text(stringResource(label), Modifier.padding(vertical = 8.dp), textAlign = TextAlign.Center,
+                Text(
+                    text = stringResource(label),
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    textAlign = TextAlign.Center,
                     color = if (selected) appColors.secondary else appColors.onSurface,
-                    style = MaterialTheme.typography.labelMedium)
+                    style = MaterialTheme.typography.labelMedium,
+                )
             }
         }
     }
@@ -88,6 +117,16 @@ private fun DrawScope.preview(colors: ColorScheme) {
     val x = size.width * .14f
     val radius = CornerRadius(8.dp.toPx())
     drawCircle(colors.secondaryContainer, 7.dp.toPx(), Offset(x + 7.dp.toPx(), 19.dp.toPx()))
-    drawRoundRect(colors.onSurface, Offset(x, 34.dp.toPx()), Size(size.width * .44f, 5.dp.toPx()), radius)
-    drawRoundRect(colors.primaryContainer, Offset(x, 48.dp.toPx()), Size(size.width * .72f, 15.dp.toPx()), radius)
+    drawRoundRect(
+        colors.onSurface,
+        Offset(x, 34.dp.toPx()),
+        Size(size.width * .44f, 5.dp.toPx()),
+        radius,
+    )
+    drawRoundRect(
+        colors.primaryContainer,
+        Offset(x, 48.dp.toPx()),
+        Size(size.width * .72f, 15.dp.toPx()),
+        radius,
+    )
 }

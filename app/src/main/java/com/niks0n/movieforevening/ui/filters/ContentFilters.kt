@@ -21,33 +21,42 @@ private val grossOptions = listOf(10L, 50L, 100L, 500L, 1000L).map { it * 1_000_
 internal fun ContentTypeOptions(
     draft: MovieFilters,
     online: Boolean,
-    onChange: (MovieFilters) -> Unit
+    onChange: (MovieFilters) -> Unit,
 ) {
     SectionTitle(stringResource(R.string.content_type))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         Choice(
-            stringResource(R.string.type_any),
-            draft.contentType == null,
-            horizontalPadding = 9.dp
+            label = stringResource(R.string.type_any),
+            selected = draft.contentType == null,
+            horizontalPadding = 9.dp,
         ) {
             onChange(draft.selectType(null))
         }
         ContentType.entries.forEach { type ->
             Choice(
-                stringResource(type.label),
-                draft.contentType == type,
-                horizontalPadding = 9.dp
+                label = stringResource(type.label),
+                selected = draft.contentType == type,
+                horizontalPadding = 9.dp,
             ) {
                 onChange(draft.selectType(type))
             }
         }
     }
     if (online && draft.includesEpisodes) {
-        FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            Choice(stringResource(R.string.completed_only), draft.completedOnly) {
+        FlowRow(
+            modifier = Modifier.padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            Choice(
+                label = stringResource(R.string.completed_only),
+                selected = draft.completedOnly,
+            ) {
                 onChange(draft.copy(completedOnly = !draft.completedOnly, minGrossUsd = null))
             }
-            Choice(stringResource(R.string.mini_series_only), draft.miniSeriesOnly) {
+            Choice(
+                label = stringResource(R.string.mini_series_only),
+                selected = draft.miniSeriesOnly,
+            ) {
                 onChange(draft.copy(miniSeriesOnly = !draft.miniSeriesOnly, minGrossUsd = null))
             }
         }
@@ -56,16 +65,19 @@ internal fun ContentTypeOptions(
 
 @Composable
 internal fun AgeOptions(draft: MovieFilters, onChange: (MovieFilters) -> Unit) {
-    SectionTitle(stringResource(R.string.age_limit), stringResource(R.string.age_limit_hint))
+    SectionTitle(
+        title = stringResource(R.string.age_limit),
+        hint = stringResource(R.string.age_limit_hint),
+    )
     FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         Choice(
-            stringResource(R.string.age_any),
-            draft.maxAge == null
+            label = stringResource(R.string.age_any),
+            selected = draft.maxAge == null,
         ) { onChange(draft.copy(maxAge = null)) }
         listOf(0, 6, 12, 16, 18).forEach { age ->
             Choice(
-                stringResource(R.string.age_value, age),
-                draft.maxAge == age
+                label = stringResource(R.string.age_value, age),
+                selected = draft.maxAge == age,
             ) { onChange(draft.copy(maxAge = age)) }
         }
     }
@@ -73,22 +85,30 @@ internal fun AgeOptions(draft: MovieFilters, onChange: (MovieFilters) -> Unit) {
 
 @Composable
 internal fun GrossOptions(draft: MovieFilters, onChange: (MovieFilters) -> Unit) {
-    SectionTitle(stringResource(R.string.box_office), stringResource(R.string.box_office_hint))
+    SectionTitle(
+        title = stringResource(R.string.box_office),
+        hint = stringResource(R.string.box_office_hint),
+    )
     FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         Choice(
-            stringResource(R.string.box_office_any),
-            draft.minGrossUsd == null
+            label = stringResource(R.string.box_office_any),
+            selected = draft.minGrossUsd == null,
         ) { onChange(draft.copy(minGrossUsd = null)) }
         grossOptions.forEach { amount ->
-            Choice(amount.grossThreshold(), draft.minGrossUsd == amount) {
+            Choice(
+                label = amount.grossThreshold(),
+                selected = draft.minGrossUsd == amount,
+            ) {
                 onChange(draft.copy(minGrossUsd = amount))
             }
         }
     }
     if (draft.minGrossUsd != null) {
         Text(
-            stringResource(R.string.missing_gross_hint),
-            Modifier.padding(top = 6.dp), color = appColors.onSurfaceVariant, style = caption
+            text = stringResource(R.string.missing_gross_hint),
+            modifier = Modifier.padding(top = 6.dp),
+            color = appColors.onSurfaceVariant,
+            style = caption,
         )
     }
 }

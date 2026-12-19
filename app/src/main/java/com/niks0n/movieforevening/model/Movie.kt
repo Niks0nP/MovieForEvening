@@ -1,5 +1,7 @@
 package com.niks0n.movieforevening.model
 
+import androidx.annotation.Keep
+
 data class Movie(
     val id: String,
     val title: String,
@@ -38,8 +40,10 @@ data class Movie(
     }.getOrDefault(false)
 }
 
+@Keep
 enum class SeriesStatus { ONGOING, ENDED, CANCELED }
 
+@Keep
 data class SeriesInfo(
     val seasons: Int,
     val episodes: Int,

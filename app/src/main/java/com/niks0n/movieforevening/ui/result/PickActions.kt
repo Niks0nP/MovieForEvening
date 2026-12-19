@@ -16,10 +16,35 @@ import com.niks0n.movieforevening.ui.components.Action
 import com.niks0n.movieforevening.ui.theme.appColors
 
 @Composable
-internal fun PickActions(lastCard: Boolean, onContinue: () -> Unit, details: () -> Unit, finish: () -> Unit) {
-    Action(stringResource(if (lastCard) R.string.view_results else R.string.continue_picking), click = onContinue)
-    FlowRow(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-        TextButton(details) { Text(stringResource(R.string.details), color = appColors.secondary, fontSize = 16.sp) }
-        TextButton(finish) { Text(stringResource(R.string.finish_picking), color = appColors.onSurface, fontSize = 16.sp) }
+internal fun PickActions(
+    lastCard: Boolean,
+    onContinue: () -> Unit,
+    details: () -> Unit,
+    finish: () -> Unit,
+) {
+    Action(
+        text = stringResource(if (lastCard) R.string.view_results else R.string.continue_picking),
+        click = onContinue,
+    )
+    FlowRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+    ) {
+        TextButton(details) {
+            Text(
+                text = stringResource(R.string.details),
+                color = appColors.secondary,
+                fontSize = 16.sp,
+            )
+        }
+        TextButton(finish) {
+            Text(
+                text = stringResource(R.string.finish_picking),
+                color = appColors.onSurface,
+                fontSize = 16.sp,
+            )
+        }
     }
 }

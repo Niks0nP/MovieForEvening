@@ -13,15 +13,22 @@ internal val appColors: ColorScheme
     @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme
 
 private val shapes = Shapes(
-    extraSmall = RoundedCornerShape(10.dp), small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(20.dp), large = RoundedCornerShape(26.dp),
-    extraLarge = RoundedCornerShape(32.dp)
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(26.dp),
+    extraLarge = RoundedCornerShape(32.dp),
 )
 
 @Composable
-fun MovieForEveningTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+fun MovieForEveningTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit,
+) {
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColors else LightColors,
-        typography = GlyanemType, shapes = shapes, content = content,
+        typography = GlyanemType,
+        shapes = shapes,
+        content = content,
     )
 }

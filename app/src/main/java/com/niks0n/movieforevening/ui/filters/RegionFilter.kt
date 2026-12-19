@@ -12,13 +12,24 @@ import com.niks0n.movieforevening.ui.text.displayName
 
 @Composable
 internal fun RegionOptions(draft: MovieFilters, onChange: (MovieFilters) -> Unit) {
-    SectionTitle(stringResource(R.string.production_country), stringResource(R.string.region_hint))
+    SectionTitle(
+        title = stringResource(R.string.production_country),
+        hint = stringResource(R.string.region_hint),
+    )
     FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-        Choice(stringResource(R.string.region_any), draft.regions.isEmpty(), horizontalPadding = 10.dp) {
+        Choice(
+            label = stringResource(R.string.region_any),
+            selected = draft.regions.isEmpty(),
+            horizontalPadding = 10.dp,
+        ) {
             onChange(draft.toggleRegion(null))
         }
         ProductionRegion.entries.forEach { region ->
-            Choice(region.displayName(), region in draft.regions, horizontalPadding = 10.dp) {
+            Choice(
+                label = region.displayName(),
+                selected = region in draft.regions,
+                horizontalPadding = 10.dp,
+            ) {
                 onChange(draft.toggleRegion(region))
             }
         }

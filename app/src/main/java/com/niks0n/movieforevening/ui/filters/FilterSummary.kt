@@ -53,14 +53,41 @@ private fun MovieFilters.summary(): String {
 
 @Composable
 internal fun MoreFiltersRow(filters: MovieFilters, edit: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(appColors.lilacTint)
-        .clickable(onClick = edit).padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Icon(AppIcons.Tune, null, tint = appColors.secondary)
-        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Text(stringResource(R.string.more_filters), style = control, color = appColors.secondary)
-            Text(filters.summary(), style = caption, color = appColors.onSurface)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(appColors.lilacTint)
+            .clickable(onClick = edit)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = AppIcons.Tune,
+            contentDescription = null,
+            tint = appColors.secondary,
+        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 12.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.more_filters),
+                style = control,
+                color = appColors.secondary,
+            )
+            Text(
+                text = filters.summary(),
+                style = caption,
+                color = appColors.onSurface,
+            )
         }
-        Icon(AppIcons.ChevronRight, null, tint = appColors.secondary, modifier = Modifier.size(20.dp))
+        Icon(
+            imageVector = AppIcons.ChevronRight,
+            contentDescription = null,
+            tint = appColors.secondary,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }

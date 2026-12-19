@@ -4,14 +4,14 @@ import androidx.test.platform.app.InstrumentationRegistry
 import coil3.SingletonImageLoader
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
+import com.niks0n.movieforevening.data.network.MovieNetwork
 import com.niks0n.movieforevening.model.ContentType
 import com.niks0n.movieforevening.model.Mood
 import com.niks0n.movieforevening.model.MovieFilters
 import com.niks0n.movieforevening.model.ProductionRegion
 import com.niks0n.movieforevening.model.Selection
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.runBlocking
-import com.google.gson.JsonParser
-import java.net.URL
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -20,7 +20,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
-import kotlin.time.Duration.Companion.milliseconds
 
 /** Reads the live Worker on the device. Does not vote, create rooms or modify saved picks. */
 class OnlineCatalogDeviceTest {
@@ -46,12 +45,7 @@ class OnlineCatalogDeviceTest {
 
     @Test fun unfilteredCatalogReachesEveryCardOnce() = runBlocking {
         val expected = InstrumentationRegistry.getArguments().getString("catalogSize")?.toInt()
-            ?: URL("${CloudflareCatalog.BASE_URL}/stats").openConnection().apply {
-                connectTimeout = 8_000
-                readTimeout = 14_000
-            }.getInputStream().bufferedReader().use {
-                JsonParser.parseReader(it).asJsonObject.getAsJsonObject("stats").get("catalogTotal").asInt
-            }
+            ?: MovieNetwork.shared.catalog.stats().stats.catalogTotal
         val choice = Selection(maxMinutes = Selection.ANY_DURATION, filters = MovieFilters(contentType = null))
         val catalog = CloudflareCatalog(context::getString, "ru")
         val ids = mutableSetOf<String>()

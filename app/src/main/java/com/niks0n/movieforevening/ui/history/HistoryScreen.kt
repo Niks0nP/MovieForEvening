@@ -38,8 +38,15 @@ internal fun HistoryScreen(
     modifier: Modifier = Modifier,
 ) {
     var selected by remember { mutableStateOf<Movie?>(null) }
-    Column(modifier.behindDetails(selected != null), horizontalAlignment = Alignment.CenterHorizontally) {
-        TopBar(stringResource(R.string.saved_titles), onBack)
+
+    Column(
+        modifier = modifier.behindDetails(selected != null),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        TopBar(
+            label = stringResource(R.string.saved_titles),
+            back = onBack,
+        )
         if (history.isEmpty()) {
             Spacer(Modifier.weight(1f))
             CinemaDuo(Modifier.height(156.dp))
@@ -47,11 +54,22 @@ internal fun HistoryScreen(
             Hint(stringResource(R.string.saved_hint))
             Spacer(Modifier.weight(1.6f))
         } else {
-            LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = PaddingValues(vertical = 12.dp)) {
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(vertical = 12.dp),
+            ) {
                 items(history, key = Movie::id) { movie ->
-                    FilmRow(movie, Modifier.animateItem(), { selected = movie }) {
-                        RoundIcon(AppIcons.Bookmark, stringResource(R.string.unsave), appColors.primary) { onForget(movie) }
+                    FilmRow(
+                        movie = movie,
+                        modifier = Modifier.animateItem(),
+                        open = { selected = movie },
+                    ) {
+                        RoundIcon(
+                            icon = AppIcons.Bookmark,
+                            label = stringResource(R.string.unsave),
+                            tint = appColors.primary,
+                        ) { onForget(movie) }
                     }
                 }
             }

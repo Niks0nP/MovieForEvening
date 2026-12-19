@@ -56,13 +56,29 @@ internal fun DeckScreen(
     LaunchedEffect(active) { if (active) index = position }
     val movie = movies.getOrNull(index) ?: return
     var detail by remember(movie.id) { mutableStateOf(false) }
-    BoxWithConstraints(modifier.behindDetails(detail && active)) {
+
+    BoxWithConstraints(
+        modifier = modifier.behindDetails(detail && active),
+    ) {
         val short = maxHeight < 525.dp
-        Column(if (short) Modifier.verticalScroll(rememberScrollState()).height(570.dp) else Modifier.fillMaxSize()) {
-            TopBar(stringResource(if (solo) R.string.solo else R.string.together), onBack) {
-                Text(stringResource(R.string.deck_position, index + 1, movies.size), style = control, color = appColors.secondary,
-                    modifier = Modifier.background(appColors.lilacTint, CircleShape)
-                        .padding(vertical = 7.dp, horizontal = 14.dp))
+
+        Column(
+            modifier = if (short) Modifier
+                .verticalScroll(rememberScrollState())
+                .height(570.dp) else Modifier.fillMaxSize(),
+        ) {
+            TopBar(
+                label = stringResource(if (solo) R.string.solo else R.string.together),
+                back = onBack,
+            ) {
+                Text(
+                    text = stringResource(R.string.deck_position, index + 1, movies.size),
+                    style = control,
+                    color = appColors.secondary,
+                    modifier = Modifier
+                        .background(appColors.lilacTint, CircleShape)
+                        .padding(vertical = 7.dp, horizontal = 14.dp),
+                )
             }
             DeckProgress(index, movies.size)
             SwipeableCards(
@@ -81,9 +97,20 @@ internal fun DeckScreen(
 
 @Composable
 private fun DeckProgress(index: Int, total: Int) {
-    val progress = animateFloatAsState((index + 1f) / total, tween(240, easing = Settle), label = "Deck progress")
+    val progress = animateFloatAsState(
+        (index + 1f) / total,
+        tween(240, easing = Settle),
+        label = "Deck progress",
+    )
     val colors = appColors
-    Canvas(Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 13.dp).height(5.dp).graphicsLayer()) {
+
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 5.dp, bottom = 13.dp)
+            .height(5.dp)
+            .graphicsLayer(),
+    ) {
         val segments = if (total <= 10) total else 1
         val gap = 5.dp.toPx()
         val width = (size.width - gap * (segments - 1)) / segments

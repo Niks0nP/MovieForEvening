@@ -51,28 +51,48 @@ internal fun SelectionLayout(
     content: @Composable (height: Dp) -> Unit,
 ) {
     val count = if (online || selection == null) null else LocalMovieText.current.samples.movies.count(selection::allows)
+
     BoxWithConstraints(modifier) {
         val height = maxHeight
         val compact = height < CompactSelectionHeight
+
         Column(Modifier.fillMaxSize()) {
-            TopBar(title, onBack)
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = if (compact) 0.dp else 8.dp)) {
+            TopBar(
+                label = title,
+                back = onBack,
+            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = if (compact) 0.dp else 8.dp),
+            ) {
                 content(height)
             }
-            CatalogStatus(online, count, onSettings)
+            CatalogStatus(
+                online = online,
+                count = count,
+                onSettings = onSettings,
+            )
             Action(
-                stringResource(if (solo) R.string.start_picking else R.string.get_code),
-                if (solo) Icons.Rounded.PlayArrow else AppIcons.Dialpad,
+                text = stringResource(if (solo) R.string.start_picking else R.string.get_code),
+                icon = if (solo) Icons.Rounded.PlayArrow else AppIcons.Dialpad,
                 enabled = selection != null && (online || count != 0),
                 click = onStart,
             )
-            Spacer(Modifier.height(if (compact) 10.dp else 16.dp))
+            Spacer(
+                modifier = Modifier.height(if (compact) 10.dp else 16.dp),
+            )
         }
     }
 }
 
 @Composable
-private fun CatalogStatus(online: Boolean, count: Int?, onSettings: () -> Unit) {
+private fun CatalogStatus(
+    online: Boolean,
+    count: Int?,
+    onSettings: () -> Unit,
+) {
     val empty = !online && count == 0
     val note = when {
         online -> stringResource(R.string.catalog_online_status)
@@ -80,14 +100,39 @@ private fun CatalogStatus(online: Boolean, count: Int?, onSettings: () -> Unit) 
         empty -> stringResource(R.string.demo_empty)
         else -> stringResource(R.string.demo_preview, count, LocalMovieText.current.samples.movies.size)
     }
-    Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(CircleShape)
-        .clickable(onClickLabel = stringResource(R.string.catalog_settings), onClick = onSettings)
-        .padding(vertical = 6.dp),
-        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        Icon(if (online) AppIcons.CloudDone else AppIcons.MovieFilter, null,
-            Modifier.size(18.dp), tint = if (empty) appColors.error else appColors.secondary)
-        Text(note, style = caption, color = if (empty) appColors.error else appColors.onSurfaceVariant, textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 7.dp).weight(1f, fill = false))
-        Icon(AppIcons.ChevronRight, null, tint = appColors.onSurfaceVariant, modifier = Modifier.size(16.dp))
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 50.dp)
+            .clip(CircleShape)
+            .clickable(
+                onClickLabel = stringResource(R.string.catalog_settings),
+                onClick = onSettings,
+            )
+            .padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = if (online) AppIcons.CloudDone else AppIcons.MovieFilter,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = if (empty) appColors.error else appColors.secondary,
+        )
+        Text(
+            text = note,
+            style = caption,
+            color = if (empty) appColors.error else appColors.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .padding(horizontal = 7.dp)
+                .weight(1f, fill = false),
+        )
+        Icon(
+            imageVector = AppIcons.ChevronRight,
+            contentDescription = null,
+            tint = appColors.onSurfaceVariant,
+            modifier = Modifier.size(16.dp),
+        )
     }
 }

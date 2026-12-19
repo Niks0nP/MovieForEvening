@@ -31,12 +31,18 @@ class MainActivity : ComponentActivity() {
         viewModelFactory {
             initializer {
                 EveningViewModel(
-                    MovieRepository(LocalStore(application), SampleCatalog(application::getString)) { mood ->
-                        val language = application.resources.configuration.locales[0].language
-                        CloudflareCatalog(application::getString, language, mood)
+                    catalog = MovieRepository(
+                        store = LocalStore(application),
+                        samples = SampleCatalog(application::getString),
+                    ) { mood ->
+                        CloudflareCatalog(
+                            text = application::getString,
+                            language = application.resources.configuration.locales[0].language,
+                            mood = mood,
+                        )
                     },
-                    RoomRepository(WifiRoom(application)),
-                    MoodPresets(application::getString),
+                    rooms = RoomRepository(WifiRoom(application)),
+                    moodPresets = MoodPresets(application::getString),
                 )
             }
         }
@@ -45,14 +51,17 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
         setContent {
             val dark = when (model.themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
+
             MovieForEveningTheme(darkTheme = dark) {
                 val background = MaterialTheme.colorScheme.background
+
                 LaunchedEffect(dark) {
                     window.setBackgroundDrawable(background.toArgb().toDrawable())
                     WindowCompat.getInsetsController(window, window.decorView).apply {
@@ -60,6 +69,7 @@ class MainActivity : ComponentActivity() {
                         isAppearanceLightNavigationBars = !dark
                     }
                 }
+
                 ProvideMovieText { EveningApp(model) }
             }
         }

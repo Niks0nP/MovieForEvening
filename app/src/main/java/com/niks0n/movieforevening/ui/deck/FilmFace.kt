@@ -44,13 +44,31 @@ import com.niks0n.movieforevening.ui.theme.control
 import com.niks0n.movieforevening.ui.theme.headline
 
 @Composable
-internal fun FilmFace(movie: Movie, demo: Boolean, modifier: Modifier) {
+internal fun FilmFace(
+    movie: Movie,
+    demo: Boolean,
+    modifier: Modifier,
+) {
     Box(modifier) {
-        Artwork(movie, Modifier.fillMaxSize(), preview = true)
-        Row(Modifier.padding(16.dp).padding(end = if (movie.ageRating == null) 0.dp else 58.dp)
-            .background(Ink.copy(.74f), CircleShape)
-            .padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(AppIcons.MovieFilter, null, Modifier.size(16.dp), tint = Lime)
+        Artwork(
+            movie = movie,
+            modifier = Modifier.fillMaxSize(),
+            preview = true,
+        )
+        Row(
+            modifier = Modifier
+                .padding(16.dp)
+                .padding(end = if (movie.ageRating == null) 0.dp else 58.dp)
+                .background(Ink.copy(.74f), CircleShape)
+                .padding(horizontal = 12.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = AppIcons.MovieFilter,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = Lime,
+            )
             Spacer(Modifier.width(6.dp))
             val source = stringResource(when {
                 demo -> R.string.demo
@@ -62,35 +80,70 @@ internal fun FilmFace(movie: Movie, demo: Boolean, modifier: Modifier) {
                 movie.kind == ContentType.MOVIE -> source
                 else -> stringResource(R.string.card_source, source, stringResource(movie.kind.label))
             }
-            Text(label, color = Paper, style = caption.copy(fontWeight = FontWeight.Bold))
+            Text(
+                text = label,
+                color = Paper,
+                style = caption.copy(fontWeight = FontWeight.Bold),
+            )
         }
         movie.ageRating?.let { age ->
             Text(
-                stringResource(R.string.age_value, age),
-                Modifier.align(Alignment.TopEnd).padding(16.dp).background(Ink.copy(.74f), CircleShape)
+                text = stringResource(R.string.age_value, age),
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(16.dp)
+                    .background(Ink.copy(.74f), CircleShape)
                     .padding(horizontal = 12.dp, vertical = 7.dp),
-                color = Paper, style = caption.copy(fontWeight = FontWeight.ExtraBold),
+                color = Paper,
+                style = caption.copy(fontWeight = FontWeight.ExtraBold),
             )
         }
-        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Brush.verticalGradient(
-            0f to Color.Transparent, .35f to Color(0x960B0910), 1f to Color(0xFB0D0B13)
-        )).padding(start = 20.dp, end = 20.dp, top = 72.dp, bottom = 20.dp)) {
-            Text(movie.genreNames(2), color = Lime,
-                style = control.copy(fontSize = 15.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .background(Brush.verticalGradient(
+                    0f to Color.Transparent, .35f to Color(0x960B0910), 1f to Color(0xFB0D0B13)
+                ))
+                .padding(start = 20.dp, end = 20.dp, top = 72.dp, bottom = 20.dp),
+        ) {
+            Text(
+                text = movie.genreNames(2),
+                color = Lime,
+                style = control.copy(fontSize = 15.sp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             Spacer(Modifier.height(6.dp))
-            Text(LocalMovieText.current.title(movie), style = headline.copy(fontSize = 32.sp, lineHeight = 34.sp),
-                color = Paper, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Text(
+                text = LocalMovieText.current.title(movie),
+                style = headline.copy(fontSize = 32.sp, lineHeight = 34.sp),
+                color = Paper,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
             Spacer(Modifier.height(10.dp))
-            Text(movie.facts(withRating = false), style = caption.copy(fontSize = 15.sp), color = Paper.copy(.9f))
+            Text(
+                text = movie.facts(withRating = false),
+                style = caption.copy(fontSize = 15.sp),
+                color = Paper.copy(.9f),
+            )
             movie.series?.let { info ->
                 Spacer(Modifier.height(5.dp))
-                Text(stringResource(R.string.series_compact, info.seasons, info.episodes, info.statusText()),
-                    style = caption, color = Paper.copy(.9f))
+                Text(
+                    text = stringResource(R.string.series_compact, info.seasons, info.episodes, info.statusText()),
+                    style = caption,
+                    color = Paper.copy(.9f),
+                )
             }
             val scores = movie.scores()
             if (scores.isNotEmpty()) {
                 Spacer(Modifier.height(5.dp))
-                Text(scores, style = caption.copy(fontWeight = FontWeight.ExtraBold), color = Lilac)
+                Text(
+                    text = scores,
+                    style = caption.copy(fontWeight = FontWeight.ExtraBold),
+                    color = Lilac,
+                )
             }
         }
     }

@@ -98,59 +98,124 @@ internal fun MatchScreen(
     }
 
     var detail by remember { mutableStateOf(false) }
-    Box(Modifier.fillMaxSize().matchBackdrop(appColors).behindDetails(detail), contentAlignment = Alignment.Center) {
-        BoxWithConstraints(Modifier.safeDrawingPadding().widthIn(max = 530.dp).fillMaxSize()) {
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .matchBackdrop(appColors)
+            .behindDetails(detail),
+        contentAlignment = Alignment.Center,
+    ) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .safeDrawingPadding()
+                .widthIn(max = 530.dp)
+                .fillMaxSize(),
+        ) {
             val compact = maxHeight < 700.dp
             // Leave room for both action rows, even on a short phone.
             val reserved = if (compact) 370.dp else 428.dp
             val poster = minOf(maxWidth * .59f, ((maxHeight - reserved) * (2f / 3)).coerceIn(126.dp, 264.dp))
             val time = timeline.asState()
+
             Column(
-                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = maxHeight)
                     .padding(horizontal = 22.dp, vertical = if (compact) 10.dp else 18.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Spacer(Modifier.weight(1f))
                 MatchTitle(time, compact)
-                Spacer(Modifier.height(if (compact) 14.dp else 28.dp))
-                Box(Modifier.width(poster).aspectRatio(2f / 3), contentAlignment = Alignment.BottomCenter) {
-                    Box(Modifier.matchParentSize().graphicsLayer {
-                        val t = time.value
-                        val p = Pop.transform(t.phase(45, 535))
-                        scaleX = .72f + .28f * p
-                        scaleY = scaleX
-                        translationY = 62.dp.toPx() * (1f - p)
-                        rotationZ = -7f * (1f - p)
-                        alpha = t.phase(40, 175)
-                        compositingStrategy = CompositingStrategy.ModulateAlpha
-                    }) {
+                Spacer(
+                    modifier = Modifier.height(if (compact) 14.dp else 28.dp),
+                )
+                Box(
+                    modifier = Modifier
+                        .width(poster)
+                        .aspectRatio(2f / 3),
+                    contentAlignment = Alignment.BottomCenter,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .graphicsLayer {
+                                val t = time.value
+                                val p = Pop.transform(t.phase(45, 535))
+                                scaleX = .72f + .28f * p
+                                scaleY = scaleX
+                                translationY = 62.dp.toPx() * (1f - p)
+                                rotationZ = -7f * (1f - p)
+                                alpha = t.phase(40, 175)
+                                compositingStrategy = CompositingStrategy.ModulateAlpha
+                            },
+                    ) {
                         PosterGlow(time)
-                        Artwork(movie, Modifier.fillMaxSize().padding(4.dp)
-                            .clip(RoundedCornerShape(19.dp))
-                            .clickable(onClickLabel = stringResource(R.string.details)) { detail = true })
+                        Artwork(
+                            movie = movie,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(4.dp)
+                                .clip(RoundedCornerShape(19.dp))
+                                .clickable(onClickLabel = stringResource(R.string.details)) { detail = true },
+                        )
                         FrameLights(time)
                     }
                     PairedHearts(time)
                 }
-                Spacer(Modifier.height(if (compact) 26.dp else 34.dp))
+                Spacer(
+                    modifier = Modifier.height(if (compact) 26.dp else 34.dp),
+                )
                 Column(
-                    Modifier.rise(time, 180).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    modifier = Modifier
+                        .rise(time, 180)
+                        .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(LocalMovieText.current.title(movie),
+                    Text(
+                        text = LocalMovieText.current.title(movie),
                         style = headline.copy(fontSize = if (compact) 25.sp else 29.sp, lineHeight = 32.sp),
-                        textAlign = TextAlign.Center)
+                        textAlign = TextAlign.Center,
+                    )
                     Spacer(Modifier.height(6.dp))
-                    Text(movie.facts(), fontSize = 15.sp, color = appColors.onSurfaceVariant, textAlign = TextAlign.Center)
-                    Row(Modifier.padding(top = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(AppIcons.Bookmark, null, Modifier.size(16.dp), tint = appColors.secondary)
-                        Text(stringResource(R.string.saved_status), Modifier.padding(start = 5.dp), color = appColors.secondary, fontSize = 14.sp)
+                    Text(
+                        text = movie.facts(),
+                        fontSize = 15.sp,
+                        color = appColors.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                    Row(
+                        modifier = Modifier.padding(top = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = AppIcons.Bookmark,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = appColors.secondary,
+                        )
+                        Text(
+                            text = stringResource(R.string.saved_status),
+                            modifier = Modifier.padding(start = 5.dp),
+                            color = appColors.secondary,
+                            fontSize = 14.sp,
+                        )
                     }
                 }
                 Spacer(Modifier.weight(1.25f))
-                Column(Modifier.padding(top = if (compact) 15.dp else 22.dp).rise(time, 265),
-                    horizontalAlignment = Alignment.CenterHorizontally) {
-                    PickActions(lastCard, onContinue, { detail = true }, finish)
+                Column(
+                    modifier = Modifier
+                        .padding(top = if (compact) 15.dp else 22.dp)
+                        .rise(time, 265),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    PickActions(
+                        lastCard = lastCard,
+                        onContinue = onContinue,
+                        details = { detail = true },
+                        finish = finish,
+                    )
                 }
             }
         }

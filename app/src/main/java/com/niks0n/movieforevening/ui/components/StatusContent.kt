@@ -18,13 +18,20 @@ internal fun ErrorContent(error: UserMessage, onBack: () -> Unit) {
     Title(stringResource(R.string.something_wrong))
     Hint(error.localized())
     Spacer(Modifier.height(32.dp))
-    Action(stringResource(R.string.return_to_previous), click = onBack)
+    Action(
+        text = stringResource(R.string.return_to_previous),
+        click = onBack,
+    )
 }
 
 @Composable
 internal fun LoadingContent(finishing: Boolean) {
     Spacer(Modifier.height(84.dp))
     CircularProgressIndicator()
-    Title(stringResource(if (finishing) R.string.finished_picking else R.string.please_wait))
-    Hint(stringResource(if (finishing) R.string.waiting_for_partner else R.string.preparing_deck))
+    Title(
+        text = stringResource(if (finishing) R.string.finished_picking else R.string.please_wait),
+    )
+    Hint(
+        text = stringResource(if (finishing) R.string.waiting_for_partner else R.string.preparing_deck),
+    )
 }

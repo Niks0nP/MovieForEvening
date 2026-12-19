@@ -224,7 +224,8 @@ internal class EveningViewModel(
                 if (filters == null) {
                     rooms.join(session, pin, ip, ::update)
                 } else {
-                    val pool = catalog.newPool(filters, mood)
+                    // The first online pool also initializes Retrofit and the TLS client.
+                    val pool = withContext(Dispatchers.IO) { catalog.newPool(filters, mood) }
                     val batch = pool.nextBatch() ?: throw CatalogError(CatalogIssue.EMPTY)
                     if (solo) {
                         soloPool = pool

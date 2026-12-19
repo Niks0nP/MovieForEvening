@@ -70,22 +70,45 @@ internal fun EveningApp(vm: EveningViewModel) {
             title = { Text(stringResource(R.string.leave_room_title)) },
             text = { Text(stringResource(R.string.leave_room_hint)) },
             confirmButton = { TextButton({ leave = false; vm.back() }) { Text(stringResource(R.string.leave)) } },
-            dismissButton = { TextButton({ leave = false }) { Text(stringResource(R.string.stay)) } }
+            dismissButton = { TextButton({ leave = false }) { Text(stringResource(R.string.stay)) } },
         )
     }
     LaunchedEffect(confirmExit) { if (!confirmExit) leave = false }
-    Surface(color = appColors.background, modifier = Modifier.fillMaxSize()) {
+    Surface(
+        color = appColors.background,
+        modifier = Modifier.fillMaxSize(),
+    ) {
         val preview = if (confirmExit || vm.page in listOf(Page.LOADING, Page.WAITING)) null else vm.backTarget()
-        PageTransitions(vm.page, preview, back) { page ->
+        PageTransitions(
+            page = vm.page,
+            preview = preview,
+            back = back,
+        ) { page ->
             if (page == Page.MATCH) {
                 vm.result?.let { film ->
                     key(film.id) {
-                        MatchScreen(film, vm.lastCard, vm::continueSelection, playMatchSound) { vm.endSelection() }
+                        MatchScreen(
+                            movie = film,
+                            lastCard = vm.lastCard,
+                            onContinue = vm::continueSelection,
+                            playMatchSound = playMatchSound,
+                        ) { vm.endSelection() }
                     }
                 }
             } else {
-                Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding(), contentAlignment = Alignment.TopCenter) {
-                    EveningContent(vm, page, back, start)
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .safeDrawingPadding()
+                        .imePadding(),
+                    contentAlignment = Alignment.TopCenter,
+                ) {
+                    EveningContent(
+                        vm = vm,
+                        page = page,
+                        back = back,
+                        start = start,
+                    )
                 }
             }
         }

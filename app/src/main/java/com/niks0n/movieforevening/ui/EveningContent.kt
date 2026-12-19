@@ -40,7 +40,9 @@ internal fun EveningContent(
     back: () -> Unit,
     start: () -> Unit,
 ) {
-    val frame = Modifier.widthIn(max = 530.dp).fillMaxSize()
+    val frame = Modifier
+        .widthIn(max = 530.dp)
+        .fillMaxSize()
         .padding(horizontal = if (page == Page.DECK) 16.dp else 20.dp)
     when (page) {
         Page.HOME -> HomeScreen(
@@ -96,7 +98,14 @@ internal fun EveningContent(
             )
         }
         Page.RESULT -> vm.result?.let { movie ->
-            ResultScreen(movie, vm.lastCard, vm::continueSelection, { vm.endSelection() }, back, frame)
+            ResultScreen(
+                film = movie,
+                lastCard = vm.lastCard,
+                onContinue = vm::continueSelection,
+                onFinish = { vm.endSelection() },
+                onBack = back,
+                modifier = frame,
+            )
         }
         Page.RECAP -> RecapScreen(
             picks = vm.picks,
@@ -110,9 +119,20 @@ internal fun EveningContent(
             onBack = back,
             modifier = frame,
         )
-        Page.HISTORY -> HistoryScreen(vm.history, vm::forget, back, frame)
+        Page.HISTORY -> HistoryScreen(
+            history = vm.history,
+            onForget = vm::forget,
+            onBack = back,
+            modifier = frame,
+        )
         Page.MATCH -> Unit // Full-screen animation is hosted by EveningApp.
-        else -> SecondaryPage(vm, page, back, start, frame)
+        else -> SecondaryPage(
+            vm = vm,
+            page = page,
+            back = back,
+            start = start,
+            modifier = frame,
+        )
     }
 }
 
@@ -125,7 +145,9 @@ private fun SecondaryPage(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp),
+        modifier = modifier
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         val title = when (page) {
@@ -134,11 +156,25 @@ private fun SecondaryPage(
             Page.WAITING -> R.string.your_room
             else -> R.string.app_name
         }
-        TopBar(stringResource(title), back)
+        TopBar(
+            label = stringResource(title),
+            back = back,
+        )
         Spacer(Modifier.height(18.dp))
         when (page) {
-            Page.CATALOG -> CatalogScreen(vm.online, vm::selectCatalog, vm.themeMode, vm::selectTheme)
-            Page.JOIN -> JoinRoomScreen(vm.code, vm.address, vm::updateCode, vm::updateAddress, start)
+            Page.CATALOG -> CatalogScreen(
+                online = vm.online,
+                onSelect = vm::selectCatalog,
+                themeMode = vm.themeMode,
+                onThemeChange = vm::selectTheme,
+            )
+            Page.JOIN -> JoinRoomScreen(
+                code = vm.code,
+                address = vm.address,
+                onCodeChange = vm::updateCode,
+                onAddressChange = vm::updateAddress,
+                onConnect = start,
+            )
             Page.WAITING -> remember { vm.invite }?.let { WaitingScreen(it) }
             Page.ERROR -> ErrorContent(vm.error, vm::back)
             Page.LOADING, Page.FINISHING -> LoadingContent(page == Page.FINISHING)

@@ -58,52 +58,133 @@ internal fun HomeScreen(
         val compact = maxHeight < 670.dp
         val showDemo = maxWidth >= 310.dp && !online
         val posterHeight = (maxHeight * if (compact) .285f else .33f).coerceIn(145.dp, 280.dp)
+
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight)
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
                 .padding(bottom = if (compact) 6.dp else 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 68.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(33.dp), contentAlignment = Alignment.Center) {
-                    Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(57.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 68.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier.size(33.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_launcher_foreground),
+                        contentDescription = null,
+                        modifier = Modifier.requiredSize(57.dp),
+                    )
                 }
-                Text(stringResource(R.string.app_name), Modifier.padding(start = 7.dp).weight(1f),
+                Text(
+                    text = stringResource(R.string.app_name),
+                    modifier = Modifier
+                        .padding(start = 7.dp)
+                        .weight(1f),
                     style = headline.copy(fontSize = 26.sp, lineHeight = 30.sp, letterSpacing = (-1).sp),
-                    maxLines = 2, overflow = TextOverflow.Ellipsis)
-                RoundIcon(AppIcons.BookmarkBorder, stringResource(R.string.saved_titles), click = onSaved)
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                RoundIcon(
+                    icon = AppIcons.BookmarkBorder,
+                    label = stringResource(R.string.saved_titles),
+                    click = onSaved,
+                )
                 Spacer(Modifier.width(8.dp))
                 val source = remember { MutableInteractionSource() }
+
                 Row(
-                    Modifier.heightIn(min = 48.dp).pressScale(source).background(appColors.surfaceContainer, CircleShape)
-                        .clickable(interactionSource = source, indication = null,
-                            onClickLabel = stringResource(R.string.catalog_settings), onClick = onSettings)
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .pressScale(source)
+                        .background(appColors.surfaceContainer, CircleShape)
+                        .clickable(
+                            interactionSource = source,
+                            indication = null,
+                            onClickLabel = stringResource(R.string.catalog_settings),
+                            onClick = onSettings,
+                        )
                         .padding(horizontal = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (showDemo) {
-                        Text(stringResource(R.string.demo), style = MaterialTheme.typography.labelMedium, color = appColors.secondary)
+                        Text(
+                            text = stringResource(R.string.demo),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = appColors.secondary,
+                        )
                         Spacer(Modifier.width(8.dp))
                     }
-                    Icon(AppIcons.Tune, stringResource(R.string.catalog_settings), Modifier.size(22.dp))
+                    Icon(
+                        imageVector = AppIcons.Tune,
+                        contentDescription = stringResource(R.string.catalog_settings),
+                        modifier = Modifier.size(22.dp),
+                    )
                 }
             }
             Spacer(Modifier.weight(1f))
-            CinemaDuo(Modifier.fillMaxWidth().height(posterHeight))
-            Spacer(Modifier.height(if (compact) 6.dp else 12.dp))
-            Text(stringResource(R.string.home_title), style = headline.copy(
-                fontSize = if (compact) 37.sp else 44.sp, lineHeight = if (compact) 38.sp else 45.sp,
-                letterSpacing = (-1.6).sp), textAlign = TextAlign.Center)
-            Spacer(Modifier.height(if (compact) 10.dp else 14.dp))
+            CinemaDuo(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(posterHeight),
+            )
+            Spacer(
+                modifier = Modifier.height(if (compact) 6.dp else 12.dp),
+            )
+            Text(
+                text = stringResource(R.string.home_title),
+                style = headline.copy(
+                    fontSize = if (compact) 37.sp else 44.sp,
+                    lineHeight = if (compact) 38.sp else 45.sp,
+                    letterSpacing = (-1.6).sp,
+                ),
+                textAlign = TextAlign.Center,
+            )
+            Spacer(
+                modifier = Modifier.height(if (compact) 10.dp else 14.dp),
+            )
             Hint(stringResource(R.string.home_hint))
             Spacer(Modifier.weight(1.3f))
-            Spacer(Modifier.height(if (compact) 18.dp else 24.dp))
-            Action(stringResource(R.string.create_room), AppIcons.Pair) { onCreate() }
+            Spacer(
+                modifier = Modifier.height(if (compact) 18.dp else 24.dp),
+            )
+            Action(
+                text = stringResource(R.string.create_room),
+                icon = AppIcons.Pair,
+            ) { onCreate() }
             Spacer(Modifier.height(10.dp))
-            Action(stringResource(R.string.join_by_code), AppIcons.Dialpad, false, click = onJoin)
-            TextButton(onSolo, Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(top = 4.dp)) {
-                Icon(AppIcons.Person, null, Modifier.size(20.dp), tint = appColors.secondary)
+            Action(
+                text = stringResource(R.string.join_by_code),
+                icon = AppIcons.Dialpad,
+                main = false,
+                click = onJoin,
+            )
+            TextButton(
+                onClick = onSolo,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 54.dp)
+                    .padding(top = 4.dp),
+            ) {
+                Icon(
+                    imageVector = AppIcons.Person,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = appColors.secondary,
+                )
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.choose_solo), style = control.copy(fontSize = 16.sp), color = appColors.secondary)
+                Text(
+                    text = stringResource(R.string.choose_solo),
+                    style = control.copy(fontSize = 16.sp),
+                    color = appColors.secondary,
+                )
             }
         }
     }

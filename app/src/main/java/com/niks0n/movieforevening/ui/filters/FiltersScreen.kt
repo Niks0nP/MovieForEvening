@@ -55,32 +55,74 @@ internal fun FiltersScreen(
         MoodButton(onMoods)
         Spacer(Modifier.height(8.dp))
         MoreFiltersRow(selection.filters, onMoreFilters)
-        GenreOptions(selection, compact, onSelectionChange)
-        DurationOptions(selection, compact, onSelectionChange)
+        GenreOptions(
+            selection = selection,
+            compact = compact,
+            onChange = onSelectionChange,
+        )
+        DurationOptions(
+            selection = selection,
+            compact = compact,
+            onChange = onSelectionChange,
+        )
     }
 }
 
 @Composable
 private fun FilterIntro(solo: Boolean, compact: Boolean) {
-    Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(if (solo) AppIcons.BookmarkBorder else AppIcons.Wifi, null, Modifier.size(22.dp), tint = appColors.secondary)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = if (solo) AppIcons.BookmarkBorder else AppIcons.Wifi,
+            contentDescription = null,
+            modifier = Modifier.size(22.dp),
+            tint = appColors.secondary,
+        )
         Spacer(Modifier.width(10.dp))
-        Text(stringResource(if (solo) R.string.likes_saved else R.string.same_wifi),
-            color = appColors.onSurfaceVariant, style = caption)
+        Text(
+            text = stringResource(if (solo) R.string.likes_saved else R.string.same_wifi),
+            color = appColors.onSurfaceVariant,
+            style = caption,
+        )
     }
-    Spacer(Modifier.height(if (compact) 10.dp else 16.dp))
+    Spacer(
+        modifier = Modifier.height(if (compact) 10.dp else 16.dp),
+    )
 }
 
 @Composable
 private fun MoodButton(onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(appColors.limeTint)
-            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(appColors.limeTint)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(AppIcons.Sparkles, null, tint = appColors.primary)
-        Text(stringResource(R.string.pick_by_mood), Modifier.weight(1f).padding(horizontal = 12.dp),
-            style = control, color = appColors.primary)
-        Icon(AppIcons.ChevronRight, null, tint = appColors.primary, modifier = Modifier.size(20.dp))
+        Icon(
+            imageVector = AppIcons.Sparkles,
+            contentDescription = null,
+            tint = appColors.primary,
+        )
+        Text(
+            text = stringResource(R.string.pick_by_mood),
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 12.dp),
+            style = control,
+            color = appColors.primary,
+        )
+        Icon(
+            imageVector = AppIcons.ChevronRight,
+            contentDescription = null,
+            tint = appColors.primary,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }

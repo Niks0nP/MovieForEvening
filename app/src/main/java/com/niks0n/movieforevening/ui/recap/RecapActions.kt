@@ -41,28 +41,46 @@ internal fun RecapActions(
         state == NextBatch.AVAILABLE && !solo -> stringResource(R.string.load_both_hint)
         else -> null
     }
-    Column(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 14.dp, bottom = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         if (note != null) {
-            Text(note, Modifier.padding(bottom = 14.dp), style = caption,
-                color = if (error != null) appColors.error else appColors.onSurfaceVariant, textAlign = TextAlign.Center)
+            Text(
+                text = note,
+                modifier = Modifier.padding(bottom = 14.dp),
+                style = caption,
+                color = if (error != null) appColors.error else appColors.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
         }
         when (state) {
             NextBatch.AVAILABLE, NextBatch.PEER_READY ->
-                Action(stringResource(if (error == null) R.string.load_more else R.string.retry),
-                    AppIcons.MovieFilter, click = onMore)
+                Action(
+                    text = stringResource(if (error == null) R.string.load_more else R.string.retry),
+                    icon = AppIcons.MovieFilter,
+                    click = onMore,
+                )
             NextBatch.LOADING, NextBatch.WAITING -> Row(
-                Modifier.heightIn(min = 60.dp), verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier.heightIn(min = 60.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(12.dp))
-                Text(stringResource(if (state == NextBatch.WAITING) R.string.waiting_for_other else R.string.loading_movies))
+                Text(
+                    text = stringResource(if (state == NextBatch.WAITING) R.string.waiting_for_other else R.string.loading_movies),
+                )
             }
             NextBatch.EXHAUSTED, NextBatch.ENDED -> Unit
         }
         val onlyAction = state == NextBatch.EXHAUSTED || state == NextBatch.ENDED
         if (!onlyAction) Spacer(Modifier.height(10.dp))
-        Action(stringResource(if (state == NextBatch.ENDED) R.string.go_home else R.string.finish_picking), main = onlyAction) {
+        Action(
+            text = stringResource(if (state == NextBatch.ENDED) R.string.go_home else R.string.finish_picking),
+            main = onlyAction,
+        ) {
             onFinish()
         }
     }

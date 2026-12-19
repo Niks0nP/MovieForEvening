@@ -56,7 +56,10 @@ internal fun MovieDetails(movie: Movie, dismiss: () -> Unit) {
 
     val title = stringResource(R.string.details)
     BottomSheetScaffold(
-        modifier = Modifier.fillMaxSize().safeDrawingPadding().semantics { paneTitle = title },
+        modifier = Modifier
+            .fillMaxSize()
+            .safeDrawingPadding()
+            .semantics { paneTitle = title },
         scaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = sheet),
         containerColor = Color.Transparent,
         sheetContainerColor = appColors.surface,
@@ -67,18 +70,22 @@ internal fun MovieDetails(movie: Movie, dismiss: () -> Unit) {
         sheetContent = { MovieDetailsContent(movie, close) },
     ) {
         Spacer(
-            Modifier.fillMaxSize().graphicsLayer {
-                compositingStrategy = CompositingStrategy.ModulateAlpha
-                alpha = if (sheet.hasExpandedState && size.height > 0) {
-                    val revealed = (size.height - sheet.requireOffset()) / size.height
-                    (revealed * .5f).coerceIn(0f, .34f)
-                } else 0f
-            }.background(Color.Black).clickable(
-                interactionSource = null,
-                indication = null,
-                onClickLabel = stringResource(R.string.close_details),
-                onClick = close,
-            )
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    compositingStrategy = CompositingStrategy.ModulateAlpha
+                    alpha = if (sheet.hasExpandedState && size.height > 0) {
+                        val revealed = (size.height - sheet.requireOffset()) / size.height
+                        (revealed * .5f).coerceIn(0f, .34f)
+                    } else 0f
+                }
+                .background(Color.Black)
+                .clickable(
+                    interactionSource = null,
+                    indication = null,
+                    onClickLabel = stringResource(R.string.close_details),
+                    onClick = close,
+                ),
         )
     }
 }
