@@ -2,10 +2,11 @@ package com.niks0n.movieforevening.ui.history
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -71,46 +72,48 @@ internal fun HistoryScreen(
             Hint(stringResource(R.string.saved_hint))
             Spacer(Modifier.weight(1.6f))
         } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = PaddingValues(vertical = 12.dp),
-            ) {
-                items(history, key = Movie::id) { movie ->
-                    FilmRow(
-                        movie = movie,
-                        modifier = Modifier.animateItem(),
-                        selected = selection?.contains(movie.id),
-                        onClick = {
-                            when {
-                                selection == null -> details = movie
-                                movie.id in selection -> selectedIds = selection - movie.id
-                                else -> selectedIds = selection + movie.id
-                            }
-                        },
-                    ) {
-                        RoundIcon(
-                            icon = AppIcons.Bookmark,
-                            label = stringResource(R.string.unsave),
-                            tint = appColors.primary,
-                        ) { pendingRemoval = setOf(movie.id) }
+            Box {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(vertical = 12.dp),
+                ) {
+                    items(history, key = Movie::id) { movie ->
+                        FilmRow(
+                            movie = movie,
+                            modifier = Modifier.animateItem(),
+                            selected = selection?.contains(movie.id),
+                            onClick = {
+                                when {
+                                    selection == null -> details = movie
+                                    movie.id in selection -> selectedIds = selection - movie.id
+                                    else -> selectedIds = selection + movie.id
+                                }
+                            },
+                        ) {
+                            RoundIcon(
+                                icon = AppIcons.Bookmark,
+                                label = stringResource(R.string.unsave),
+                                tint = appColors.primary,
+                            ) { pendingRemoval = setOf(movie.id) }
+                        }
                     }
                 }
-            }
-            if (selection != null) {
-                Spacer(Modifier.height(10.dp))
-                Action(
-                    text = stringResource(R.string.remove_selected),
-                    icon = AppIcons.Trash,
-                    enabled = selection.isNotEmpty(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = appColors.errorContainer,
-                        contentColor = appColors.onErrorContainer,
-                    ),
-                ) { pendingRemoval = selection }
-                Spacer(Modifier.height(12.dp))
+                if (selection != null) {
+                    Column(modifier = Modifier.align(Alignment.BottomCenter)) {
+                        Action(
+                            text = stringResource(R.string.remove_selected),
+                            icon = AppIcons.Trash,
+                            enabled = selection.isNotEmpty(),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = appColors.errorContainer,
+                                contentColor = appColors.onErrorContainer,
+                            ),
+                        ) { pendingRemoval = selection }
+                        Spacer(Modifier.height(12.dp))
+                    }
+                }
             }
         }
     }
