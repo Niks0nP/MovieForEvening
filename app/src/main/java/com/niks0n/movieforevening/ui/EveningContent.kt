@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -16,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.niks0n.movieforevening.R
+import com.niks0n.movieforevening.ui.artwork.LocalSavedPosters
 import com.niks0n.movieforevening.ui.catalog.CatalogScreen
 import com.niks0n.movieforevening.ui.components.ErrorContent
 import com.niks0n.movieforevening.ui.components.LoadingContent
@@ -119,12 +122,16 @@ internal fun EveningContent(
             onBack = back,
             modifier = frame,
         )
-        Page.HISTORY -> HistoryScreen(
-            history = vm.history,
-            onForget = vm::forget,
-            onBack = back,
-            modifier = frame,
-        )
+        Page.HISTORY -> CompositionLocalProvider(
+            LocalSavedPosters provides vm.posterFiles.collectAsState().value,
+        ) {
+            HistoryScreen(
+                history = vm.history,
+                onForget = vm::forget,
+                onBack = back,
+                modifier = frame,
+            )
+        }
         Page.MATCH -> Unit // Full-screen animation is hosted by EveningApp.
         else -> SecondaryPage(
             vm = vm,

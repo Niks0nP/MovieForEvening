@@ -48,7 +48,6 @@ internal fun HistoryScreen(
 ) {
     var details by remember { mutableStateOf<Movie?>(null) }
     var selectedIds by rememberSaveable { mutableStateOf<Set<String>?>(null) }
-    var pendingRemoval by rememberSaveable { mutableStateOf<Set<String>?>(null) }
     val selection = selectedIds
 
     BackHandler(enabled = selection != null) { selectedIds = null }
@@ -77,7 +76,10 @@ internal fun HistoryScreen(
                     modifier = Modifier
                         .fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
-                    contentPadding = PaddingValues(vertical = 12.dp),
+                    contentPadding = PaddingValues(
+                        top = 12.dp,
+                        bottom = if (selection == null) 12.dp else 82.dp,
+                    ),
                 ) {
                     items(history, key = Movie::id) { movie ->
                         FilmRow(
@@ -96,7 +98,7 @@ internal fun HistoryScreen(
                                 icon = AppIcons.Bookmark,
                                 label = stringResource(R.string.unsave),
                                 tint = appColors.primary,
-                            ) { pendingRemoval = setOf(movie.id) }
+                            ) { onForget(setOf(movie.id)) }
                         }
                     }
                 }
@@ -110,7 +112,10 @@ internal fun HistoryScreen(
                                 containerColor = appColors.errorContainer,
                                 contentColor = appColors.onErrorContainer,
                             ),
-                        ) { pendingRemoval = selection }
+                        ) {
+                            selectedIds = null
+                            onForget(selection)
+                        }
                         Spacer(Modifier.height(12.dp))
                     }
                 }
@@ -118,11 +123,6 @@ internal fun HistoryScreen(
         }
     }
     details?.let { MovieDetails(it) { details = null } }
-    pendingRemoval?.let { ids ->
-        pendingRemoval = null
-        selectedIds = null
-        onForget(ids)
-    }
 }
 
 @Composable

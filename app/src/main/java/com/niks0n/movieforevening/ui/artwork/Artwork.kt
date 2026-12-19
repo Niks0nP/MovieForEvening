@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -20,8 +21,13 @@ import coil3.memory.MemoryCache
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import com.niks0n.movieforevening.model.Movie
+import com.niks0n.movieforevening.data.network.thumbnailUrl
 import com.niks0n.movieforevening.ui.theme.Ink
 import com.niks0n.movieforevening.ui.theme.appColors
+import java.io.File
+
+// Only the saved list supplies this map. Missing posters are fetched by SavedPosters.
+internal val LocalSavedPosters = compositionLocalOf<Map<String, File>?> { null }
 
 @Composable
 internal fun Artwork(
@@ -31,18 +37,25 @@ internal fun Artwork(
     preview: Boolean = false,
 ) {
     val url = movie.poster
-    var failed by remember(url) { mutableStateOf(false) }
+    val saved = LocalSavedPosters.current
+    val file = saved?.get(url)
+    var failed by remember(url, file) { mutableStateOf(false) }
 
     Box(
         modifier = modifier.background(if (preview) Ink else appColors.outlineVariant),
     ) {
-        if (url != null && !failed) {
+        if (url != null && (saved == null || file != null) && !failed) {
             val context = LocalContext.current
-            val request = remember(context, url, thumbnail, preview) {
+            val request = remember(context, url, file, thumbnail, preview) {
                 // Reuse a full poster after voting instead of downloading a second copy for the recap.
-                val data = if (thumbnail && context.imageLoader.memoryCache?.get(MemoryCache.Key(url)) == null)
-                    thumbnailUrl(url) else url
-                ImageRequest.Builder(context).data(data).apply {
+                ImageRequest.Builder(context).apply {
+                    if (file != null) {
+                        data(file)
+                        memoryCacheKey(file.absolutePath)
+                    } else {
+                        val useThumbnail = thumbnail && context.imageLoader.memoryCache?.get(MemoryCache.Key(url)) == null
+                        data(if (useThumbnail) thumbnailUrl(url) else url)
+                    }
                     if (preview) diskCachePolicy(CachePolicy.READ_ONLY)
                 }.build()
             }
@@ -71,9 +84,3 @@ internal fun Artwork(
         }
     }
 }
-
-private const val FullPoster = "https://image.tmdb.org/t/p/w500/"
-
-internal fun thumbnailUrl(url: String): String =
-    if (url.startsWith(FullPoster)) "https://image.tmdb.org/t/p/w185/" + url.removePrefix(FullPoster)
-    else url

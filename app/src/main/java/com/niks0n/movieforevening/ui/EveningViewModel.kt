@@ -55,6 +55,7 @@ internal class EveningViewModel(
         private set
     var history by mutableStateOf(emptyList<Movie>())
         private set
+    val posterFiles = catalog.posterFiles
     private val historyLoad = viewModelScope.launch {
         history = withContext(Dispatchers.IO) { catalog.history() }
     }
@@ -116,7 +117,10 @@ internal class EveningViewModel(
         page = beforeSettings
     }
 
-    fun collection() { page = Page.HISTORY }
+    fun collection() {
+        if (history.isNotEmpty()) catalog.retryPosters(history)
+        page = Page.HISTORY
+    }
 
     fun forget(movieIds: Set<String>) {
         history = catalog.forget(movieIds, history)

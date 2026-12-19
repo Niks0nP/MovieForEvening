@@ -26,7 +26,7 @@ internal class LocalStore(context: Context) {
     }
 
     fun saveHistory(movies: List<Movie>) {
-        val snapshot = movies.take(50)
+        val snapshot = movies.toList()
         pendingHistory.set(snapshot)
         historyWriter.launch {
             if (pendingHistory.get() !== snapshot) return@launch

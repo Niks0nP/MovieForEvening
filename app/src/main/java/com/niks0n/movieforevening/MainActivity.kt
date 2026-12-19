@@ -33,6 +33,7 @@ class MainActivity : ComponentActivity() {
                 EveningViewModel(
                     catalog = MovieRepository(
                         store = LocalStore(application),
+                        posters = (application as GlyanemApplication).savedPosters,
                         samples = SampleCatalog(application::getString),
                     ) { mood ->
                         CloudflareCatalog(

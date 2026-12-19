@@ -1,5 +1,6 @@
 package com.niks0n.movieforevening.ui.artwork
 
+import com.niks0n.movieforevening.data.network.thumbnailUrl
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
