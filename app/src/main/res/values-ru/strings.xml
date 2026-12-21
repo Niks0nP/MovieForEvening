@@ -5,7 +5,7 @@
     <string name="back">Назад</string>
     <string name="return_to_previous">Вернуться</string>
     <string name="home_title">Что глянем\nсегодня?</string>
-    <string name="home_hint">Выбирайте фильмы вдвоём. Два лайка —\nи у вас совпадение!</string>
+    <string name="home_hint">Два лайка — и у вас совпадение!</string>
     <string name="create_room">Создать комнату</string>
     <string name="join_by_code">Войти по коду</string>
     <string name="choose_solo">Выбрать для себя</string>
@@ -186,6 +186,27 @@
     <string name="continue_picking">Продолжить выбор</string>
     <string name="finish_picking">Закончить выбор</string>
     <string name="saved_titles">Сохранённые</string>
+    <string name="details_unavailable">Дополнительные сведения пока недоступны.</string>
+    <plurals name="details_directed">
+        <item quantity="one">Режиссёр</item>
+        <item quantity="few">Режиссёры</item>
+        <item quantity="many">Режиссёры</item>
+        <item quantity="other">Режиссёры</item>
+    </plurals>
+    <string name="details_created">Создатели</string>
+    <string name="details_cast">В ролях</string>
+    <string name="details_collection">Другие части</string>
+    <string name="details_budget">Бюджет</string>
+    <string name="details_gross">Мировые сборы</string>
+    <plurals name="details_votes">
+        <item quantity="one">%1$s оценка</item>
+        <item quantity="few">%1$s оценки</item>
+        <item quantity="many">%1$s оценок</item>
+        <item quantity="other">%1$s оценки</item>
+    </plurals>
+    <string name="details_release">Премьера</string>
+    <string name="details_countries">Производство</string>
+    <string name="details_language">Язык оригинала</string>
     <string name="nothing_saved">Пока пусто</string>
     <string name="saved_hint">Здесь будут ваши совпадения и фильмы, которые вы выбрали для себя.</string>
     <string name="unsave">Убрать из сохранённых</string>
@@ -223,8 +244,10 @@
     <string name="error_local_permission">Для комнаты нужен доступ к локальной сети. Его можно разрешить в настройках Android.</string>
     <string name="error_allow_network">Разрешите доступ к локальной сети в настройках Android.</string>
     <string name="error_connect">Не удалось связаться со вторым телефоном. Проверьте Wi-Fi и попробуйте ещё раз.</string>
-    <string name="error_empty">По этим условиям ничего не нашлось. Попробуйте ослабить фильтры.</string>
-    <string name="error_offline">Не удалось связаться с сервером. Проверьте интернет или включите демо в настройках каталога.</string>
+    <string name="empty_selection_title">Ничего не нашлось</string>
+    <string name="error_empty">Попробуйте выбрать другой жанр или снять часть ограничений.</string>
+    <string name="catalog_offline_title">Нет связи с\u00A0каталогом</string>
+    <string name="error_offline">Проверьте подключение к интернету или включите демо в настройках каталога.</string>
     <string name="error_quota">Слишком много запросов. Попробуйте чуть позже.</string>
     <string name="error_http">Ошибка сервера HTTP %1$d. Попробуйте позже.</string>
     <string name="error_catalog_response">Не удалось прочитать ответ сервера.</string>

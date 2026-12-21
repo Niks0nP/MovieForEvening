@@ -16,7 +16,10 @@ import com.niks0n.movieforevening.data.catalog.SampleCatalog
 import com.niks0n.movieforevening.data.network.PosterApi
 import com.niks0n.movieforevening.data.network.RetrofitPosterClient
 import com.niks0n.movieforevening.data.network.thumbnailUrl
+import com.niks0n.movieforevening.model.Credit
 import com.niks0n.movieforevening.model.Movie
+import com.niks0n.movieforevening.model.TitleDetails
+import com.niks0n.movieforevening.model.TitleInfo
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -69,6 +72,77 @@ class SavedPostersTest {
     }
 
     private fun posters() = SavedPosters(context, folder) { loader }
+
+    @Test fun detailsAndPhotosSurviveRestartOfflineAndLeaveWithBookmark() = runBlocking {
+        val root = temp.newFolder("details")
+        val saved = movie.copy(id = "tmdb:123", imdbRating = 8.0)
+        val photo = "https://image.tmdb.org/t/p/w185/person.jpg"
+        val backdrop = "https://image.tmdb.org/t/p/w780/view.jpg"
+        val info = TitleInfo(
+            backdrop = backdrop,
+            imdbVotes = 1234,
+            directors = listOf(Credit("Director", photo = photo)),
+            cast = listOf(Credit("Actor", character = "Alex", photo = photo)),
+        )
+        val expected = TitleDetails(saved, listOf("US"), info)
+        val first = SavedDetails(context, posters(), root) { _, _ -> expected }
+        first.sync(listOf(saved), saved).join()
+        assertEquals(2, requests.get())
+        loader.memoryCache?.clear()
+        loader.diskCache?.clear()
+        beforeResponse = { throw IOException("offline") }
+        val restored = SavedDetails(context, posters(), root) { _, _ -> throw IOException("offline") }
+        restored.sync(listOf(saved)).join()
+        assertEquals(expected, restored.load(saved.id, "ru"))
+        assertEquals(expected, restored.load(saved.id, "en"))
+        val image = restored.image(saved.id, photo) as File
+        assertTrue(image.isFile)
+        assertTrue((restored.image(saved.id, backdrop) as File).isFile)
+        assertEquals(2, requests.get())
+        restored.sync(emptyList()).join()
+        assertFalse(image.exists())
+        assertTrue(root.listFiles().isNullOrEmpty())
+        assertEquals(null, restored.load(saved.id, "ru"))
+    }
+
+    @Test fun openingOldBookmarkCachesEvenOffscreenCastButNotPreviewedMovies() = runBlocking {
+        val root = temp.newFolder("old")
+        val saved = movie.copy(id = "tmdb:123")
+        val cast = (1..10).map {
+            Credit("Actor $it", photo = "https://image.tmdb.org/t/p/w185/actor$it.jpg")
+        }
+        val store = SavedDetails(context, posters(), root) { id, _ ->
+            TitleDetails(saved.copy(id = id), emptyList(), TitleInfo(cast = cast))
+        }
+        store.sync(listOf(saved)).join()
+        assertTrue(root.listFiles().isNullOrEmpty())
+        assertEquals(10, store.load(saved.id, "ru")?.info?.cast?.size)
+        withTimeout(15_000.milliseconds) {
+            while (root.walk().count { it.extension == "jpg" } < 10) delay(10.milliseconds)
+        }
+        assertEquals("tmdb:124", store.load("tmdb:124", "ru")?.movie?.id)
+        assertEquals(10, requests.get())
+        assertEquals(1, root.walk().count { it.extension == "json" })
+    }
+
+    @Test fun removedBookmarkCannotReappearAfterInFlightDetailsFinish() = runBlocking {
+        val root = temp.newFolder("pending")
+        val saved = movie.copy(id = "tmdb:654")
+        val response = CompletableDeferred<TitleDetails>()
+        val started = CompletableDeferred<Unit>()
+        val store = SavedDetails(context, posters(), root) { _, _ ->
+            started.complete(Unit)
+            response.await()
+        }
+        withTimeout(5_000.milliseconds) {
+            val pending = store.sync(listOf(saved), saved)
+            started.await()
+            store.sync(emptyList()).join()
+            response.complete(TitleDetails(saved, emptyList(), TitleInfo()))
+            pending.join()
+        }
+        assertTrue(root.listFiles().isNullOrEmpty())
+    }
 
     @After fun close() {
         loader.shutdown()

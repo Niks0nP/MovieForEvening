@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.ui.components.Action
 import com.niks0n.movieforevening.ui.components.AppIcons
+import com.niks0n.movieforevening.ui.components.CatalogIllustration
+import com.niks0n.movieforevening.ui.components.catalogNotice
 import com.niks0n.movieforevening.ui.text.UserMessage
 import com.niks0n.movieforevening.ui.text.localized
 import com.niks0n.movieforevening.ui.theme.appColors
@@ -48,13 +50,21 @@ internal fun RecapActions(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (note != null) {
-            Text(
-                text = note,
+            Row(
                 modifier = Modifier.padding(bottom = 14.dp),
-                style = caption,
-                color = if (error != null) appColors.error else appColors.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                error?.catalogNotice?.let {
+                    CatalogIllustration(it, Modifier.size(75.dp, 60.dp))
+                    Spacer(Modifier.width(10.dp))
+                }
+                Text(
+                    text = note,
+                    style = caption,
+                    color = if (error != null) appColors.error else appColors.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
         when (state) {
             NextBatch.AVAILABLE, NextBatch.PEER_READY ->

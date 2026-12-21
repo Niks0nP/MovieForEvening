@@ -30,10 +30,12 @@ class MainActivity : ComponentActivity() {
     private val model: EveningViewModel by viewModels {
         viewModelFactory {
             initializer {
+                val app = application as GlyanemApplication
                 EveningViewModel(
                     catalog = MovieRepository(
                         store = LocalStore(application),
-                        posters = (application as GlyanemApplication).savedPosters,
+                        posters = app.savedPosters,
+                        savedDetails = app.savedDetails,
                         samples = SampleCatalog(application::getString),
                     ) { mood ->
                         CloudflareCatalog(

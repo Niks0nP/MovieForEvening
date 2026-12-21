@@ -84,7 +84,7 @@ internal class SavedPosters(
 
     private fun fileFor(url: String) = File(directory, url.encodeUtf8().sha256().hex() + ".jpg")
 
-    private suspend fun load(url: String): ByteArray? {
+    internal suspend fun load(url: String, width: Int = 342, height: Int = 513): ByteArray? {
         val loader = imageLoader()
         val thumbnail = thumbnailUrl(url)
         fun cached(key: String) = loader.diskCache?.openSnapshot(key)?.use { true } == true
@@ -92,7 +92,7 @@ internal class SavedPosters(
         // Coil reuses the card from cache and delegates a miss to RetrofitPosterClient.
         val request = ImageRequest.Builder(context)
             .data(source)
-            .size(342, 513)
+            .size(width, height)
             .scale(Scale.FIT)
             .precision(Precision.EXACT)
             .allowHardware(false)

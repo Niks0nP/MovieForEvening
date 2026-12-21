@@ -34,6 +34,39 @@ class MovieNetworkTest {
     )
 
     @Test
+    fun extendedDetailsAreOptInAndMatchOnlyTheRequestedId() = runBlocking {
+        server.enqueue(MockResponse().setBody("""
+            {
+                "movie": {
+                    "id":"tmdb:42","title":"Dune","year":2021,"minutes":155,"type":"movie",
+                    "countries":["US","CA"],"imdbRating":8.0,"rating":9.1,"tmdbRating":7.7
+                },
+                "details": {
+                    "imdbVotes":1596,"releaseDate":"2021-09-15","budgetUsd":165000000,
+                    "cast":[{"name":"Актёр","character":"Пол"}],
+                    "related":[{"id":"tmdb:43","title":"Часть 2","year":2024}]
+                }
+            }
+        """.trimIndent()))
+        val result = network.catalog.details("tmdb:42", "ru")
+        val data = requireNotNull(result.forId("tmdb:42"))
+        assertEquals(null, result.forId("tmdb:tv:42"))
+        assertEquals(8.0, data.movie.imdbRating)
+        assertEquals(null, data.movie.rating)
+        assertEquals(listOf("US", "CA"), data.countries)
+        assertEquals(1596L, data.info.imdbVotes)
+        assertEquals("Пол", data.info.cast.single().character)
+        assertTrue(data.info.directors.isEmpty())
+        assertEquals("tmdb:43", data.info.related.single().id)
+        val request = server.takeRequest()
+        assertEquals("GET", request.method)
+        val url = requireNotNull(request.requestUrl)
+        assertEquals(listOf("v1", "movies", "tmdb:42"), url.pathSegments)
+        assertEquals("1", url.queryParameter("extended"))
+        assertEquals("ru", url.queryParameter("language"))
+    }
+
+    @Test
     fun moviesAndMoodsKeepSeparatePayloadsAndCursors() = runBlocking {
         val card = """{"id":"tmdb:23","title":"Кино","year":2024,"minutes":110,"type":"movie"}"""
         server.enqueue(MockResponse().setBody("""{"movies":[$card,$card],"nextCursor":"abc","hasMore":true}"""))

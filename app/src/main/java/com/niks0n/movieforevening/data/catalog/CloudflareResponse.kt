@@ -34,7 +34,7 @@ internal object CloudflareResponse : Converter.Factory() {
     )
 
     @Keep
-    private class Card(
+    internal class Card(
         val id: String?,
         val title: String?,
         val englishTitle: String?,
@@ -42,6 +42,7 @@ internal object CloudflareResponse : Converter.Factory() {
         val year: Int,
         val minutes: Int,
         val genres: List<String?>?,
+        val countries: List<String>?,
         val productionRegions: List<String?>?,
         val type: String?,
         val poster: String?,

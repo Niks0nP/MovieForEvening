@@ -2,6 +2,7 @@ package com.niks0n.movieforevening.model
 
 import androidx.annotation.Keep
 
+@Keep
 data class Movie(
     val id: String,
     val title: String,

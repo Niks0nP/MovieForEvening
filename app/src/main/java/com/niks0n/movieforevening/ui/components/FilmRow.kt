@@ -36,6 +36,7 @@ internal fun FilmRow(
     onClick: () -> Unit,
     selected: Boolean? = null,
     compact: Boolean = false,
+    imdbOnly: Boolean = false,
     trailing: @Composable () -> Unit,
 ) {
     val interaction = if (selected == null) {
@@ -77,7 +78,7 @@ internal fun FilmRow(
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = movie.facts(),
+                text = movie.facts(imdbOnly = imdbOnly),
                 color = appColors.onSurfaceVariant,
                 style = caption.copy(fontSize = 13.sp),
             )

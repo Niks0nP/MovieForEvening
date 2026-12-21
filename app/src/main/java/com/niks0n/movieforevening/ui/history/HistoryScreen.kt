@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.niks0n.movieforevening.R
+import com.niks0n.movieforevening.data.local.SavedDetails
 import com.niks0n.movieforevening.model.Movie
 import com.niks0n.movieforevening.ui.components.Action
 import com.niks0n.movieforevening.ui.components.AppIcons
@@ -45,6 +46,7 @@ internal fun HistoryScreen(
     onForget: (Set<String>) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    savedDetails: SavedDetails? = null,
 ) {
     var details by remember { mutableStateOf<Movie?>(null) }
     var selectedIds by rememberSaveable { mutableStateOf<Set<String>?>(null) }
@@ -84,6 +86,7 @@ internal fun HistoryScreen(
                     items(history, key = Movie::id) { movie ->
                         FilmRow(
                             movie = movie,
+                            imdbOnly = true,
                             modifier = Modifier.animateItem(),
                             selected = selection?.contains(movie.id),
                             onClick = {
@@ -122,7 +125,9 @@ internal fun HistoryScreen(
             }
         }
     }
-    details?.let { MovieDetails(it) { details = null } }
+    details?.let { movie ->
+        MovieDetails(movie.copy(rating = null), savedDetails = savedDetails) { details = null }
+    }
 }
 
 @Composable

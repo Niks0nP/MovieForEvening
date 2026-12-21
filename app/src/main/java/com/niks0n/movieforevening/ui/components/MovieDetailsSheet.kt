@@ -25,7 +25,9 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.niks0n.movieforevening.R
+import com.niks0n.movieforevening.data.local.SavedDetails
 import com.niks0n.movieforevening.model.Movie
+import com.niks0n.movieforevening.ui.history.SavedMovieContent
 import com.niks0n.movieforevening.ui.theme.appColors
 import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.first
@@ -38,7 +40,11 @@ internal fun Modifier.behindDetails(visible: Boolean) =
 /** Use Material's scrolling and drag gestures without attaching a new dialog window on each tap. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun MovieDetails(movie: Movie, dismiss: () -> Unit) {
+internal fun MovieDetails(
+    movie: Movie,
+    savedDetails: SavedDetails? = null,
+    dismiss: () -> Unit,
+) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val close: () -> Unit = {
@@ -67,7 +73,13 @@ internal fun MovieDetails(movie: Movie, dismiss: () -> Unit) {
         sheetPeekHeight = 0.dp,
         sheetSwipeEnabled = sheet.isVisible,
         sheetShadowElevation = 0.dp,
-        sheetContent = { MovieDetailsContent(movie, close) },
+        sheetContent = {
+            if (savedDetails != null && movie.id.startsWith("tmdb:")) {
+                SavedMovieContent(movie, savedDetails, close)
+            } else {
+                MovieDetailsContent(movie, close)
+            }
+        },
     ) {
         Spacer(
             modifier = Modifier

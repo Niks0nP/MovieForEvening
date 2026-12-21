@@ -31,6 +31,8 @@ import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.Selection
 import com.niks0n.movieforevening.ui.components.Action
 import com.niks0n.movieforevening.ui.components.AppIcons
+import com.niks0n.movieforevening.ui.components.CatalogIllustration
+import com.niks0n.movieforevening.ui.components.CatalogNotice
 import com.niks0n.movieforevening.ui.components.TopBar
 import com.niks0n.movieforevening.ui.text.LocalMovieText
 import com.niks0n.movieforevening.ui.theme.appColors
@@ -113,12 +115,16 @@ private fun CatalogStatus(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            imageVector = if (online) AppIcons.CloudDone else AppIcons.MovieFilter,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-            tint = if (empty) appColors.error else appColors.secondary,
-        )
+        if (empty) {
+            CatalogIllustration(CatalogNotice.EMPTY, Modifier.size(50.dp, 40.dp))
+        } else {
+            Icon(
+                imageVector = if (online) AppIcons.CloudDone else AppIcons.MovieFilter,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = appColors.secondary,
+            )
+        }
         Text(
             text = note,
             style = caption,

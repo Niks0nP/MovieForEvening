@@ -11,12 +11,12 @@ import com.niks0n.movieforevening.model.SeriesStatus
 private fun Double.scoreText() = String.format(LocalMovieText.current.locale, "%.1f", this)
 
 @Composable
-internal fun Movie.facts(withRating: Boolean = true): String {
+internal fun Movie.facts(withRating: Boolean = true, imdbOnly: Boolean = false): String {
     val duration = if (series?.estimatedRuntime == true) stringResource(R.string.estimated_minutes, durationText(minutes))
         else durationText(minutes)
     val score = when {
         !withRating -> null
-        rating != null -> stringResource(R.string.score_kp, rating.scoreText())
+        rating != null && !imdbOnly -> stringResource(R.string.score_kp, rating.scoreText())
         else -> imdbScore()
     }
     val runtime = if (episodic) stringResource(R.string.per_episode, duration) else duration

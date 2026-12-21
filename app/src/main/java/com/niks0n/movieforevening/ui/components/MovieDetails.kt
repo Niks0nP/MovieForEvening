@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.Movie
+import com.niks0n.movieforevening.model.SeriesInfo
 import com.niks0n.movieforevening.ui.text.LocalMovieText
 import com.niks0n.movieforevening.ui.text.displayName
 import com.niks0n.movieforevening.ui.text.facts
@@ -53,26 +54,7 @@ internal fun MovieDetailsContent(movie: Movie, close: () -> Unit) {
             style = control.copy(fontSize = 16.sp),
             color = appColors.primary,
         )
-        movie.series?.let { info ->
-            val status = listOfNotNull(
-                if (info.miniSeries) stringResource(R.string.mini_series) else null,
-                info.statusText(),
-            ).joinToString(stringResource(R.string.meta_separator))
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = status,
-                    style = control,
-                    color = appColors.secondary,
-                )
-                Text(
-                    text = listOf(
-                        pluralStringResource(R.plurals.season_count, info.seasons, info.seasons),
-                        pluralStringResource(R.plurals.episode_count, info.episodes, info.episodes),
-                    ).joinToString(stringResource(R.string.meta_separator)),
-                    style = control,
-                )
-            }
-        }
+        movie.series?.let { SeriesFacts(it) }
         val regions = movie.productionRegions.orEmpty().map { it.displayName() }
         if (regions.isNotEmpty()) {
             Text(
@@ -114,6 +96,28 @@ internal fun MovieDetailsContent(movie: Movie, close: () -> Unit) {
         Action(
             text = stringResource(R.string.got_it),
             click = close,
+        )
+    }
+}
+
+@Composable
+internal fun SeriesFacts(info: SeriesInfo) {
+    val status = listOfNotNull(
+        if (info.miniSeries) stringResource(R.string.mini_series) else null,
+        info.statusText(),
+    ).joinToString(stringResource(R.string.meta_separator))
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = status,
+            style = control,
+            color = appColors.secondary,
+        )
+        Text(
+            text = listOf(
+                pluralStringResource(R.plurals.season_count, info.seasons, info.seasons),
+                pluralStringResource(R.plurals.episode_count, info.episodes, info.episodes),
+            ).joinToString(stringResource(R.string.meta_separator)),
+            style = control,
         )
     }
 }

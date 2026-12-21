@@ -56,6 +56,7 @@ internal class EveningViewModel(
     var history by mutableStateOf(emptyList<Movie>())
         private set
     val posterFiles = catalog.posterFiles
+    val savedDetails = catalog.savedDetails
     private val historyLoad = viewModelScope.launch {
         history = withContext(Dispatchers.IO) { catalog.history() }
     }

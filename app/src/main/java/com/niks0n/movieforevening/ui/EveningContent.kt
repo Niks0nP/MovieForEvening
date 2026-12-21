@@ -127,6 +127,7 @@ internal fun EveningContent(
         ) {
             HistoryScreen(
                 history = vm.history,
+                savedDetails = vm.savedDetails,
                 onForget = vm::forget,
                 onBack = back,
                 modifier = frame,

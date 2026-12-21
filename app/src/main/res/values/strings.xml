@@ -5,7 +5,7 @@
     <string name="back">Back</string>
     <string name="return_to_previous">Go back</string>
     <string name="home_title">What’s on\ntonight?</string>
-    <string name="home_hint">Swipe together. Like the same movie\nand it’s a match!</string>
+    <string name="home_hint">Two likes and it’s a match!</string>
     <string name="create_room">Create a room</string>
     <string name="join_by_code">Join with a code</string>
     <string name="choose_solo">Pick for myself</string>
@@ -181,6 +181,23 @@
     <string name="continue_picking">Keep picking</string>
     <string name="finish_picking">Finish picking</string>
     <string name="saved_titles">Saved</string>
+    <string name="details_unavailable">Additional details are unavailable right now.</string>
+    <plurals name="details_directed">
+        <item quantity="one">Director</item>
+        <item quantity="other">Directors</item>
+    </plurals>
+    <string name="details_created">Created by</string>
+    <string name="details_cast">Cast</string>
+    <string name="details_collection">More in this collection</string>
+    <string name="details_budget">Budget</string>
+    <string name="details_gross">Worldwide gross</string>
+    <plurals name="details_votes">
+        <item quantity="one">%1$s vote</item>
+        <item quantity="other">%1$s votes</item>
+    </plurals>
+    <string name="details_release">Release date</string>
+    <string name="details_countries">Production</string>
+    <string name="details_language">Original language</string>
     <string name="nothing_saved">Nothing saved yet</string>
     <string name="saved_hint">Your matches and solo picks will appear here.</string>
     <string name="unsave">Remove from saved</string>
@@ -218,8 +235,10 @@
     <string name="error_local_permission">Rooms need local network access. Allow it in Android settings.</string>
     <string name="error_allow_network">Allow local network access in Android settings.</string>
     <string name="error_connect">Couldn’t reach the other phone. Check Wi-Fi and try again.</string>
-    <string name="error_empty">No titles fit your filters. Try removing a filter.</string>
-    <string name="error_offline">Can’t reach the server. Check your connection or select the demo in catalog settings.</string>
+    <string name="empty_selection_title">No titles found</string>
+    <string name="error_empty">Try another genre or remove a few filters.</string>
+    <string name="catalog_offline_title">Can’t reach the catalog</string>
+    <string name="error_offline">Check your internet connection or switch to the demo in catalog settings.</string>
     <string name="error_quota">Too many requests. Try again later.</string>
     <string name="error_http">The server returned HTTP %1$d. Try again later.</string>
     <string name="error_catalog_response">Couldn’t read the server response.</string>
