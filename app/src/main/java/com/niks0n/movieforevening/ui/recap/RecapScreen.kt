@@ -30,16 +30,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.Movie
+import com.niks0n.movieforevening.ui.ScreenPreview
 import com.niks0n.movieforevening.ui.components.AppIcons
 import com.niks0n.movieforevening.ui.components.CinemaDuo
 import com.niks0n.movieforevening.ui.components.FilmRow
 import com.niks0n.movieforevening.ui.components.MovieDetails
 import com.niks0n.movieforevening.ui.components.TopBar
 import com.niks0n.movieforevening.ui.components.behindDetails
+import com.niks0n.movieforevening.ui.navigation.Page
+import com.niks0n.movieforevening.ui.text.LocalMovieText
 import com.niks0n.movieforevening.ui.text.UserMessage
 import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
@@ -177,4 +181,23 @@ internal fun RecapScreen(
         }
     }
     selected?.let { MovieDetails(it) { selected = null } }
+}
+
+@Preview(locale = "ru")
+@Composable
+private fun RecapScreenPreview() {
+    ScreenPreview(Page.RECAP) { frame ->
+        RecapScreen(
+            picks = LocalMovieText.current.samples.movies.take(2),
+            reviewed = 5,
+            nextBatch = NextBatch.AVAILABLE,
+            error = null,
+            solo = false,
+            demo = true,
+            onMore = {},
+            onFinish = {},
+            onBack = {},
+            modifier = frame,
+        )
+    }
 }

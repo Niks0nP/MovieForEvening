@@ -27,13 +27,17 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.Movie
+import com.niks0n.movieforevening.ui.ScreenPreview
 import com.niks0n.movieforevening.ui.components.MovieDetails
 import com.niks0n.movieforevening.ui.components.Settle
 import com.niks0n.movieforevening.ui.components.TopBar
 import com.niks0n.movieforevening.ui.components.behindDetails
+import com.niks0n.movieforevening.ui.navigation.Page
+import com.niks0n.movieforevening.ui.text.LocalMovieText
 import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.control
 import com.niks0n.movieforevening.ui.theme.lilacTint
@@ -121,5 +125,22 @@ private fun DeckProgress(index: Int, total: Int) {
             val filled = (progress.value * segments - i).coerceIn(0f, 1f)
             if (filled > 0) drawRoundRect(colors.secondary, start, size.copy(width = width * filled), radius)
         }
+    }
+}
+
+@Preview(locale = "ru")
+@Composable
+private fun DeckScreenPreview() {
+    ScreenPreview(Page.DECK) { frame ->
+        DeckScreen(
+            movies = LocalMovieText.current.samples.movies.take(5),
+            position = 0,
+            active = true,
+            solo = false,
+            demo = true,
+            onSwipe = { _, _ -> },
+            onBack = {},
+            modifier = frame,
+        )
     }
 }

@@ -18,10 +18,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.Selection
+import com.niks0n.movieforevening.ui.ScreenPreview
 import com.niks0n.movieforevening.ui.components.AppIcons
+import com.niks0n.movieforevening.ui.navigation.Page
 import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
 import com.niks0n.movieforevening.ui.theme.control
@@ -123,6 +126,25 @@ private fun MoodButton(onClick: () -> Unit) {
             contentDescription = null,
             tint = appColors.primary,
             modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
+@Preview(locale = "ru")
+@Composable
+private fun FiltersScreenPreview() {
+    ScreenPreview(Page.FILTERS) { frame ->
+        FiltersScreen(
+            selection = Selection(),
+            solo = false,
+            online = true,
+            onSelectionChange = {},
+            onMoods = {},
+            onMoreFilters = {},
+            onSettings = {},
+            onBack = {},
+            onStart = {},
+            modifier = frame,
         )
     }
 }

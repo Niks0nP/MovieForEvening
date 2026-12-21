@@ -41,15 +41,18 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.Movie
+import com.niks0n.movieforevening.ui.PreviewTheme
 import com.niks0n.movieforevening.ui.artwork.Artwork
 import com.niks0n.movieforevening.ui.components.AppIcons
 import com.niks0n.movieforevening.ui.components.MovieDetails
@@ -77,7 +80,8 @@ internal fun MatchScreen(
     playMatchSound: () -> Unit,
     finish: () -> Unit,
 ) {
-    var shown by rememberSaveable(movie.id) { mutableStateOf(false) }
+    val preview = LocalInspectionMode.current
+    var shown by rememberSaveable(movie.id) { mutableStateOf(preview) }
     val timeline = remember(movie.id) {
         Animatable(if (shown || !ValueAnimator.areAnimatorsEnabled()) RevealMillis else 0f)
     }
@@ -227,4 +231,18 @@ private fun Modifier.rise(time: State<Float>, delay: Int) = graphicsLayer {
     val p = Settle.transform(time.value.phase(delay, delay + 340))
     alpha = p
     translationY = (1 - p) * 23.dp.toPx()
+}
+
+@Preview(locale = "ru")
+@Composable
+private fun MatchScreenPreview() {
+    PreviewTheme {
+        MatchScreen(
+            movie = LocalMovieText.current.samples.movies.first(),
+            lastCard = false,
+            onContinue = {},
+            playMatchSound = {},
+            finish = {},
+        )
+    }
 }

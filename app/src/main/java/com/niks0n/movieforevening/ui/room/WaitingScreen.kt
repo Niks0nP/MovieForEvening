@@ -26,12 +26,15 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.data.room.Invitation
+import com.niks0n.movieforevening.ui.SecondaryPagePreview
 import com.niks0n.movieforevening.ui.components.AppIcons
 import com.niks0n.movieforevening.ui.components.Hint
+import com.niks0n.movieforevening.ui.navigation.Page
 import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
 import com.niks0n.movieforevening.ui.theme.control
@@ -143,5 +146,13 @@ private fun RoomCard(invite: Invitation, modifier: Modifier) {
                 style = control,
             )
         }
+    }
+}
+
+@Preview(locale = "ru")
+@Composable
+private fun WaitingScreenPreview() {
+    SecondaryPagePreview(Page.WAITING) {
+        WaitingScreen(Invitation(code = "123456", address = "192.168.1.20"))
     }
 }

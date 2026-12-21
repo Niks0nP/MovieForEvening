@@ -19,16 +19,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.MovieFilters
 import com.niks0n.movieforevening.model.Selection
+import com.niks0n.movieforevening.ui.ScreenPreview
 import com.niks0n.movieforevening.ui.components.Action
 import com.niks0n.movieforevening.ui.components.AppIcons
 import com.niks0n.movieforevening.ui.components.CatalogIllustration
 import com.niks0n.movieforevening.ui.components.CatalogNotice
 import com.niks0n.movieforevening.ui.components.TopBar
+import com.niks0n.movieforevening.ui.navigation.Page
 import com.niks0n.movieforevening.ui.text.LocalMovieText
 import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
@@ -125,5 +128,22 @@ internal fun ExtraFiltersScreen(
         }
 
         Spacer(Modifier.height(12.dp))
+    }
+}
+
+@Preview(locale = "ru")
+@Composable
+private fun ExtraFiltersScreenPreview() {
+    ScreenPreview(Page.EXTRA_FILTERS) { frame ->
+        val selection = Selection()
+        ExtraFiltersScreen(
+            modifier = frame,
+            selection = selection,
+            draft = selection.filters,
+            online = true,
+            onChange = {},
+            onBack = {},
+            onApply = {},
+        )
     }
 }

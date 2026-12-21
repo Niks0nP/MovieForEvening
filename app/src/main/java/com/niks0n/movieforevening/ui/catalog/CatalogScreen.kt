@@ -21,11 +21,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.ThemeMode
+import com.niks0n.movieforevening.ui.SecondaryPagePreview
 import com.niks0n.movieforevening.ui.components.AppIcons
 import com.niks0n.movieforevening.ui.components.SectionLabel
+import com.niks0n.movieforevening.ui.navigation.Page
 import com.niks0n.movieforevening.ui.text.LocalMovieText
 import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
@@ -118,5 +121,18 @@ private fun CatalogOption(
                 tint = appColors.primary,
             )
         }
+    }
+}
+
+@Preview(locale = "ru")
+@Composable
+private fun CatalogScreenPreview() {
+    SecondaryPagePreview(Page.CATALOG) {
+        CatalogScreen(
+            online = true,
+            onSelect = {},
+            themeMode = ThemeMode.SYSTEM,
+            onThemeChange = {},
+        )
     }
 }

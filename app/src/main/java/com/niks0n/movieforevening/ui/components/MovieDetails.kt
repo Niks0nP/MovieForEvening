@@ -13,11 +13,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.Movie
 import com.niks0n.movieforevening.model.SeriesInfo
+import com.niks0n.movieforevening.ui.PreviewTheme
 import com.niks0n.movieforevening.ui.text.LocalMovieText
 import com.niks0n.movieforevening.ui.text.displayName
 import com.niks0n.movieforevening.ui.text.facts
@@ -119,5 +121,13 @@ internal fun SeriesFacts(info: SeriesInfo) {
             ).joinToString(stringResource(R.string.meta_separator)),
             style = control,
         )
+    }
+}
+
+@Preview(locale = "ru")
+@Composable
+private fun MovieDetailsPreview() {
+    PreviewTheme {
+        MovieDetailsContent(LocalMovieText.current.samples.movies.first(), close = {})
     }
 }

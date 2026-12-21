@@ -34,14 +34,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.Movie
+import com.niks0n.movieforevening.ui.ScreenPreview
 import com.niks0n.movieforevening.ui.artwork.Artwork
 import com.niks0n.movieforevening.ui.components.AppIcons
 import com.niks0n.movieforevening.ui.components.MovieDetails
 import com.niks0n.movieforevening.ui.components.TopBar
 import com.niks0n.movieforevening.ui.components.behindDetails
+import com.niks0n.movieforevening.ui.navigation.Page
 import com.niks0n.movieforevening.ui.text.LocalMovieText
 import com.niks0n.movieforevening.ui.text.facts
 import com.niks0n.movieforevening.ui.theme.Paper
@@ -138,4 +141,19 @@ internal fun ResultScreen(
         }
     }
     if (detail) MovieDetails(film) { detail = false }
+}
+
+@Preview(locale = "ru")
+@Composable
+private fun ResultScreenPreview() {
+    ScreenPreview(Page.RESULT) { frame ->
+        ResultScreen(
+            film = LocalMovieText.current.samples.movies.first(),
+            lastCard = false,
+            onContinue = {},
+            onFinish = {},
+            onBack = {},
+            modifier = frame,
+        )
+    }
 }

@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.niks0n.movieforevening.R
@@ -38,6 +39,8 @@ import com.niks0n.movieforevening.data.local.SavedDetails
 import com.niks0n.movieforevening.model.Movie
 import com.niks0n.movieforevening.model.RelatedTitle
 import com.niks0n.movieforevening.model.TitleDetails
+import com.niks0n.movieforevening.model.TitleInfo
+import com.niks0n.movieforevening.ui.PreviewTheme
 import com.niks0n.movieforevening.ui.components.Action
 import com.niks0n.movieforevening.ui.components.SeriesFacts
 import com.niks0n.movieforevening.ui.text.LocalMovieText
@@ -232,5 +235,24 @@ private fun RowScope.Money(label: String, amount: Long) {
     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(label, style = caption, color = appColors.onSurfaceVariant)
         Text("$$value", style = MaterialTheme.typography.titleSmall)
+    }
+}
+
+@Preview(locale = "ru")
+@Composable
+private fun SavedMovieSummaryPreview() {
+    PreviewTheme {
+        val movie = LocalMovieText.current.samples.movies.first()
+        val details = TitleDetails(
+            movie = movie,
+            countries = listOf("US", "GB"),
+            info = TitleInfo(originalLanguage = "en", imdbVotes = 120_000),
+        )
+        Column(
+            modifier = Modifier.padding(22.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            MovieSummary(movie, details)
+        }
     }
 }

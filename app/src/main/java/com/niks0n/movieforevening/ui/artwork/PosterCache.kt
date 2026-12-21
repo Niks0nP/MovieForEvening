@@ -29,7 +29,7 @@ internal object PosterCache {
         cache.get(key) ?: paint(key).also { cache.put(key, it) }
     }
 
-    private fun paint(key: PosterKey): ImageBitmap {
+    fun paint(key: PosterKey): ImageBitmap {
         val scale = if (key.thumbnail) .5f else 2f
         val image = ImageBitmap((400 * scale).toInt(), (580 * scale).toInt())
         CanvasDrawScope().draw(

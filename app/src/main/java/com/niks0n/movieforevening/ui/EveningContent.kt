@@ -1,6 +1,7 @@
 package com.niks0n.movieforevening.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -35,6 +36,11 @@ import com.niks0n.movieforevening.ui.result.ResultScreen
 import com.niks0n.movieforevening.ui.room.JoinRoomScreen
 import com.niks0n.movieforevening.ui.room.WaitingScreen
 
+internal fun pageFrame(page: Page) = Modifier
+    .widthIn(max = 530.dp)
+    .fillMaxSize()
+    .padding(horizontal = if (page == Page.DECK) 16.dp else 20.dp)
+
 // Bind the shared evening state to screen inputs and callbacks in one place.
 @Composable
 internal fun EveningContent(
@@ -43,10 +49,7 @@ internal fun EveningContent(
     back: () -> Unit,
     start: () -> Unit,
 ) {
-    val frame = Modifier
-        .widthIn(max = 530.dp)
-        .fillMaxSize()
-        .padding(horizontal = if (page == Page.DECK) 16.dp else 20.dp)
+    val frame = pageFrame(page)
     when (page) {
         Page.HOME -> HomeScreen(
             online = vm.online,
@@ -152,23 +155,7 @@ private fun SecondaryPage(
     start: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        val title = when (page) {
-            Page.CATALOG -> R.string.catalog_settings
-            Page.JOIN -> R.string.join_room
-            Page.WAITING -> R.string.your_room
-            else -> R.string.app_name
-        }
-        TopBar(
-            label = stringResource(title),
-            back = back,
-        )
-        Spacer(Modifier.height(18.dp))
+    SecondaryPageLayout(page, back, modifier) {
         when (page) {
             Page.CATALOG -> CatalogScreen(
                 online = vm.online,
@@ -188,5 +175,33 @@ private fun SecondaryPage(
             Page.LOADING, Page.FINISHING -> LoadingContent(page == Page.FINISHING)
             else -> Unit
         }
+    }
+}
+
+@Composable
+internal fun SecondaryPageLayout(
+    page: Page,
+    back: () -> Unit,
+    modifier: Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        val title = when (page) {
+            Page.CATALOG -> R.string.catalog_settings
+            Page.JOIN -> R.string.join_room
+            Page.WAITING -> R.string.your_room
+            else -> R.string.app_name
+        }
+        TopBar(
+            label = stringResource(title),
+            back = back,
+        )
+        Spacer(Modifier.height(18.dp))
+        content()
     }
 }

@@ -18,13 +18,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.Mood
 import com.niks0n.movieforevening.model.MoodChoice
+import com.niks0n.movieforevening.ui.ScreenPreview
 import com.niks0n.movieforevening.ui.components.SelectionIndicator
 import com.niks0n.movieforevening.ui.components.selectionSurface
+import com.niks0n.movieforevening.ui.navigation.Page
 import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
 import com.niks0n.movieforevening.ui.theme.control
@@ -134,3 +137,20 @@ private val Mood.labels: MoodLabels
         Mood.CRY -> MoodLabels(R.drawable.mood_cry, R.string.mood_cry, R.string.mood_cry_hint)
         Mood.SURPRISE -> MoodLabels(R.drawable.mood_surprise, R.string.mood_surprise, R.string.mood_surprise_hint)
     }
+
+@Preview(locale = "ru")
+@Composable
+private fun MoodScreenPreview() {
+    ScreenPreview(Page.MOODS) { frame ->
+        MoodScreen(
+            choice = null,
+            solo = true,
+            online = true,
+            onChoose = {},
+            onSettings = {},
+            onBack = {},
+            onStart = {},
+            modifier = frame,
+        )
+    }
+}

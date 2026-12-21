@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import coil3.compose.AsyncImage
 import coil3.imageLoader
 import coil3.memory.MemoryCache
@@ -69,8 +70,13 @@ internal fun Artwork(
         } else {
             val poster = remember(movie.id, movie.art, thumbnail) { PosterKey(movie.id, movie.art, thumbnail) }
             key(poster) {
-                val image by produceState(PosterCache[poster]) {
-                    if (value == null) value = PosterCache.render(poster)
+                val image = if (LocalInspectionMode.current) {
+                    // A static preview only draws the first frame.
+                    remember(poster) { PosterCache.paint(poster) }
+                } else {
+                    produceState(PosterCache[poster]) {
+                        if (value == null) value = PosterCache.render(poster)
+                    }.value
                 }
                 image?.let {
                     Image(

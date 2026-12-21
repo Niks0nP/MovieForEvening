@@ -21,12 +21,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.data.local.SavedDetails
 import com.niks0n.movieforevening.model.Movie
+import com.niks0n.movieforevening.ui.ScreenPreview
 import com.niks0n.movieforevening.ui.components.Action
 import com.niks0n.movieforevening.ui.components.AppIcons
 import com.niks0n.movieforevening.ui.components.CinemaDuo
@@ -37,6 +40,8 @@ import com.niks0n.movieforevening.ui.components.RoundIcon
 import com.niks0n.movieforevening.ui.components.Title
 import com.niks0n.movieforevening.ui.components.TopBar
 import com.niks0n.movieforevening.ui.components.behindDetails
+import com.niks0n.movieforevening.ui.navigation.Page
+import com.niks0n.movieforevening.ui.text.LocalMovieText
 import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.control
 
@@ -52,7 +57,9 @@ internal fun HistoryScreen(
     var selectedIds by rememberSaveable { mutableStateOf<Set<String>?>(null) }
     val selection = selectedIds
 
-    BackHandler(enabled = selection != null) { selectedIds = null }
+    if (!LocalInspectionMode.current) {
+        BackHandler(enabled = selection != null) { selectedIds = null }
+    }
 
     Column(
         modifier = modifier.behindDetails(details != null),
@@ -160,5 +167,18 @@ private fun HistoryTopBar(
                 label = stringResource(R.string.select_for_removal),
             ) { onSelect(false) }
         }
+    }
+}
+
+@Preview(locale = "ru")
+@Composable
+private fun HistoryScreenPreview() {
+    ScreenPreview(Page.HISTORY) { frame ->
+        HistoryScreen(
+            history = LocalMovieText.current.samples.movies.take(5),
+            onForget = {},
+            onBack = {},
+            modifier = frame,
+        )
     }
 }

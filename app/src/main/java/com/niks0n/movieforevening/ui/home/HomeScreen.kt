@@ -39,14 +39,17 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.niks0n.movieforevening.R
+import com.niks0n.movieforevening.ui.ScreenPreview
 import com.niks0n.movieforevening.ui.components.AppIcons
 import com.niks0n.movieforevening.ui.components.Hint
 import com.niks0n.movieforevening.ui.components.RoundIcon
 import com.niks0n.movieforevening.ui.components.pressScale
+import com.niks0n.movieforevening.ui.navigation.Page
 import com.niks0n.movieforevening.ui.theme.DarkColors
 import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.control
@@ -273,6 +276,22 @@ private fun HomeAction(
             contentDescription = null,
             modifier = Modifier.size(22.dp),
             tint = foreground.copy(alpha = .87f),
+        )
+    }
+}
+
+@Preview(locale = "ru")
+@Composable
+private fun HomeScreenPreview() {
+    ScreenPreview(Page.HOME) { frame ->
+        HomeScreen(
+            online = true,
+            onSaved = {},
+            onSettings = {},
+            onCreate = {},
+            onJoin = {},
+            onSolo = {},
+            modifier = frame,
         )
     }
 }

@@ -12,8 +12,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.niks0n.movieforevening.R
+import com.niks0n.movieforevening.ui.SecondaryPagePreview
+import com.niks0n.movieforevening.ui.navigation.Page
 import com.niks0n.movieforevening.ui.text.UserMessage
 import com.niks0n.movieforevening.ui.text.localized
 import com.niks0n.movieforevening.ui.theme.appColors
@@ -71,4 +74,36 @@ internal fun LoadingContent(finishing: Boolean) {
     Hint(
         text = stringResource(if (finishing) R.string.waiting_for_partner else R.string.preparing_deck),
     )
+}
+
+@Preview(locale = "ru")
+@Composable
+private fun LoadingPreview() {
+    SecondaryPagePreview(Page.LOADING) {
+        LoadingContent(finishing = false)
+    }
+}
+
+@Preview(locale = "ru")
+@Composable
+private fun FinishingPreview() {
+    SecondaryPagePreview(Page.FINISHING) {
+        LoadingContent(finishing = true)
+    }
+}
+
+@Preview(locale = "ru")
+@Composable
+private fun OfflinePreview() {
+    SecondaryPagePreview(Page.ERROR) {
+        ErrorContent(UserMessage(R.string.error_offline), onBack = {})
+    }
+}
+
+@Preview(locale = "ru")
+@Composable
+private fun EmptySelectionPreview() {
+    SecondaryPagePreview(Page.ERROR) {
+        ErrorContent(UserMessage(R.string.error_empty), onBack = {})
+    }
 }
