@@ -1,6 +1,8 @@
 package com.niks0n.movieforevening.ui.room
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,7 +21,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -27,7 +31,6 @@ import androidx.compose.ui.unit.sp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.data.room.Invitation
 import com.niks0n.movieforevening.ui.components.AppIcons
-import com.niks0n.movieforevening.ui.components.CinemaDuo
 import com.niks0n.movieforevening.ui.components.Hint
 import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
@@ -37,16 +40,65 @@ import com.niks0n.movieforevening.ui.theme.headline
 @Composable
 internal fun WaitingScreen(invite: Invitation) {
     val colors = appColors
-    CinemaDuo(Modifier.height(135.dp))
-    Spacer(Modifier.height(15.dp))
     Hint(stringResource(R.string.invite_hint))
-    Spacer(Modifier.height(24.dp))
+    Spacer(Modifier.height(20.dp))
+    BoxWithConstraints(
+        modifier = Modifier.widthIn(max = 400.dp).fillMaxWidth(),
+        contentAlignment = Alignment.TopEnd,
+    ) {
+        val sheepWidth = maxWidth * .48f
+        val sheepHeight = sheepWidth * 2 / 3
+        // The fleece ends at 84% of the artwork. Only the hooves hang over the card.
+        RoomCard(invite, Modifier.padding(top = sheepHeight * .835f))
+        Image(
+            painter = painterResource(R.drawable.sheep_peeking),
+            contentDescription = null,
+            modifier = Modifier
+                .padding(end = 10.dp)
+                .size(sheepWidth, sheepHeight)
+                .drawBehind {
+                    fun pawShadow(x: Float) {
+                        val center = Offset(size.width * x, size.height * .935f)
+                        val radius = size.height * .16f
+                        val ink = colors.onSecondaryContainer
+                        val shadow = Brush.radialGradient(
+                            colors = listOf(ink.copy(.42f), ink.copy(0f)),
+                            center = center,
+                            radius = radius,
+                        )
+                        drawCircle(shadow, radius, center)
+                    }
+                    pawShadow(.277f)
+                    pawShadow(.725f)
+                },
+        )
+    }
+    Spacer(Modifier.height(26.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = stringResource(R.string.waiting_for_connection),
+            style = control,
+        )
+    }
+    Spacer(Modifier.height(14.dp))
+    Text(
+        text = stringResource(R.string.trusted_wifi_hint),
+        style = caption,
+        color = colors.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
+}
+
+@Composable
+private fun RoomCard(invite: Invitation, modifier: Modifier) {
+    val colors = appColors
     Column(
-        modifier = Modifier
-            .widthIn(max = 400.dp)
+        modifier = modifier
             .fillMaxWidth()
             .background(colors.secondaryContainer, RoundedCornerShape(28.dp))
-            .padding(vertical = 18.dp),
+            .padding(top = 23.dp, bottom = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
@@ -92,20 +144,4 @@ internal fun WaitingScreen(invite: Invitation) {
             )
         }
     }
-    Spacer(Modifier.height(26.dp))
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-        Spacer(Modifier.width(10.dp))
-        Text(
-            text = stringResource(R.string.waiting_for_connection),
-            style = control,
-        )
-    }
-    Spacer(Modifier.height(14.dp))
-    Text(
-        text = stringResource(R.string.trusted_wifi_hint),
-        style = caption,
-        color = colors.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
 }

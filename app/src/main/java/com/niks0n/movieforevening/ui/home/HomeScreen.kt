@@ -97,9 +97,10 @@ private fun Modifier.seatedShadow(light: Boolean) = drawWithCache {
                 drawCircle(shadow, radius, Offset.Zero, alpha = strength)
             }
         }
-        cast(.50f, 1f, 1f, .105f)
-        cast(.29f, .99f, .53f, .040f)
-        cast(.72f, .99f, .48f, .040f)
+        // The feet sit just above the lower transparent margin of the artwork.
+        cast(.50f, .974f, .94f, .105f)
+        cast(.31f, .966f, .43f, .040f)
+        cast(.69f, .966f, .42f, .040f)
     }
 }
 
@@ -117,9 +118,12 @@ internal fun HomeScreen(
         BoxWithConstraints(modifier) {
             val compact = maxHeight < 720.dp || maxWidth < 310.dp
             val showDemo = !online && maxWidth >= 310.dp
+            val artwork = painterResource(R.drawable.home_wolf_sheep)
+            val artRatio = artwork.intrinsicSize.width / artwork.intrinsicSize.height
             // Leave room for the header, two lines of title and all three actions on short screens.
-            val artHeight = minOf(maxHeight * .32f, maxHeight - 410.dp, maxWidth * 2 / 3)
+            val artHeight = minOf(maxHeight * .32f, maxHeight - 410.dp)
                 .coerceIn(120.dp, 280.dp)
+                .coerceAtMost(maxWidth / artRatio)
             val buttonHeight = (maxHeight * .10f).coerceIn(58.dp, 78.dp)
             val gap = if (compact) 9.dp else 12.dp
 
@@ -139,10 +143,10 @@ internal fun HomeScreen(
                 )
                 Spacer(Modifier.weight(1f))
                 Image(
-                    painter = painterResource(R.drawable.home_wolf_sheep),
+                    painter = artwork,
                     contentDescription = null,
                     modifier = Modifier
-                        .size(width = artHeight * 1.5f, height = artHeight)
+                        .size(width = artHeight * artRatio, height = artHeight)
                         .seatedShadow(appColors.isLight),
                 )
                 Spacer(Modifier.height(if (compact) 12.dp else 20.dp))
