@@ -31,24 +31,47 @@ internal fun Long.grossThreshold() = if (this == 1_000_000_000L) stringResource(
     else stringResource(R.string.gross_millions, this / 1_000_000)
 
 @Composable
-private fun MovieFilters.summary(): String {
-    val text = LocalMovieText.current
+internal fun MovieFilters.contentSummary(): String {
     val entries = mutableListOf(stringResource(contentType?.label ?: R.string.type_any))
     if (completedOnly) entries += stringResource(R.string.completed_only)
     if (miniSeriesOnly) entries += stringResource(R.string.mini_series_only)
-    regions.forEach { entries += it.displayName() }
-    minKp?.let { entries += stringResource(R.string.summary_kp, text.threshold(it)) }
-    minImdb?.let { entries += stringResource(R.string.summary_imdb, text.threshold(it)) }
-    when {
-        yearFrom != null && yearFrom == yearTo -> entries += yearFrom.toString()
-        yearFrom != null && yearTo != null -> entries += stringResource(R.string.summary_years, yearFrom, yearTo)
-        yearFrom != null -> entries += stringResource(R.string.summary_from_year, yearFrom)
-        yearTo != null -> entries += stringResource(R.string.summary_to_year, yearTo)
-    }
-    maxAge?.let { entries += stringResource(R.string.summary_age, it) }
-    minGrossUsd?.let { entries += stringResource(R.string.summary_gross, it.grossThreshold().replace(' ', '\u202f')) }
     return entries.joinToString(stringResource(R.string.meta_separator))
 }
+
+@Composable
+internal fun MovieFilters.regionSummary() = regions.map { it.displayName() }
+    .joinToString(stringResource(R.string.meta_separator))
+
+@Composable
+internal fun MovieFilters.ratingSummary(): String {
+    val text = LocalMovieText.current
+    return listOfNotNull(
+        minKp?.let { stringResource(R.string.summary_kp, text.threshold(it)) },
+        minImdb?.let { stringResource(R.string.summary_imdb, text.threshold(it)) },
+    ).joinToString(stringResource(R.string.meta_separator))
+}
+
+@Composable
+internal fun MovieFilters.yearSummary() = when {
+    yearFrom != null && yearFrom == yearTo -> yearFrom.toString()
+    yearFrom != null && yearTo != null -> stringResource(R.string.summary_years, yearFrom, yearTo)
+    yearFrom != null -> stringResource(R.string.summary_from_year, yearFrom)
+    yearTo != null -> stringResource(R.string.summary_to_year, yearTo)
+    else -> null
+}
+
+@Composable
+internal fun MovieFilters.ageSummary() = maxAge?.let { stringResource(R.string.summary_age, it) }
+
+@Composable
+internal fun MovieFilters.grossSummary() = minGrossUsd?.let {
+    stringResource(R.string.summary_gross, it.grossThreshold().replace(' ', '\u202f'))
+}
+
+@Composable
+private fun MovieFilters.summary() = listOfNotNull(
+    contentSummary(), regionSummary(), ratingSummary(), yearSummary(), ageSummary(), grossSummary(),
+).filter { it.isNotEmpty() }.joinToString(stringResource(R.string.meta_separator))
 
 @Composable
 internal fun MoreFiltersRow(filters: MovieFilters, edit: () -> Unit) {

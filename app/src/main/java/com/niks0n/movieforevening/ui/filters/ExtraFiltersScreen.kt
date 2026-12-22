@@ -1,5 +1,6 @@
 package com.niks0n.movieforevening.ui.filters
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,12 +12,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -26,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.MovieFilters
 import com.niks0n.movieforevening.model.Selection
+import com.niks0n.movieforevening.model.YearError
 import com.niks0n.movieforevening.ui.ScreenPreview
 import com.niks0n.movieforevening.ui.components.Action
 import com.niks0n.movieforevening.ui.components.AppIcons
@@ -36,6 +40,7 @@ import com.niks0n.movieforevening.ui.navigation.Page
 import com.niks0n.movieforevening.ui.text.LocalMovieText
 import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
+import com.niks0n.movieforevening.ui.theme.isLight
 import java.time.Year
 import kotlinx.coroutines.launch
 
@@ -48,7 +53,7 @@ internal fun ExtraFiltersScreen(
     onChange: (MovieFilters) -> Unit,
     onBack: () -> Unit,
     onApply: () -> Unit,
-) {
+) = MaterialTheme(colorScheme = filterColors) {
     val currentYear = Year.now().value
     val error = draft.yearError(currentYear)
     val focus = LocalFocusManager.current
@@ -75,20 +80,14 @@ internal fun ExtraFiltersScreen(
                 )
             }
         }
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(scroll)
-                .padding(top = 12.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-        ) {
-            Column { ContentTypeOptions(draft, online, onChange) }
-            Column { RegionOptions(draft, onChange) }
-            Column { RatingOptions(draft, online, onChange) }
-            Column { YearOptions(draft, currentYear, error, onChange) }
-            Column { AgeOptions(draft, onChange) }
-            if (!draft.seriesOnly) Column { GrossOptions(draft, onChange) }
-        }
+        FilterSections(
+            draft = draft,
+            online = online,
+            currentYear = currentYear,
+            error = error,
+            onChange = onChange,
+            modifier = Modifier.weight(1f).verticalScroll(scroll),
+        )
 
         val samples = if (online) emptyList() else LocalMovieText.current.samples.movies
         val count = if (online) null else samples.count(selection.copy(filters = draft)::allows)
@@ -133,11 +132,86 @@ internal fun ExtraFiltersScreen(
     }
 }
 
-@Preview(locale = "ru")
+@Composable
+private fun FilterSections(
+    draft: MovieFilters,
+    online: Boolean,
+    currentYear: Int,
+    error: YearError?,
+    onChange: (MovieFilters) -> Unit,
+    modifier: Modifier,
+) {
+    val colors = appColors
+    val cardColors = colors.copy(
+        surfaceContainerHigh = colors.surfaceContainer,
+        surfaceContainer = if (colors.isLight) colors.surface else lerp(colors.surfaceContainer, colors.onSurface, .11f),
+        outlineVariant = if (colors.isLight) colors.outlineVariant else lerp(colors.surfaceContainer, colors.onSurface, .18f),
+    )
+    MaterialTheme(colorScheme = cardColors) {
+        Column(
+            modifier = modifier.padding(top = 12.dp, bottom = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            FilterSection(
+                icon = AppIcons.Film,
+                title = stringResource(R.string.content_type),
+                summary = draft.contentSummary(),
+            ) {
+                ContentTypeOptions(draft, online, onChange)
+            }
+            FilterSection(
+                icon = AppIcons.Globe,
+                title = stringResource(R.string.production_country),
+                summary = draft.regionSummary().ifEmpty { stringResource(R.string.region_any) },
+                hint = stringResource(R.string.region_hint),
+            ) {
+                RegionOptions(draft, onChange)
+            }
+            FilterSection(
+                icon = AppIcons.Star,
+                title = stringResource(if (online) R.string.imdb_rating else R.string.minimum_rating),
+                summary = if (online) ratingValue(draft.minImdb)
+                    else draft.ratingSummary().ifEmpty { stringResource(R.string.rating_any) },
+                initiallyExpanded = true,
+            ) {
+                RatingOptions(draft, online, onChange)
+            }
+            FilterSection(
+                icon = AppIcons.Calendar,
+                title = stringResource(if (draft.seriesOnly) R.string.series_start_year else R.string.release_year),
+                summary = draft.yearSummary() ?: stringResource(R.string.year_any),
+                isError = error != null,
+            ) {
+                YearOptions(draft, currentYear, error, onChange)
+            }
+            FilterSection(
+                icon = AppIcons.Shield,
+                title = stringResource(R.string.age_limit),
+                summary = draft.ageSummary() ?: stringResource(R.string.age_limit_any),
+                hint = stringResource(R.string.age_limit_hint),
+            ) {
+                AgeOptions(draft, onChange)
+            }
+            if (!draft.seriesOnly) {
+                FilterSection(
+                    icon = AppIcons.Ticket,
+                    title = stringResource(R.string.box_office),
+                    summary = draft.grossSummary() ?: stringResource(R.string.box_office_any),
+                    hint = stringResource(R.string.box_office_hint),
+                ) {
+                    GrossOptions(draft, onChange)
+                }
+            }
+        }
+    }
+}
+
+@Preview(locale = "ru", widthDp = 390, heightDp = 770, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(locale = "ru", widthDp = 360, heightDp = 720)
 @Composable
 private fun ExtraFiltersScreenPreview() {
     ScreenPreview(Page.EXTRA_FILTERS) { frame ->
-        val selection = Selection()
+        val selection = Selection(filters = MovieFilters(minImdb = 7.0))
         ExtraFiltersScreen(
             modifier = frame,
             selection = selection,

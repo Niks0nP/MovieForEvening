@@ -130,12 +130,14 @@
     <string name="series_compact">%1$d сез. · %2$d сер. · %3$s</string>
     <string name="estimated_minutes">≈ %1$s</string>
     <string name="minimum_rating">Минимальный рейтинг</string>
+    <string name="imdb_rating">Рейтинг IMDb</string>
     <string name="kinopoisk">Кинопоиск</string>
     <string name="imdb">IMDb</string>
     <string name="minimum_rating_accessibility">Минимальный рейтинг %1$s</string>
     <string name="rating_min">от %1$s</string>
     <string name="rating_any">Любой</string>
     <string name="release_year">Год выпуска</string>
+    <string name="year_any">Любой</string>
     <string name="year_from">С</string>
     <string name="year_to">По</string>
     <string name="year_single_hint">Для одного года укажите его в обоих полях.</string>
@@ -143,6 +145,7 @@
     <string name="year_reversed">Первый год не может быть позже последнего.</string>
     <string name="check_year">Проверьте год выпуска</string>
     <string name="age_limit">Возрастное ограничение</string>
+    <string name="age_limit_any">Любое</string>
     <string name="age_limit_hint">Не выше выбранной отметки</string>
     <string name="age_any">Любой возраст</string>
     <string name="age_value">%1$d+</string>

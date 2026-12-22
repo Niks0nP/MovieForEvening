@@ -1,11 +1,7 @@
 package com.niks0n.movieforevening.ui.filters
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -17,7 +13,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.dp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.MovieFilters
 import com.niks0n.movieforevening.ui.text.LocalMovieText
@@ -30,44 +25,37 @@ internal fun RatingOptions(
     online: Boolean,
     onChange: (MovieFilters) -> Unit,
 ) {
-    SectionTitle(stringResource(R.string.minimum_rating))
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(appColors.surfaceContainer, RoundedCornerShape(24.dp))
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-    ) {
-        if (!online) {
-            RatingControl(stringResource(R.string.kinopoisk), draft.minKp) { onChange(draft.copy(minKp = it)) }
-            HorizontalDivider(color = appColors.outlineVariant)
-        }
-        RatingControl(stringResource(R.string.imdb), draft.minImdb) { onChange(draft.copy(minImdb = it)) }
+    if (!online) {
+        RatingControl(stringResource(R.string.kinopoisk), draft.minKp) { onChange(draft.copy(minKp = it)) }
+        HorizontalDivider(color = appColors.outlineVariant)
+    }
+    RatingControl(stringResource(R.string.imdb), draft.minImdb, showLabel = !online) {
+        onChange(draft.copy(minImdb = it))
     }
 }
+
+@Composable
+internal fun ratingValue(rating: Double?) =
+    rating?.let { stringResource(R.string.rating_min, LocalMovieText.current.threshold(it)) }
+        ?: stringResource(R.string.rating_any)
 
 @Composable
 private fun RatingControl(
     name: String,
     rating: Double?,
+    showLabel: Boolean = true,
     onRating: (Double?) -> Unit,
 ) {
     val label = stringResource(R.string.minimum_rating_accessibility, name)
-    val value = rating?.let { stringResource(R.string.rating_min, LocalMovieText.current.threshold(it)) }
-        ?: stringResource(R.string.rating_any)
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = name,
-            modifier = Modifier.weight(1f),
-            style = filterControl,
-        )
-        Text(
-            text = value,
-            style = filterControl,
-            color = appColors.secondary,
-        )
+    val value = ratingValue(rating)
+    if (showLabel) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(text = name, modifier = Modifier.weight(1f), style = filterControl)
+            Text(text = value, style = filterControl, color = appColors.secondary)
+        }
     }
     Slider(
         value = rating?.toFloat() ?: 0f,

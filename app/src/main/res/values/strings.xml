@@ -125,12 +125,14 @@
     <string name="series_compact">%1$d S · %2$d Ep · %3$s</string>
     <string name="estimated_minutes">≈ %1$s</string>
     <string name="minimum_rating">Minimum rating</string>
+    <string name="imdb_rating">IMDb rating</string>
     <string name="kinopoisk">Kinopoisk</string>
     <string name="imdb">IMDb</string>
     <string name="minimum_rating_accessibility">Minimum %1$s rating</string>
     <string name="rating_min">%1$s+</string>
     <string name="rating_any">Any</string>
     <string name="release_year">Release year</string>
+    <string name="year_any">Any year</string>
     <string name="year_from">From</string>
     <string name="year_to">To</string>
     <string name="year_single_hint">For a single year, enter it in both fields.</string>
@@ -138,6 +140,7 @@
     <string name="year_reversed">The start year can’t be later than the end year.</string>
     <string name="check_year">Check the release year</string>
     <string name="age_limit">Age rating</string>
+    <string name="age_limit_any">Any</string>
     <string name="age_limit_hint">Include this rating and lower</string>
     <string name="age_any">Any age</string>
     <string name="age_value">%1$d+</string>

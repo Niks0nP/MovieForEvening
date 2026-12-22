@@ -48,6 +48,7 @@ class MoodScreenTest {
         item(R.string.choose_solo).performScrollTo().performClick()
         item(R.string.genre_comedy).performScrollTo().performClick()
         item(R.string.more_filters).performScrollTo().performClick()
+        item(R.string.production_country).performScrollTo().performClick()
         item(R.string.region_russia).performScrollTo().performClick()
         item(R.string.apply).performClick()
         item(R.string.start_picking).assertIsNotEnabled()

@@ -29,9 +29,6 @@ internal fun YearOptions(
     error: YearError?,
     onChange: (MovieFilters) -> Unit,
 ) {
-    SectionTitle(
-        title = stringResource(if (draft.seriesOnly) R.string.series_start_year else R.string.release_year),
-    )
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),

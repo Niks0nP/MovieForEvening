@@ -23,7 +23,6 @@ internal fun ContentTypeOptions(
     online: Boolean,
     onChange: (MovieFilters) -> Unit,
 ) {
-    SectionTitle(stringResource(R.string.content_type))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         Choice(
             label = stringResource(R.string.type_any),
@@ -65,10 +64,6 @@ internal fun ContentTypeOptions(
 
 @Composable
 internal fun AgeOptions(draft: MovieFilters, onChange: (MovieFilters) -> Unit) {
-    SectionTitle(
-        title = stringResource(R.string.age_limit),
-        hint = stringResource(R.string.age_limit_hint),
-    )
     FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         Choice(
             label = stringResource(R.string.age_any),
@@ -85,10 +80,6 @@ internal fun AgeOptions(draft: MovieFilters, onChange: (MovieFilters) -> Unit) {
 
 @Composable
 internal fun GrossOptions(draft: MovieFilters, onChange: (MovieFilters) -> Unit) {
-    SectionTitle(
-        title = stringResource(R.string.box_office),
-        hint = stringResource(R.string.box_office_hint),
-    )
     FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         Choice(
             label = stringResource(R.string.box_office_any),

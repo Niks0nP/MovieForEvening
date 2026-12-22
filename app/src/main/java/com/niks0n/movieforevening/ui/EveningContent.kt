@@ -42,7 +42,7 @@ import com.niks0n.movieforevening.ui.theme.appColors
 @Composable
 internal fun Modifier.pageBackdrop(page: Page) = when (page) {
     Page.HOME -> homeBackdrop(appColors)
-    Page.FILTERS -> filtersBackdrop(appColors)
+    Page.FILTERS, Page.EXTRA_FILTERS -> filtersBackdrop(appColors)
     else -> this
 }
 

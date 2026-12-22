@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -53,6 +54,7 @@ internal fun SelectionLayout(
     onStart: () -> Unit,
     modifier: Modifier = Modifier,
     arrangement: Arrangement.Vertical = Arrangement.Top,
+    pillButton: Boolean = false,
     content: @Composable (height: Dp) -> Unit,
 ) {
     val count = if (online || selection == null) null else LocalMovieText.current.samples.movies.count(selection::allows)
@@ -87,6 +89,7 @@ internal fun SelectionLayout(
                 icon = if (solo) Icons.Rounded.PlayArrow else AppIcons.Dialpad,
                 enabled = selection != null && (online || count != 0),
                 prominent = true,
+                shape = if (pillButton) CircleShape else RoundedCornerShape(18.dp),
                 textStyle = MaterialTheme.typography.titleMedium,
                 click = onStart,
             )

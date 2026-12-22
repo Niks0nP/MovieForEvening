@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
@@ -26,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -136,6 +136,7 @@ internal fun Action(
     main: Boolean = true,
     enabled: Boolean = true,
     prominent: Boolean = false,
+    shape: Shape = CircleShape,
     textStyle: TextStyle = control,
     colors: ButtonColors = ButtonDefaults.buttonColors(
         containerColor = if (main) appColors.primaryContainer else appColors.surfaceContainer,
@@ -148,7 +149,7 @@ internal fun Action(
     Button(
         onClick = click,
         enabled = enabled,
-        shape = if (prominent) RoundedCornerShape(18.dp) else CircleShape,
+        shape = shape,
         interactionSource = source,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 13.dp),
         colors = colors,

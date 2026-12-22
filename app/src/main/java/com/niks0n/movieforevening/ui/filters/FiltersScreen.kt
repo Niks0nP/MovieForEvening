@@ -55,6 +55,9 @@ private val FiltersNight = DarkColors.copy(
     onSurfaceVariant = Color(0xFFD8C9E9),
 )
 
+internal val filterColors: ColorScheme
+    @Composable get() = if (appColors.isLight) appColors else FiltersNight
+
 internal fun Modifier.filtersBackdrop(colors: ColorScheme) = drawWithCache {
     val glow = Brush.radialGradient(
         colors = if (colors.isLight) listOf(Color(0xFFEDE4FF), colors.background)
@@ -78,7 +81,7 @@ internal fun FiltersScreen(
     onStart: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    MaterialTheme(colorScheme = if (appColors.isLight) appColors else FiltersNight) {
+    MaterialTheme(colorScheme = filterColors) {
         SelectionLayout(
             title = stringResource(if (solo) R.string.solo else R.string.new_room),
             selection = selection,
@@ -89,6 +92,7 @@ internal fun FiltersScreen(
             onStart = onStart,
             modifier = modifier,
             arrangement = Arrangement.SpaceBetween,
+            pillButton = solo,
         ) {
             Column {
                 if (!solo) {
