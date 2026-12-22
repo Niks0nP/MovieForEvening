@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -37,6 +38,7 @@ import com.niks0n.movieforevening.ui.components.TopBar
 import com.niks0n.movieforevening.ui.text.LocalMovieText
 import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
+import com.niks0n.movieforevening.ui.theme.subheading
 
 internal val CompactSelectionHeight = 660.dp
 
@@ -50,36 +52,42 @@ internal fun SelectionLayout(
     onBack: () -> Unit,
     onStart: () -> Unit,
     modifier: Modifier = Modifier,
+    arrangement: Arrangement.Vertical = Arrangement.Top,
     content: @Composable (height: Dp) -> Unit,
 ) {
     val count = if (online || selection == null) null else LocalMovieText.current.samples.movies.count(selection::allows)
 
     BoxWithConstraints(modifier) {
         val height = maxHeight
-        val compact = height < CompactSelectionHeight
+        val compact = height < 750.dp
+        val titleStyle = if (maxWidth >= 340.dp) subheading else MaterialTheme.typography.headlineMedium
 
         Column(Modifier.fillMaxSize()) {
             TopBar(
                 label = title,
                 back = onBack,
+                titleStyle = titleStyle,
             )
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .padding(top = if (compact) 0.dp else 8.dp),
+                    .padding(top = if (compact) 0.dp else 6.dp),
+                verticalArrangement = arrangement,
             ) {
                 content(height)
             }
-            CatalogStatus(
-                online = online,
-                count = count,
-                onSettings = onSettings,
-            )
+            if (online) {
+                Spacer(Modifier.height(if (compact) 8.dp else 16.dp))
+            } else {
+                DemoStatus(count, onSettings)
+            }
             Action(
                 text = stringResource(if (solo) R.string.start_picking else R.string.get_code),
                 icon = if (solo) Icons.Rounded.PlayArrow else AppIcons.Dialpad,
                 enabled = selection != null && (online || count != 0),
+                prominent = true,
+                textStyle = MaterialTheme.typography.titleMedium,
                 click = onStart,
             )
             Spacer(
@@ -90,14 +98,12 @@ internal fun SelectionLayout(
 }
 
 @Composable
-private fun CatalogStatus(
-    online: Boolean,
+private fun DemoStatus(
     count: Int?,
     onSettings: () -> Unit,
 ) {
-    val empty = !online && count == 0
+    val empty = count == 0
     val note = when {
-        online -> stringResource(R.string.catalog_online_status)
         count == null -> stringResource(R.string.demo_catalog)
         empty -> stringResource(R.string.demo_empty)
         else -> stringResource(R.string.demo_preview, count, LocalMovieText.current.samples.movies.size)
@@ -119,7 +125,7 @@ private fun CatalogStatus(
             CatalogIllustration(CatalogNotice.EMPTY, Modifier.size(50.dp, 40.dp))
         } else {
             Icon(
-                imageVector = if (online) AppIcons.CloudDone else AppIcons.MovieFilter,
+                imageVector = AppIcons.MovieFilter,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
                 tint = appColors.secondary,

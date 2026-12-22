@@ -25,9 +25,12 @@ val GlyanemFont = FontFamily(
     nunito(900), nunito(1000), nunito(1000, italic = true)
 )
 
+// Keep the same spacing adjustment for theme styles and custom lettering.
+internal fun appLetterSpacing(baseSp: Float) = (baseSp + .5f).sp
+
 private fun type(size: Int, height: Int, weight: Int, tracking: Float = 0f) = TextStyle(
     fontFamily = GlyanemFont, fontWeight = FontWeight(weight),
-    fontSize = size.sp, lineHeight = height.sp, letterSpacing = tracking.sp
+    fontSize = size.sp, lineHeight = height.sp, letterSpacing = appLetterSpacing(tracking)
 )
 
 val headline = type(34, 37, 1000, -1.15f)

@@ -60,7 +60,9 @@ internal class MovieText(resources: Resources) {
         resources.getString(R.string.api_genre_adult).lowercase() to resources.getString(R.string.genre_adult),
     )
 
-    fun threshold(rating: Double): String = NumberFormat.getNumberInstance(locale).format(rating)
+    fun threshold(rating: Double): String = NumberFormat.getNumberInstance(locale).apply {
+        minimumFractionDigits = 1
+    }.format(rating)
 
     fun genre(value: String): String = genres[value.lowercase()] ?: value
 

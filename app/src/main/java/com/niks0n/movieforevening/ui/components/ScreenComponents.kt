@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
@@ -28,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.niks0n.movieforevening.R
@@ -40,6 +42,7 @@ import com.niks0n.movieforevening.ui.theme.subheading
 internal fun TopBar(
     label: String,
     back: () -> Unit,
+    titleStyle: TextStyle = subheading,
     trailing: @Composable () -> Unit = {},
 ) {
     Row(
@@ -57,7 +60,7 @@ internal fun TopBar(
         Text(
             text = label,
             modifier = Modifier.weight(1f),
-            style = subheading,
+            style = titleStyle,
         )
         trailing()
     }
@@ -132,6 +135,8 @@ internal fun Action(
     icon: ImageVector? = null,
     main: Boolean = true,
     enabled: Boolean = true,
+    prominent: Boolean = false,
+    textStyle: TextStyle = control,
     colors: ButtonColors = ButtonDefaults.buttonColors(
         containerColor = if (main) appColors.primaryContainer else appColors.surfaceContainer,
         contentColor = if (main) appColors.onPrimaryContainer else appColors.onSurface,
@@ -143,26 +148,26 @@ internal fun Action(
     Button(
         onClick = click,
         enabled = enabled,
-        shape = CircleShape,
+        shape = if (prominent) RoundedCornerShape(18.dp) else CircleShape,
         interactionSource = source,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 13.dp),
         colors = colors,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 58.dp)
+            .heightIn(min = if (prominent) 62.dp else 58.dp)
             .pressScale(source),
     ) {
         if (icon != null) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                modifier = Modifier.size(23.dp),
+                modifier = Modifier.size(if (prominent) 32.dp else 23.dp),
             )
             Spacer(Modifier.width(10.dp))
         }
         Text(
             text = text,
-            style = control,
+            style = textStyle,
             textAlign = TextAlign.Center,
         )
     }

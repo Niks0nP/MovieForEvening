@@ -28,13 +28,23 @@ import com.niks0n.movieforevening.ui.deck.DeckScreen
 import com.niks0n.movieforevening.ui.filters.ExtraFiltersScreen
 import com.niks0n.movieforevening.ui.filters.FiltersScreen
 import com.niks0n.movieforevening.ui.filters.MoodScreen
+import com.niks0n.movieforevening.ui.filters.filtersBackdrop
 import com.niks0n.movieforevening.ui.history.HistoryScreen
 import com.niks0n.movieforevening.ui.home.HomeScreen
+import com.niks0n.movieforevening.ui.home.homeBackdrop
 import com.niks0n.movieforevening.ui.navigation.Page
 import com.niks0n.movieforevening.ui.recap.RecapScreen
 import com.niks0n.movieforevening.ui.result.ResultScreen
 import com.niks0n.movieforevening.ui.room.JoinRoomScreen
 import com.niks0n.movieforevening.ui.room.WaitingScreen
+import com.niks0n.movieforevening.ui.theme.appColors
+
+@Composable
+internal fun Modifier.pageBackdrop(page: Page) = when (page) {
+    Page.HOME -> homeBackdrop(appColors)
+    Page.FILTERS -> filtersBackdrop(appColors)
+    else -> this
+}
 
 internal fun pageFrame(page: Page) = Modifier
     .widthIn(max = 530.dp)

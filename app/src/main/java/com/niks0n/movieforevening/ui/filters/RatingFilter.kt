@@ -22,7 +22,6 @@ import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.MovieFilters
 import com.niks0n.movieforevening.ui.text.LocalMovieText
 import com.niks0n.movieforevening.ui.theme.appColors
-import com.niks0n.movieforevening.ui.theme.control
 import kotlin.math.roundToInt
 
 @Composable
@@ -62,11 +61,11 @@ private fun RatingControl(
         Text(
             text = name,
             modifier = Modifier.weight(1f),
-            style = control,
+            style = filterControl,
         )
         Text(
             text = value,
-            style = control,
+            style = filterControl,
             color = appColors.secondary,
         )
     }

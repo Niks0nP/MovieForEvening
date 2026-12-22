@@ -36,6 +36,7 @@ import com.niks0n.movieforevening.ui.components.AppIcons
 import com.niks0n.movieforevening.ui.components.Hint
 import com.niks0n.movieforevening.ui.navigation.Page
 import com.niks0n.movieforevening.ui.theme.appColors
+import com.niks0n.movieforevening.ui.theme.appLetterSpacing
 import com.niks0n.movieforevening.ui.theme.caption
 import com.niks0n.movieforevening.ui.theme.control
 import com.niks0n.movieforevening.ui.theme.headline
@@ -112,7 +113,7 @@ private fun RoomCard(invite: Invitation, modifier: Modifier) {
         Text(
             text = invite.code.chunked(3).joinToString(" "),
             color = colors.onSecondaryContainer,
-            style = headline.copy(fontSize = 46.sp, lineHeight = 58.sp, letterSpacing = 2.sp),
+            style = headline.copy(fontSize = 46.sp, lineHeight = 58.sp, letterSpacing = appLetterSpacing(2f)),
         )
         Spacer(
             modifier = Modifier

@@ -21,7 +21,6 @@ import com.niks0n.movieforevening.model.MovieFilters
 import com.niks0n.movieforevening.model.YearError
 import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
-import com.niks0n.movieforevening.ui.theme.control
 
 @Composable
 internal fun YearOptions(
@@ -95,6 +94,6 @@ private fun YearField(
             imeAction = if (last) ImeAction.Done else ImeAction.Next,
         ),
         keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
-        textStyle = control,
+        textStyle = filterControl,
     )
 }

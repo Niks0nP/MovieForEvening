@@ -2,6 +2,7 @@ package com.niks0n.movieforevening.ui.filters
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,7 +36,6 @@ import com.niks0n.movieforevening.ui.navigation.Page
 import com.niks0n.movieforevening.ui.text.LocalMovieText
 import com.niks0n.movieforevening.ui.theme.appColors
 import com.niks0n.movieforevening.ui.theme.caption
-import com.niks0n.movieforevening.ui.theme.control
 import java.time.Year
 import kotlinx.coroutines.launch
 
@@ -58,9 +58,11 @@ internal fun ExtraFiltersScreen(
     Column(modifier) {
         TopBar(
             label = stringResource(R.string.filters),
+            titleStyle = filterHeading,
             back = onBack
         ) {
             TextButton(
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
                 onClick = {
                     focus.clearFocus()
                     onChange(MovieFilters.defaults(online))
@@ -68,7 +70,7 @@ internal fun ExtraFiltersScreen(
                 }) {
                 Text(
                     text = stringResource(R.string.reset),
-                    style = control.copy(fontSize = 15.sp),
+                    style = filterControl.copy(fontSize = 15.sp),
                     color = appColors.secondary
                 )
             }

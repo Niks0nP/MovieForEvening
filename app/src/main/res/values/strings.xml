@@ -61,7 +61,6 @@
     <string name="new_room">New room</string>
     <string name="start_picking">Start picking</string>
     <string name="get_code">Get a code</string>
-    <string name="likes_saved">Every title you like is saved</string>
     <string name="same_wifi">Use the same Wi-Fi on both phones</string>
     <string name="pick_by_mood">Pick by mood</string>
     <string name="mood_title">By mood</string>
@@ -81,11 +80,10 @@
     <string name="mood_surprise">Surprise me</string>
     <string name="mood_surprise_hint">One of the six at random</string>
 
-    <string name="genre_question">What are you in the mood for?</string>
-    <string name="genre_hint">Pick one or more genres</string>
-    <string name="genre_match_any">Any of the selected genres will do</string>
+    <string name="genres">Genres</string>
+    <string name="genre_hint">Choose one or more</string>
     <string name="genre_any">Any</string>
-    <string name="time_question">How much time do you have?</string>
+    <string name="duration">Duration</string>
     <string name="series_time_hint">For series, the time limit is per episode</string>
     <string name="time_limit">Up to %1$s</string>
     <string name="time_any">Any duration</string>

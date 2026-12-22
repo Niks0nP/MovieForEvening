@@ -21,6 +21,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -30,11 +31,14 @@ import com.niks0n.movieforevening.ui.theme.caption
 import com.niks0n.movieforevening.ui.theme.control
 import com.niks0n.movieforevening.ui.theme.subheading
 
+internal val filterControl = control.copy(fontWeight = FontWeight.Bold)
+internal val filterHeading = subheading.copy(fontWeight = FontWeight.Bold)
+private val choiceLabel = filterControl.copy(fontSize = 15.sp, lineHeight = 20.sp, textAlign = TextAlign.Center)
+
 @Composable
 internal fun Choice(
     label: String,
     selected: Boolean,
-    modifier: Modifier = Modifier,
     horizontalPadding: Dp = 15.dp,
     click: () -> Unit,
 ) {
@@ -43,11 +47,11 @@ internal fun Choice(
     val progress by animateFloatAsState(if (selected) 1f else 0f, tween(180), label = "Filter selection")
 
     Box(
-        modifier = modifier
-            .heightIn(min = 46.dp)
+        modifier = Modifier
+            .heightIn(min = 48.dp)
             .clip(CircleShape)
             .selectable(selected, onClick = click)
-            .padding(vertical = 3.dp)
+            .padding(vertical = 4.dp)
             .drawBehind {
                 drawRoundRect(
                     lerp(colors.surfaceContainer, colors.secondaryContainer, progress),
@@ -60,7 +64,7 @@ internal fun Choice(
         BasicText(
             text = label,
             color = { lerp(colors.onSurface, colors.onSecondaryContainer, progress) },
-            style = control.copy(fontSize = 15.sp, lineHeight = 20.sp, textAlign = TextAlign.Center),
+            style = choiceLabel,
         )
     }
 }
@@ -70,7 +74,7 @@ internal fun SectionTitle(title: String, hint: String? = null) {
     Text(
         text = title,
         modifier = Modifier.semantics { heading() },
-        style = subheading,
+        style = filterHeading,
     )
     if (hint != null) {
         Text(

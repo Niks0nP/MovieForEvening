@@ -28,6 +28,7 @@ class LanguageTest {
         assertEquals("Создать комнату", ru.getString(R.string.create_room))
         assertEquals("7.5", english.threshold(7.5))
         assertEquals("7,5", russian.threshold(7.5))
+        assertEquals("7,0", russian.threshold(7.0))
         val apiGenre = en.getString(R.string.api_genre_scifi)
         assertEquals("Фантастика", apiGenre)
         assertEquals("Sci-Fi", english.genre(apiGenre))

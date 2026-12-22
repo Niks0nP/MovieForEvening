@@ -28,7 +28,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import coil3.imageLoader
 import com.niks0n.movieforevening.R
-import com.niks0n.movieforevening.ui.home.homeBackdrop
 import com.niks0n.movieforevening.ui.navigation.Page
 import com.niks0n.movieforevening.ui.navigation.PageTransitions
 import com.niks0n.movieforevening.ui.result.MatchScreen
@@ -100,7 +99,7 @@ internal fun EveningApp(vm: EveningViewModel) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .then(if (page == Page.HOME) Modifier.homeBackdrop(appColors) else Modifier)
+                        .pageBackdrop(page)
                         .safeDrawingPadding()
                         .imePadding(),
                     contentAlignment = Alignment.TopCenter,

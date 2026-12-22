@@ -38,6 +38,7 @@ import com.niks0n.movieforevening.ui.components.Symbol
 import com.niks0n.movieforevening.ui.components.Title
 import com.niks0n.movieforevening.ui.navigation.Page
 import com.niks0n.movieforevening.ui.theme.appColors
+import com.niks0n.movieforevening.ui.theme.appLetterSpacing
 import com.niks0n.movieforevening.ui.theme.headline
 
 @Composable
@@ -59,7 +60,7 @@ internal fun JoinRoomScreen(
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
         placeholder = { Text(stringResource(R.string.six_digits)) },
-        textStyle = headline.copy(fontSize = 30.sp, lineHeight = 38.sp, letterSpacing = 5.sp),
+        textStyle = headline.copy(fontSize = 30.sp, lineHeight = 38.sp, letterSpacing = appLetterSpacing(5f)),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
         shape = RoundedCornerShape(20.dp),
     )

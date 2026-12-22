@@ -63,7 +63,6 @@
     <string name="new_room">Новая комната</string>
     <string name="start_picking">Начать подбор</string>
     <string name="get_code">Получить код</string>
-    <string name="likes_saved">Каждый лайк сохранит фильм</string>
     <string name="same_wifi">Оба телефона в одной сети Wi-Fi</string>
     <string name="pick_by_mood">Подбор по настроению</string>
     <string name="mood_title">По настроению</string>
@@ -83,14 +82,13 @@
     <string name="mood_surprise">Удивите меня</string>
     <string name="mood_surprise_hint">Одно из шести наугад</string>
 
-    <string name="genre_question">Что хочется посмотреть?</string>
-    <string name="genre_hint">Можно выбрать несколько жанров</string>
-    <string name="genre_match_any">Подойдёт любой из выбранных жанров</string>
+    <string name="genres">Жанры</string>
+    <string name="genre_hint">Можно выбрать несколько</string>
     <string name="genre_any">Любой</string>
-    <string name="time_question">Сколько есть времени?</string>
+    <string name="duration">Длительность</string>
     <string name="series_time_hint">Для сериалов учитываем одну серию</string>
     <string name="time_limit">До %1$s</string>
-    <string name="time_any">Любая длительность</string>
+    <string name="time_any">Любая</string>
     <string name="duration_minutes">%1$d мин</string>
     <string name="duration_hours">%1$d ч</string>
     <string name="duration_hours_minutes">%1$d ч %2$d мин</string>

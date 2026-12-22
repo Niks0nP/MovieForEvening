@@ -7,7 +7,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.niks0n.movieforevening.ui.home.homeBackdrop
 import com.niks0n.movieforevening.ui.navigation.Page
 import com.niks0n.movieforevening.ui.text.ProvideMovieText
 import com.niks0n.movieforevening.ui.theme.MovieForEveningTheme
@@ -30,7 +29,7 @@ internal fun PreviewTheme(content: @Composable () -> Unit) {
 internal fun ScreenPreview(page: Page, content: @Composable (Modifier) -> Unit) {
     PreviewTheme {
         Box(
-            modifier = if (page == Page.HOME) Modifier.homeBackdrop(appColors) else Modifier,
+            modifier = Modifier.fillMaxSize().pageBackdrop(page),
             contentAlignment = Alignment.TopCenter,
         ) {
             content(pageFrame(page))

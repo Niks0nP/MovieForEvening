@@ -47,7 +47,7 @@ class CatalogModeTest {
     @Test fun startWithoutSetupLoadsFirstServerDeck() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("glyanemLive") == "true")
         item(R.string.choose_solo).performScrollTo().performClick()
-        item(R.string.catalog_online_status).assertIsDisplayed()
+        item(R.string.catalog_online_status).assertDoesNotExist()
         item(R.string.start_picking).performClick()
         val first = text(R.string.deck_position, 1, 40)
         compose.waitUntil(25_000) {
@@ -89,7 +89,9 @@ class CatalogModeTest {
         compose.onNodeWithText(text(R.string.demo_preview, 20, 25)).performClick()
         item(R.string.demo_catalog).assertIsSelected()
         item(R.string.catalog_online_status).performClick()
-        item(R.string.catalog_online_status).assertIsDisplayed()
+        item(R.string.catalog_online_status).assertDoesNotExist()
+        item(R.string.genres).assertIsDisplayed()
+        item(R.string.duration).performScrollTo().assertIsDisplayed()
         assertTrue(store.online)
         item(R.string.more_filters).performScrollTo().performClick()
         item(R.string.type_movie).assertIsSelected()

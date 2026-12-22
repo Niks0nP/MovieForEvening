@@ -35,6 +35,7 @@ import com.niks0n.movieforevening.ui.theme.Ink
 import com.niks0n.movieforevening.ui.theme.Lilac
 import com.niks0n.movieforevening.ui.theme.Lime
 import com.niks0n.movieforevening.ui.theme.appColors
+import com.niks0n.movieforevening.ui.theme.appLetterSpacing
 import com.niks0n.movieforevening.ui.theme.isLight
 
 @Composable
@@ -69,7 +70,7 @@ internal fun MatchTitle(time: State<Float>, compact: Boolean) {
                 fontStyle = FontStyle.Italic,
                 fontSize = type,
                 lineHeight = type * 1.08f,
-                letterSpacing = type * -.055f,
+                letterSpacing = appLetterSpacing(type.value * -.055f),
                 brush = Brush.verticalGradient(gradient),
                 shadow = Shadow(if (light) Lilac else Color(0xFF8559D9), Offset(0f, with(density) { 3.dp.toPx() }), 1f),
             ),

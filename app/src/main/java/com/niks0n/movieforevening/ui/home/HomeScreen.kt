@@ -52,6 +52,7 @@ import com.niks0n.movieforevening.ui.components.pressScale
 import com.niks0n.movieforevening.ui.navigation.Page
 import com.niks0n.movieforevening.ui.theme.DarkColors
 import com.niks0n.movieforevening.ui.theme.appColors
+import com.niks0n.movieforevening.ui.theme.appLetterSpacing
 import com.niks0n.movieforevening.ui.theme.control
 import com.niks0n.movieforevening.ui.theme.headline
 import com.niks0n.movieforevening.ui.theme.isLight
@@ -158,7 +159,7 @@ internal fun HomeScreen(
                     style = headline.copy(
                         fontSize = if (compact) 40.sp else 48.sp,
                         lineHeight = if (compact) 41.sp else 49.sp,
-                        letterSpacing = (-1.35).sp,
+                        letterSpacing = appLetterSpacing(-1.35f),
                     ),
                     textAlign = TextAlign.Center,
                 )
@@ -211,7 +212,7 @@ private fun HomeHeader(showDemo: Boolean, onSaved: () -> Unit, onSettings: () ->
         Text(
             text = stringResource(R.string.app_name),
             modifier = Modifier.padding(start = 8.dp).weight(1f),
-            style = headline.copy(fontSize = 29.sp, lineHeight = 30.sp, letterSpacing = (-1).sp),
+            style = headline.copy(fontSize = 29.sp, lineHeight = 30.sp, letterSpacing = appLetterSpacing(-1f)),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )

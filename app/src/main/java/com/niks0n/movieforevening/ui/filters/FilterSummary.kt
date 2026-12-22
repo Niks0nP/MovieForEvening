@@ -9,12 +9,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.niks0n.movieforevening.R
 import com.niks0n.movieforevening.model.MovieFilters
@@ -23,9 +25,6 @@ import com.niks0n.movieforevening.ui.text.LocalMovieText
 import com.niks0n.movieforevening.ui.text.displayName
 import com.niks0n.movieforevening.ui.text.label
 import com.niks0n.movieforevening.ui.theme.appColors
-import com.niks0n.movieforevening.ui.theme.caption
-import com.niks0n.movieforevening.ui.theme.control
-import com.niks0n.movieforevening.ui.theme.lilacTint
 
 @Composable
 internal fun Long.grossThreshold() = if (this == 1_000_000_000L) stringResource(R.string.gross_billion)
@@ -56,38 +55,40 @@ internal fun MoreFiltersRow(filters: MovieFilters, edit: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
-            .background(appColors.lilacTint)
-            .clickable(onClick = edit)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(top = 14.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(appColors.surfaceContainer)
+            .clickable(role = Role.Button, onClick = edit)
+            .padding(horizontal = 16.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = AppIcons.Tune,
+            imageVector = AppIcons.Filters,
+            modifier = Modifier.size(32.dp),
             contentDescription = null,
             tint = appColors.secondary,
         )
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = 16.dp),
         ) {
             Text(
                 text = stringResource(R.string.more_filters),
-                style = control,
-                color = appColors.secondary,
+                style = MaterialTheme.typography.titleMedium,
+                color = appColors.onSurface,
             )
             Text(
                 text = filters.summary(),
-                style = caption,
-                color = appColors.onSurface,
+                style = MaterialTheme.typography.bodyMedium,
+                color = appColors.onSurfaceVariant,
             )
         }
         Icon(
             imageVector = AppIcons.ChevronRight,
             contentDescription = null,
-            tint = appColors.secondary,
-            modifier = Modifier.size(20.dp),
+            tint = appColors.onSurface,
+            modifier = Modifier.size(24.dp),
         )
     }
 }
