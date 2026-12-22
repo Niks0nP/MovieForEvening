@@ -2,135 +2,144 @@ package com.niks0n.movieforevening.data.room
 
 import android.content.Context
 import android.net.ConnectivityManager
-import android.net.Network
-import android.net.NetworkCapabilities
 import android.net.nsd.NsdManager
-import android.net.nsd.NsdServiceInfo
-import android.os.Build
+import android.net.wifi.WifiManager
+import android.util.Log
+import java.io.IOException
+import java.net.DatagramSocket
 import java.net.Inet4Address
 import java.net.InetSocketAddress
 import java.net.ServerSocket
-import java.net.Socket
 import java.security.SecureRandom
-import kotlin.coroutines.resume
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
-@Suppress("DEPRECATION")
-internal class WifiRoom(context: Context) {
+internal class WifiRoom(
+    private val context: Context,
+    nsdProvider: () -> RoomNsd? = { context.getSystemService(NsdManager::class.java)?.let(::RoomNsd) },
+) {
+    private val nsd by lazy(nsdProvider)
     private val connectivity by lazy { context.getSystemService(ConnectivityManager::class.java) }
-    private val nsd by lazy { context.getSystemService(NsdManager::class.java) }
     private val random by lazy { SecureRandom() }
 
-    private fun wifi(): Pair<Network, Inet4Address> {
-        val wifi = connectivity.allNetworks.firstOrNull {
-            connectivity.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
-        } ?: throw RoomError(RoomIssue.SAME_WIFI)
-        val address = connectivity.getLinkProperties(wifi)?.linkAddresses?.map { it.address }
-            ?.filterIsInstance<Inet4Address>()?.firstOrNull { it.isSiteLocalAddress }
-            ?: throw RoomError(RoomIssue.NEED_IPV4)
-        return wifi to address
-    }
-
     suspend fun host(session: Session, onReady: suspend (Invitation) -> Unit): Wire {
-        val (_, address) = wifi()
+        val wifi = connectivity.roomWifi()
         val code = (100000 + random.nextInt(900000)).toString()
         val server = session.track(ServerSocket())
-        server.reuseAddress = true
-        server.bind(InetSocketAddress(address, PORT), 2)
-        val registration = object : NsdManager.RegistrationListener {
-            override fun onRegistrationFailed(info: NsdServiceInfo, error: Int) = Unit
-            override fun onUnregistrationFailed(info: NsdServiceInfo, error: Int) = Unit
-            override fun onServiceRegistered(info: NsdServiceInfo) = Unit
-            override fun onServiceUnregistered(info: NsdServiceInfo) = Unit
-        }
-        // Only a prefix is advertised. Manual IP entry also works on routers without mDNS.
-        runCatching {
-            nsd.registerService(NsdServiceInfo().apply {
-                serviceName = prefix(code) + random.nextInt(9999)
-                serviceType = TYPE
-                port = PORT
-            }, NsdManager.PROTOCOL_DNS_SD, registration)
-        }
         try {
-            onReady(Invitation(code, address.hostAddress!!))
-            while (true) {
-                currentCoroutineContext().ensureActive()
-                val socket = session.track(server.accept())
+            server.reuseAddress = true
+            server.bind(InetSocketAddress(wifi.address, ROOM_PORT), 2)
+            return withDiscovery(wifi, code, null) {
+                onReady(Invitation(code, wifi.address.hostAddress!!))
+                accept(session, server, code)
+            }
+        } finally {
+            session.release(server)
+        }
+    }
+
+    private suspend fun accept(session: Session, server: ServerSocket, code: String): Wire {
+        while (true) {
+            currentCoroutineContext().ensureActive()
+            val socket = session.track(server.accept())
+            try {
                 socket.soTimeout = 4000
-                val wire = runCatching {
-                    val peer = Wire(socket)
-                    if (peer.accept(code)) peer else null
-                }.getOrNull()
-                if (wire != null) {
+                val wire = Wire(socket)
+                if (wire.accept(code)) {
                     socket.soTimeout = 0
                     socket.tcpNoDelay = true
                     socket.keepAlive = true
                     return wire
                 }
-                socket.close()
+            } catch (_: IOException) {
+                // A disconnected guest must not invalidate the invitation.
             }
-        } finally {
-            runCatching { nsd.unregisterService(registration) }
-            server.close()
+            session.release(socket)
         }
     }
 
     suspend fun connect(session: Session, code: String, ip: String): Pair<Wire, Packet> {
-        val (network, _) = wifi()
-        val target = if (ip.isNotEmpty()) {
-            privateAddress(ip) ?: throw RoomError(RoomIssue.CHECK_ADDRESS)
-        } else {
-            withTimeoutOrNull(7500.milliseconds) { discover(code) }
-                ?: throw RoomError(RoomIssue.ROOM_NOT_FOUND)
-        }
-        val socket = session.track(Socket())
-        network.bindSocket(socket)
-        socket.connect(InetSocketAddress(target, PORT), 5000)
-        socket.soTimeout = 10000
-        socket.tcpNoDelay = true
-        socket.keepAlive = true
-        val wire = Wire(socket)
-        val deck = wire.join(code)
-        socket.soTimeout = 0
-        return wire to deck
-    }
-
-    private suspend fun discover(code: String): Inet4Address? = suspendCancellableCoroutine { result ->
-        val listener = object : NsdManager.DiscoveryListener {
-            override fun onStartDiscoveryFailed(type: String, error: Int) {
-                if (result.isActive) result.resume(null)
-            }
-            override fun onStopDiscoveryFailed(type: String, error: Int) = Unit
-            override fun onDiscoveryStarted(type: String) = Unit
-            override fun onDiscoveryStopped(type: String) = Unit
-            override fun onServiceLost(info: NsdServiceInfo) = Unit
-            override fun onServiceFound(info: NsdServiceInfo) {
-                if (!info.serviceName.startsWith(prefix(code)) || !result.isActive) return
-                val discovery = this
-                nsd.resolveService(info, object : NsdManager.ResolveListener {
-                    override fun onResolveFailed(info: NsdServiceInfo, error: Int) = Unit
-                    override fun onServiceResolved(info: NsdServiceInfo) {
-                        val addresses = if (Build.VERSION.SDK_INT >= 34) info.hostAddresses else listOfNotNull(info.host)
-                        val ip = addresses.filterIsInstance<Inet4Address>().firstOrNull { it.isSiteLocalAddress }
-                        if (result.isActive && ip != null && info.port == PORT) {
-                            runCatching { nsd.stopServiceDiscovery(discovery) }
-                            result.resume(ip)
-                        }
-                    }
-                })
+        val connector = RoomConnector(session) { socket, target, timeout ->
+            // Android can replace a Network after reconnecting to the same access point.
+            val link = connectivity.roomWifi(target)
+            try {
+                link.network.bindSocket(socket)
+                socket.connect(InetSocketAddress(target, ROOM_PORT), timeout)
+            } catch (e: IOException) {
+                Log.w(TAG, "TCP connection failed: ${e.javaClass.simpleName}")
+                throw e
             }
         }
-        nsd.discoverServices(TYPE, NsdManager.PROTOCOL_DNS_SD, listener)
-        result.invokeOnCancellation { runCatching { nsd.stopServiceDiscovery(listener) } }
+        if (ip.isNotEmpty()) {
+            val address = privateAddress(ip) ?: throw RoomError(RoomIssue.CHECK_ADDRESS)
+            return connector.manual(address, code)
+        }
+        val addresses = Channel<Inet4Address>(16)
+        try {
+            return withDiscovery(connectivity.roomWifi(), code, addresses) {
+                connector.automatic(addresses, code)
+            }
+        } finally {
+            addresses.close()
+        }
     }
 
-    private companion object {
-        const val PORT = 41737
-        const val TYPE = "_glyanem._tcp."
-        fun prefix(code: String) = "Glyanem-${code.take(2)}-"
+    private suspend fun <T> withDiscovery(
+        wifi: WifiLink,
+        code: String,
+        addresses: Channel<Inet4Address>?,
+        action: suspend () -> T,
+    ): T = coroutineScope {
+        val prefix = "Glyanem-${code.take(2)}-"
+        val lock = optional {
+            context.applicationContext.getSystemService(WifiManager::class.java)
+                .createMulticastLock("Glyanem:room").apply { acquire() }
+        }
+        val service = optional {
+            if (addresses == null) nsd?.advertise(wifi, prefix + random.nextInt(9999))
+            else nsd?.search(wifi, prefix, addresses)
+        }
+        val udp = optional { DatagramSocket(null) }
+        val discovery = launch(Dispatchers.IO) {
+            if (udp == null) return@launch
+            try {
+                wifi.network.bindSocket(udp)
+                if (addresses == null) {
+                    udp.bind(InetSocketAddress(ROOM_PORT))
+                    RoomBroadcast.answer(udp, wifi.subnet, prefix)
+                } else {
+                    delay(600.milliseconds) // Give DNS-SD a chance to resolve without broadcasting.
+                    udp.bind(InetSocketAddress(wifi.address, 0))
+                    RoomBroadcast.search(udp, wifi.subnet, prefix, addresses)
+                }
+            } catch (e: IOException) {
+                if (!udp.isClosed) Log.w(TAG, "Broadcast unavailable: ${e.javaClass.simpleName}")
+            } catch (_: SecurityException) {
+                Log.w(TAG, "Broadcast not permitted")
+            }
+        }
+        try {
+            action()
+        } finally {
+            discovery.cancel()
+            udp?.close()
+            service?.close()
+            if (lock != null) runCatching { lock.release() }
+        }
     }
+
+    private inline fun <T> optional(start: () -> T): T? = try {
+        start()
+    } catch (e: Exception) {
+        Log.w(TAG, "Discovery option unavailable: ${e.javaClass.simpleName}")
+        null
+    }
+
+    private companion object { const val TAG = "WifiRoom" }
 }

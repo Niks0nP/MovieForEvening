@@ -16,6 +16,7 @@ internal enum class RoomIssue {
     NEED_IPV4,
     CHECK_ADDRESS,
     ROOM_NOT_FOUND,
+    UNREACHABLE,
 }
 
 internal class RoomError(val issue: RoomIssue) : IOException(issue.name)

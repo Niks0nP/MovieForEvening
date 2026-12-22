@@ -42,5 +42,6 @@ internal fun RoomIssue.message() = UserMessage(
         RoomIssue.NEED_IPV4 -> R.string.error_need_ipv4
         RoomIssue.CHECK_ADDRESS -> R.string.error_check_address
         RoomIssue.ROOM_NOT_FOUND -> R.string.error_room_not_found
+        RoomIssue.UNREACHABLE -> R.string.error_room_unreachable
     }
 )

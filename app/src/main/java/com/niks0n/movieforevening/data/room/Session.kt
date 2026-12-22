@@ -29,6 +29,11 @@ internal class Session : Closeable {
         return resource
     }
 
+    fun release(resource: Closeable) {
+        resources.remove(resource)
+        runCatching { resource.close() }
+    }
+
     fun like(id: String) { events.trySend(Event(false, Packet("like", id))) }
     fun done() { events.trySend(Event(false, Packet("done"))) }
     fun more() { events.trySend(Event(false, Packet("more"))) }

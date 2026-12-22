@@ -4,16 +4,18 @@ import android.os.Bundle
 import androidx.test.platform.app.InstrumentationRegistry
 import com.niks0n.movieforevening.data.catalog.CloudflareCatalog
 import com.niks0n.movieforevening.data.catalog.MoviePool
+import com.niks0n.movieforevening.data.catalog.SampleCatalog
 import com.niks0n.movieforevening.model.MovieBatch
 import com.niks0n.movieforevening.model.Selection
+import java.net.DatagramSocket
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 /** Run on two devices. The host reports the invitation to the instrumentation runner only. */
 class OnlineRoomPairTest {
@@ -22,9 +24,12 @@ class OnlineRoomPairTest {
         val role = args.getString("pairRole")
         assumeTrue(role == "host" || role == "guest")
         val owner = role == "host"
+        val demo = args.getString("pairDemo") == "true"
+        val batchSize = if (demo) 5 else 40
         val runner = InstrumentationRegistry.getInstrumentation()
         val context = runner.targetContext
-        val room = RoomRepository(WifiRoom(context))
+        val broadcastOnly = args.getString("pairBroadcastOnly") == "true"
+        val room = RoomRepository(if (broadcastOnly) WifiRoom(context) { null } else WifiRoom(context))
         val session = Session()
         val seen = linkedSetOf<String>()
         val matched = mutableListOf<String>()
@@ -32,8 +37,9 @@ class OnlineRoomPairTest {
         var rounds = 0
 
         fun vote(batch: MovieBatch) {
-            assertEquals(40, batch.movies.size)
-            assertTrue(batch.movies.all { it.id.startsWith("tmdb:") && !it.testData && seen.add(it.id) })
+            assertEquals(batchSize, batch.movies.size)
+            val prefix = if (demo) "sample:" else "tmdb:"
+            assertTrue(batch.movies.all { it.id.startsWith(prefix) && !it.testData && seen.add(it.id) })
             firstId = batch.movies.first().id
             session.like(firstId)
             session.done()
@@ -46,7 +52,7 @@ class OnlineRoomPairTest {
                     putString("pairAddress", event.invitation.address)
                 })
                 is RoomUpdate.Started -> {
-                    assertFalse(event.demo)
+                    assertEquals(demo, event.demo)
                     vote(event.batch)
                 }
                 is RoomUpdate.Match -> {
@@ -66,19 +72,22 @@ class OnlineRoomPairTest {
 
         val connection = async {
             if (owner) {
-                val pool = MoviePool(CloudflareCatalog(context::getString, "ru"), Selection())
+                if (args.getString("pairNsdOnly") == "true") {
+                    // Occupy only the UDP port. The TCP room must still be discoverable by DNS-SD.
+                    session.track(DatagramSocket(ROOM_PORT))
+                }
+                val catalog = if (demo) SampleCatalog(context::getString) else CloudflareCatalog(context::getString, "ru")
+                val pool = MoviePool(catalog, Selection())
                 room.host(session, pool, checkNotNull(pool.nextBatch()), ::update)
             } else {
                 room.join(session, checkNotNull(args.getString("pairCode")), args.getString("pairAddress").orEmpty(), ::update)
             }
         }
-        try {
-            withTimeout(90_000) { connection.await() }
-        } finally {
-            session.close()
+        session.use { session ->
+            withTimeout(90_000.milliseconds) { connection.await() }
         }
         assertEquals(2, rounds)
-        assertEquals(80, seen.size)
+        assertEquals(2 * batchSize, seen.size)
         assertEquals(2, matched.distinct().size)
         runner.sendStatus(2, Bundle().apply {
             putString("pairDecks", seen.joinToString(","))

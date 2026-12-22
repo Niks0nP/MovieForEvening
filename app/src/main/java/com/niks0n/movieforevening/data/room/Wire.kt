@@ -1,6 +1,7 @@
 package com.niks0n.movieforevening.data.room
 
 import com.google.gson.Gson
+import com.google.gson.JsonParseException
 import java.io.Closeable
 import java.io.DataInputStream
 import java.io.DataOutputStream
@@ -24,8 +25,12 @@ internal class Wire(private val socket: Socket) : Closeable {
         if (length !in 1..limit) throw RoomError(RoomIssue.MESSAGE_FORMAT)
         val bytes = ByteArray(length)
         input.readFully(bytes)
-        return gson.fromJson(bytes.toString(Charsets.UTF_8), Packet::class.java)
-            ?: throw RoomError(RoomIssue.ROOM_DATA)
+        return try {
+            gson.fromJson(bytes.toString(Charsets.UTF_8), Packet::class.java)
+                ?: throw RoomError(RoomIssue.ROOM_DATA)
+        } catch (_: JsonParseException) {
+            throw RoomError(RoomIssue.ROOM_DATA)
+        }
     }
 
     fun accept(code: String): Boolean {

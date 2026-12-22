@@ -257,6 +257,7 @@
     <string name="error_need_ipv4">Rooms need a Wi-Fi network with a local IPv4 address.</string>
     <string name="error_check_address">Check the host’s local IP address.</string>
     <string name="error_room_not_found">Room not found. Check the code or enter the host’s IP address.</string>
+    <string name="error_room_unreachable">Can’t reach the host phone. Check the IP on the room screen and make sure your VPN or Wi-Fi settings allow devices to communicate.</string>
 
     <!-- Genres -->
     <string name="genre_comedy">Comedy</string>

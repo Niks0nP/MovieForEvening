@@ -266,6 +266,7 @@
     <string name="error_need_ipv4">Для комнаты нужна Wi-Fi сеть с локальным адресом IPv4.</string>
     <string name="error_check_address">Проверьте локальный IP-адрес создателя комнаты.</string>
     <string name="error_room_not_found">Комната не найдена. Проверьте код или добавьте IP с первого телефона.</string>
+    <string name="error_room_unreachable">Нет связи с телефоном создателя. Проверьте IP на экране комнаты и убедитесь, что VPN или настройки Wi-Fi не блокируют связь между устройствами.</string>
 
     <!-- Genres -->
     <string name="genre_comedy">Комедия</string>
